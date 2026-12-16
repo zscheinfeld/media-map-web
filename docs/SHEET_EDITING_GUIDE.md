@@ -73,9 +73,8 @@ Yahoo Finance | https://finance.yahoo.com/…         ← no years = every year 
 
 ## Every January: the new year
 
-A workflow adds the new year's column and locks the finished year. **Don't add the
-column yourself:** an empty one breaks the site's daily backup. Steps for whoever
-runs it: [GOOGLE_FINANCE.md → Year rollover](GOOGLE_FINANCE.md#year-rollover-once-a-year-january-13).
+On January 1 an automatic job adds the new year's column and locks the finished year. **Don't add the
+column yourself:** an empty one breaks the site's daily backup. Details: [GOOGLE_FINANCE.md → Year rollover](GOOGLE_FINANCE.md#year-rollover-automatic-every-january-1).
 
 Once it has run:
 

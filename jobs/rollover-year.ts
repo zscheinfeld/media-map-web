@@ -1,4 +1,5 @@
-// Year rollover for the valuation sheet. Run once each January, any year.
+// Year rollover for the valuation sheet. The "Year rollover" workflow runs it by
+// itself every January 1 (and retries daily to January 7); it can be run by hand too.
 //
 // In ONE atomic write (the site never sees a half-done sheet) it:
 //   1. locks the year that just ended: every formula in its column becomes a plain
@@ -23,6 +24,7 @@
 // Env (to read/write the sheet): GF_SHEET_ID, GOOGLE_SERVICE_ACCOUNT_JSON (or
 // GOOGLE_APPLICATION_CREDENTIALS). Optional GF_SHEET_TAB. Needs full git history.
 import {execFileSync} from 'node:child_process'
+import {appendFileSync} from 'node:fs'
 import {fileURLToPath} from 'node:url'
 import {google, type sheets_v4} from 'googleapis'
 import {parseCsv} from './lib.ts'
@@ -37,6 +39,8 @@ const SNAPSHOT = 'public/valuations-snapshot.csv'
 const DAY = 86_400_000
 /** The copy used for a lock must be from within this many days of the lock date. */
 const MAX_LOCK_DRIFT_DAYS = 7
+/** A locked number this far from the week before is listed for a human to check. */
+const JUMP = 0.35
 
 type Cell = string | number | boolean
 type Write = {row: number; col: number; value: Cell} // 0-based, AFTER the insert
@@ -99,7 +103,7 @@ const git = (...a: string[]) => execFileSync('git', a, {cwd: REPO, encoding: 'ut
 type Copy = {at: Date; values: Map<string, number>; live: Set<string>}
 /** `later`: companies with no number by the lock date (added to the map since, or
  *  their slug changed) → the date of the first later copy that has one. */
-type Lock = Copy & {provisional: boolean; later: Map<string, string>}
+type Lock = Copy & {provisional: boolean; later: Map<string, string>; jumps: {slug: string; before: number; at: number}[]}
 
 /** Daily copies, oldest first. */
 function listCopies(): {sha: string; at: Date}[] {
@@ -142,10 +146,18 @@ function valuesAtLock(year: number, slugs: string[]): Lock {
     )
   }
   const copy = readCopy(copies[i], year)
+  let weekBefore: Copy | null = null
+  const atLock = new Map(copy.values)
   for (let k = i - 1; k >= 0 && copies[i].at.getTime() - copies[k].at.getTime() <= MAX_LOCK_DRIFT_DAYS * DAY; k--) {
     const older = readCopy(copies[k], year)
+    weekBefore = older
     for (const [slug, v] of older.values) if (!copy.values.has(slug)) copy.values.set(slug, v)
   }
+  const jumps = slugs.flatMap((slug) => {
+    const before = weekBefore?.values.get(slug)
+    const at = atLock.get(slug)
+    return before && at && Math.abs(at / before - 1) > JUMP ? [{slug, before, at}] : []
+  })
   const later = new Map<string, string>()
   const end = Date.UTC(year + 1, 0, 1 + MAX_LOCK_DRIFT_DAYS)
   let missing = slugs.filter((s) => !copy.values.has(s))
@@ -160,7 +172,7 @@ function valuesAtLock(year: number, slugs: string[]): Lock {
     }
     missing = missing.filter((s) => !copy.values.has(s))
   }
-  return {...copy, provisional, later}
+  return {...copy, provisional, later, jumps}
 }
 
 // ---- the sheet ---------------------------------------------------------------
@@ -236,6 +248,7 @@ function reportLock(year: number, lock: Lock) {
     console.log(`${year} locks at ${date}, from the daily copy of ${lock.at.toISOString()}.`)
   }
   for (const [slug, day] of lock.later) console.log(`  ${slug}: no number by then, so its first later one is used (${day}).`)
+  for (const j of lock.jumps) console.log(`  ⚠ CHECK ${j.slug}: ${money(j.before)} a week earlier, ${money(j.at)} at the lock date. A real move, or a Google Finance glitch?`)
 }
 
 function reportChanges(list: {name: string; from: number | null; to: number | null}[]) {
@@ -256,6 +269,8 @@ async function finish(target: Target | null, writes: Write[], insertAt: number |
   if (!target) throw new Error('No sheet to write to.')
   await write(target, writes, insertAt)
   console.log(`\n✓ Done: ${writes.length} cells written in one step.`)
+  // Tells the workflow to refresh the daily copy and post the report.
+  if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, 'wrote=true\n')
 }
 
 // ---- modes ---------------------------------------------------------------------

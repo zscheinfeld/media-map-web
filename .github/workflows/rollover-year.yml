@@ -1,9 +1,13 @@
 name: Year rollover
 
-# Run by hand once each January: locks the year that just ended in the valuation
-# sheet and opens the new year's column (see docs/GOOGLE_FINANCE.md → Year rollover).
-# Leave "apply" unticked first: that prints the plan and writes nothing.
+# Runs BY ITSELF every January 1: locks the year that just ended in the valuation
+# sheet and opens the new year's column (see docs/GOOGLE_FINANCE.md → Year rollover),
+# then posts the report as a GitHub issue. It tries again daily to January 7 in case
+# Google or GitHub was down; once done, those runs find nothing to do.
+# By hand: leave "apply" unticked for a preview that writes nothing.
 on:
+  schedule:
+    - cron: "0 16 1-7 1 *" # January 1-7, 16:00 UTC (11am New York)
   workflow_dispatch:
     inputs:
       apply:
@@ -21,6 +25,7 @@ on:
 
 permissions:
   contents: write
+  issues: write
 
 # Never alongside itself; the two writes to the sheet must not interleave.
 concurrency: year-rollover
@@ -38,27 +43,58 @@ jobs:
       - name: Install job deps
         working-directory: jobs
         run: npm install
+      # The lock needs a daily copy from after December 31; don't depend on the daily
+      # job having run yet today.
+      - name: Make sure there is a daily copy from this year
+        if: github.event_name == 'schedule' || inputs.apply
+        continue-on-error: true
+        env:
+          VALUATIONS_CSV_URL: ${{ secrets.VALUATIONS_CSV_URL }}
+        run: |
+          last=$(git log -1 --format=%ct -- public/valuations-snapshot.csv)
+          if [ "$last" -ge "$(date -u -d "$(date -u +%Y)-01-01" +%s)" ]; then echo "Already there."; exit 0; fi
+          npm --prefix jobs run snapshot-valuations
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/valuations-snapshot.csv
+          git commit -m "data: valuations snapshot $(date -u +%Y-%m-%d)"
+          git pull --rebase
+          git push
       - name: Year rollover
+        id: rollover
         working-directory: jobs
         env:
           GF_SHEET_ID: ${{ secrets.GF_SHEET_ID }}
           GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
-          APPLY: ${{ inputs.apply && '--apply' || '' }}
-          LOCK_DATE: ${{ inputs.lock_date }}
+          APPLY: ${{ (github.event_name == 'schedule' || inputs.apply) && '--apply' || '' }}
+          LOCK_DATE: ${{ inputs.lock_date }} # empty on the yearly run = the script's default
           RELOCK: ${{ inputs.relock }}
-        run: npm run rollover-year -- $APPLY "--lock-date=$LOCK_DATE" ${RELOCK:+"--relock=$RELOCK"}
+        run: |
+          set -o pipefail
+          npm run -s rollover-year -- $APPLY ${LOCK_DATE:+"--lock-date=$LOCK_DATE"} ${RELOCK:+"--relock=$RELOCK"} 2>&1 | tee "$RUNNER_TEMP/report.txt"
+      - name: Post the report
+        if: steps.rollover.outputs.wrote == 'true'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          {
+            echo "The valuation sheet was rolled over. Please look through the numbers below, especially any line marked CHECK. To correct one, type over it in the sheet."
+            echo; echo '```'; cat "$RUNNER_TEMP/report.txt"; echo '```'
+          } > "$RUNNER_TEMP/issue.md"
+          gh issue create --title "Year rollover done: $(date -u +%Y-%m-%d)" --body-file "$RUNNER_TEMP/issue.md" --assignee "$GITHUB_REPOSITORY_OWNER"
       # Give the site a daily copy that has the new year straight away.
       - name: Wait for Google to publish the change
-        if: inputs.apply
+        if: steps.rollover.outputs.wrote == 'true'
         run: sleep 420
       - name: Refresh the daily copy
-        if: inputs.apply
+        if: steps.rollover.outputs.wrote == 'true'
         working-directory: jobs
         env:
           VALUATIONS_CSV_URL: ${{ secrets.VALUATIONS_CSV_URL }}
         run: npm run snapshot-valuations
       - name: Commit it
-        if: inputs.apply
+        if: steps.rollover.outputs.wrote == 'true'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

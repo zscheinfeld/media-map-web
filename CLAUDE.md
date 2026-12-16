@@ -118,7 +118,7 @@ Authored in design mode (`?edit=1`): a "Connect planets" sub-mode (click planet 
 
 [src/historical.ts](src/historical.ts) does NOT fetch historical data — it generates **deterministic mock** valuations per (company, date) via `hashRand(seed)`. The "current date" is hardcoded as `{ year: 2026, month: 5 }`. The carousel/timeline interacts with this mock data; only the active map mode hits the sheet.
 
-**Year rollover** is a hand-run workflow each January ([jobs/rollover-year.ts](jobs/rollover-year.ts), steps in [docs/GOOGLE_FINANCE.md](docs/GOOGLE_FINANCE.md)). The site's current year is the newest year column with any value, so never add a year column another way. `healFromSnapshot` covers the gap until the daily snapshot has the new year, and `parseSourceCell` keeps a manual company's old source while its number is carried over unchanged.
+**Year rollover** is a workflow that runs by itself every January 1 ([jobs/rollover-year.ts](jobs/rollover-year.ts), steps in [docs/GOOGLE_FINANCE.md](docs/GOOGLE_FINANCE.md)). The site's current year is the newest year column with any value, so never add a year column another way. `healFromSnapshot` covers the gap until the daily snapshot has the new year, and `parseSourceCell` keeps a manual company's old source while its number is carried over unchanged.
 
 ### Build-time snapshots and prerendered pages (crawlers, first paint)
 

@@ -37,5 +37,5 @@ pull FMP market caps. Added after the ticker bootstrap is verified.)_
 ## Year rollover
 
 `npm run rollover-year` previews locking the finished year and opening the new one (no
-credentials needed). The real run is the **Year rollover** GitHub workflow, each January:
-see [docs/GOOGLE_FINANCE.md](../docs/GOOGLE_FINANCE.md#year-rollover-once-a-year-january-13).
+credentials needed). The real run is the **Year rollover** GitHub workflow, automatic every January 1:
+see [docs/GOOGLE_FINANCE.md](../docs/GOOGLE_FINANCE.md#year-rollover-automatic-every-january-1).
