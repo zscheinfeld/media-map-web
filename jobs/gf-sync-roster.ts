@@ -168,10 +168,14 @@ async function main() {
 
   const yearCols = H.map((h, i) => ({i, h})).filter(({h}) => /^\d{4}$/.test(h))
   const currentYear = new Date().getFullYear()
-  const curYearCol = yearCols.find((y) => y.h === String(currentYear))?.i ?? -1
+  // The live column = the newest year column that has started. Normally the calendar
+  // year; in the first days of January, before the rollover (rollover-year.ts) has
+  // run, still last year's, so new companies keep getting live values meanwhile.
+  const liveYear = Math.max(-1, ...yearCols.map((y) => Number(y.h)).filter((y) => y <= currentYear))
+  const curYearCol = yearCols.find((y) => y.h === String(liveYear))?.i ?? -1
   // Prior-year column: the current-year formula compares against it to catch
   // GOOGLEFINANCE returning the market cap in the wrong currency (see gfTicker).
-  const prevYearCol = yearCols.find((y) => y.h === String(currentYear - 1))?.i ?? -1
+  const prevYearCol = yearCols.find((y) => y.h === String(liveYear - 1))?.i ?? -1
 
   // Existing rows by slug (+ duplicate detection). Track the last row that
   // actually has a slug so appends land right after the real data, not after any
@@ -267,8 +271,8 @@ async function main() {
   console.log(`Sheet "${t.tab}"  ·  ${rows.length - 1} rows  ·  roster ${roster.length} companies`)
   console.log(`Columns: ${Object.entries(col).filter(([, v]) => v >= 0).map(([k]) => k).join(', ')}` +
     `  ·  year cols: ${yearCols.map((y) => y.h).join(', ') || '(none)'}`)
-  if (curYearCol < 0) {
-    console.log(`⚠ No current-year column "${currentYear}" — add it to the header so new rows get live formulas (rollover automation is a follow-up).`)
+  if (liveYear !== currentYear) {
+    console.log(`⚠ No "${currentYear}" column yet — run the "Year rollover" workflow (don't add the column by hand). Keeping ${liveYear} live until then.`)
   }
   console.log(`\n+ Add ${toAdd.length} new companies:`)
   for (const c of toAdd) console.log(`  ${c.slug}  (${gfSymbolFor(c.ticker ?? '', c.exchange).gfTicker || c.ticker || 'no ticker'})`)

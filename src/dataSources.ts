@@ -35,8 +35,11 @@ function hostLabel(url: string): string {
  * ("Google Finance" / "Manual entry" / …), `sector` its sector (PSM companies
  * are updated from annual reports, so "Yearly"), `valueYears` the years the
  * company has a number for, `currentYear` the sheet's newest year column.
+ * `unchangedSince`: the first year of the run of identical values ending in the
+ * current year. The yearly rollover carries a manual company's number into the new
+ * year; until someone updates it, the source of that number is still its source.
  */
-export function parseSourceCell(cell: string, dataSource: string, sector: string, valueYears: number[], currentYear: number): CompanySources | null {
+export function parseSourceCell(cell: string, dataSource: string, sector: string, valueYears: number[], currentYear: number, unchangedSince = currentYear): CompanySources | null {
   const live = /google finance/i.test(dataSource);
   const frequency: UpdateFrequency = live ? "Live" : /^psm$/i.test(sector.trim()) ? "Yearly" : "Monthly";
   type Line = { from: number | null; to: number | null; label: string; url: string | null };
@@ -82,6 +85,7 @@ export function parseSourceCell(cell: string, dataSource: string, sector: string
     if (l.from <= to) years.push({ from: l.from, to, label: l.label, url: l.url });
   }
   years.sort((a, b) => b.to - a.to);
+  if (!live && !current && years[0] && years[0].to >= unchangedSince) current = { label: years[0].label, url: years[0].url };
   if (!current && years.length === 0) return null;
   return { frequency, current, years };
 }

@@ -160,12 +160,16 @@ function parseValuationCsv(text: string): ValuationLoad | null {
     const lu = updatedIdx >= 0 ? (row[updatedIdx] ?? "").trim() : ""
     if (lu) lastUpdated.set(slug, lu)
     if (linkIdx >= 0) {
+      let unchangedSince = currentYear
+      const now = years.get(String(currentYear))
+      while (now !== undefined && years.get(String(unchangedSince - 1)) === now) unchangedSince--
       const src = parseSourceCell(
         row[linkIdx] ?? "",
         dataSourceIdx >= 0 ? (row[dataSourceIdx] ?? "") : "",
         sectorIdx >= 0 ? (row[sectorIdx] ?? "") : "",
         [...years.keys()].map(Number),
         currentYear,
+        unchangedSince,
       )
       if (src) sources.set(slug, src)
     }
@@ -204,6 +208,19 @@ function isDegraded(load: ValuationLoad): boolean {
  */
 function healFromSnapshot(live: ValuationLoad, snapshot: ValuationLoad): number {
   let healed = 0
+  // Right after the yearly rollover the snapshot doesn't have the new year yet.
+  // Until it does, a blank new-year cell stands in with last year's number.
+  const newest = latestYear(live.values)
+  const snapNewest = latestYear(snapshot.values)
+  if (newest && snapNewest && newest > snapNewest) {
+    for (const [slug, years] of live.values) {
+      const last = years.get(String(Number(newest) - 1)) ?? snapshot.values.get(slug)?.get(snapNewest)
+      if (last !== undefined && !years.has(newest) && !live.hidden.get(slug)?.has(newest)) {
+        years.set(newest, last)
+        healed++
+      }
+    }
+  }
   for (const [slug, liveYears] of live.values) {
     const snapYears = snapshot.values.get(slug)
     if (!snapYears) continue
