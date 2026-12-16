@@ -51,8 +51,10 @@ every per-row formula here references only cells in its own row.
 
 Each year column lives its whole life in place: live formulas while it's the
 running year, plain numbers forever after. The **Year rollover** GitHub workflow
-makes the switch **by itself every January 1**, around 11am New York time (GitHub
-can start it some hours late). If something is down it tries again each day until
+makes the switch **by itself every January 1**, just after midnight New York time.
+GitHub starts this repo's scheduled jobs late (11-19 hours, measured December 2026),
+so expect it during January 1, maybe that evening; the
+locked numbers are the December 31 close either way. If something is down it tries again each day until
 January 7; once it has worked, those extra runs find nothing to do.
 
 **Decided 2026-12-16:** it runs without anyone pressing a button. A finished year

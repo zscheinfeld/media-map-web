@@ -7,7 +7,9 @@ name: Year rollover
 # By hand: leave "apply" unticked for a preview that writes nothing.
 on:
   schedule:
-    - cron: "0 16 1-7 1 *" # January 1-7, 16:00 UTC (11am New York)
+    # 12:05am New York, January 1-7. GitHub often starts scheduled runs hours late;
+    # that changes nothing, the locked numbers are the December 31 close either way.
+    - cron: "5 5 1-7 1 *"
   workflow_dispatch:
     inputs:
       apply:
