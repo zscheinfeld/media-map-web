@@ -5134,7 +5134,12 @@ export default function MediaMap() {
     // Month from the run date when it lands in the newest year; else calendar month.
     // Never let a stray FUTURE last_updated (a bad sheet date) push the label past
     // today's actual month — clamp to the calendar month in the current year.
-    let month = CURRENT_DATE.month;
+    // A sheet still on LAST year (January, before the yearly rollover) is that
+    // year's final state: December, not "JAN" of a year that is over.
+    // And a sheet already on NEXT year (rolled over at midnight New York, viewed from
+    // further west) is January.
+    let month =
+      Number(year) < CURRENT_DATE.year ? 12 : Number(year) > CURRENT_DATE.year ? 1 : CURRENT_DATE.month;
     if (updated && String(updated.year) === year) {
       month =
         Number(year) === CURRENT_DATE.year

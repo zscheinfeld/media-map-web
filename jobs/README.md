@@ -33,3 +33,9 @@ npm run apply-tickers     # writes the confirmed tickers back to Sanity
 
 _(next — `ingest-valuations.ts`: reconcile the Google Sheet from the Sanity roster +
 pull FMP market caps. Added after the ticker bootstrap is verified.)_
+
+## Year rollover
+
+`npm run rollover-year` previews locking the finished year and opening the new one (no
+credentials needed). The real run is the **Year rollover** GitHub workflow, automatic every January 1:
+see [docs/GOOGLE_FINANCE.md](../docs/GOOGLE_FINANCE.md#year-rollover-automatic-every-january-1).

@@ -21,8 +21,8 @@ Decisions (this branch):
 - **Live formulas** in the current-year column; **historical years entered manually**.
 - **Currency + FX_to_USD columns** so every year reads in billions USD.
 - **Year columns newest-first** (`2026 … 2015`) — cosmetic only; the app matches by header name, not position.
-- **Year rollover:** keep the current year live all year; when a new year starts, **freeze the just-ended year in place** (formula → its last value) and open a new live column. *(No Oct-1 snapshot for now — revisit at the next rollover.)*
-- A scheduled **roster reconciler** keeps the sheet in sync with Sanity (adds new companies, dedups, syncs metadata, does the rollover) — **append/metadata-only, never overwrites existing year values**.
+- **Year rollover:** the current year is live all year; every January 1 a workflow **locks the finished year at its December 31 value** and opens the new live column (see [Year rollover](#year-rollover-automatic-every-january-1)).
+- A scheduled **roster reconciler** keeps the sheet in sync with Sanity (adds new companies, dedups, syncs metadata) — **append/metadata-only, never overwrites existing year values**.
 
 ## New-sheet schema
 
@@ -47,13 +47,69 @@ Left → right. Only **`slug`** and the **year columns** are load-bearing for th
 Sheets keeps *same-row* relative references valid through sorts + column moves — and
 every per-row formula here references only cells in its own row.
 
-## Year rollover (automated by the reconciler)
+## Year rollover (automatic, every January 1)
 
-Each year column lives its whole life in place — live formula while it's the
-running year, frozen static value forever after:
+Each year column lives its whole life in place: live formulas while it's the
+running year, plain numbers forever after. The **Year rollover** GitHub workflow
+makes the switch **by itself every January 1**, just after midnight New York time.
+GitHub starts this repo's scheduled jobs late (11-19 hours, measured December 2026),
+so expect it during January 1, maybe that evening; the
+locked numbers are the December 31 close either way. If something is down it tries again each day until
+January 7; once it has worked, those extra runs find nothing to do.
 
-- **New calendar year, no column yet** → insert a new leftmost column (e.g. `2027`) with the live formula; it becomes the current year.
-- **A prior year's column still has formulas** → read its computed values and write them back as **static numbers** (the freeze). Runs once at the roll; the value is whatever the formula last held (~year-end). No Oct-1 capture for now.
+**Decided 2026-12-16:** it runs without anyone pressing a button. A finished year
+locks at its **December 31** value. Manual companies start the new year with last
+year's number, and keep showing last year's source, until someone updates them.
+
+### What people do in January
+
+1. **Read the report.** The workflow posts it as an issue in the GitHub repo. Lines
+   marked **CHECK** are numbers that moved more than 35% in the last week of the
+   year: a real move, or a Google Finance glitch? Correct one by typing over it.
+2. **Look at https://map.eshap.tv:** the current map says JAN of the new year, and
+   the finished year is in the Time Machine.
+3. **Update the manual companies** during the month: type the new number and add a
+   `2027 | Source | link` line (see [SHEET_EDITING_GUIDE.md](SHEET_EDITING_GUIDE.md#every-january-the-new-year)).
+
+**No report by January 2?** GitHub → **Actions → Year rollover** shows what happened;
+a line starting with ✗ says why it refused to write. To run it by hand: **Run
+workflow** with **apply** unticked is a preview that writes nothing, ticked writes.
+
+**Don't add the new year's column by hand.** The site moves to a new year as soon as
+one company has a number in it, and an empty column makes the daily snapshot fail.
+
+### What it does
+
+All in one write, so the site never sees a half-finished sheet:
+
+- **Locks the finished year:** every formula in its column becomes a plain number.
+- **Adds the new column** to its left, with live formulas for the same companies.
+- **Carries the rest forward:** manual numbers, `-` (hidden) and `NA`.
+
+The locked numbers come from the daily copies of the sheet in git history
+(`public/valuations-snapshot.csv`, kept since 2026-09-19): the first copy after US
+markets close on the lock date. So running it late still locks the December 31
+values. Running it twice is safe: once a year is locked it reports "Nothing to do".
+
+### Changing a locked year afterwards
+
+- **A few numbers:** type over them in the sheet. Nothing overwrites past years.
+- **The whole year, to another date** (e.g. October 1): run the workflow with
+  **relock** = `2026` and **lock_date** = `10-01`, preview first. It changes only the
+  companies that were on Google Finance; manual numbers and hidden companies stay.
+  Hand corrections to those Google Finance companies are overwritten.
+- **The rule for every future year:** change `DEFAULT_LOCK_DATE` in
+  [jobs/rollover-year.ts](../jobs/rollover-year.ts) and the `lock_date` default in
+  [the workflow](../.github/workflows/rollover-year.yml).
+
+### If it's late
+
+Until it runs, the nightly sync keeps last year's column live and the site keeps
+showing last year as current, labelled DEC. Nothing is lost.
+
+Code: [jobs/rollover-year.ts](../jobs/rollover-year.ts),
+[.github/workflows/rollover-year.yml](../.github/workflows/rollover-year.yml). Local
+preview, no credentials needed: `cd jobs && npm run rollover-year`.
 
 ## Migration plan
 
@@ -66,7 +122,7 @@ Netlify). Ordered so the map never runs on stale data and rollback is one env fl
 - [x] `jobs/gf-sync-roster.ts` — the **reconciler** (`npm run gf-sync-roster`): adds new companies (with formulas), syncs metadata, dedups, flags orphans + needs-review. **Dry-run by default; `--apply` writes. Never touches existing year values / vetting / notes.**
 - [x] `jobs/switch-datasource-to-gf.ts` — bulk re-point companies' `data_source` FMP → Google Finance (+ `--deprecate-fmp`).
 - [x] `.github/workflows/gf-sync-roster.yml` — nightly + `workflow_dispatch` + `repository_dispatch` (webhook), `--apply`, targets `GF_SHEET_ID`.
-- [ ] *Follow-up:* automate the year rollover (freeze prior year + insert new column) inside the reconciler.
+- [x] `jobs/rollover-year.ts` — the yearly rollover, as its own workflow, automatic every January 1 (built 2026-12-16; first real run January 1, 2027).
 
 ### Phase 2 — Create & populate the new sheet (🧑) ✅ done
 - [x] New Google Sheet created (`GF_SHEET_ID` = `1hDi6Kw55yGSDk5f0FWNDLW7JNbwiVb9TZrJzd4pZMZE`), shared Editor with the service account, header row set. Note: a **KEY/legend row sits above the header** and headers carry **🔒/✏️ emoji markers** — all tooling normalizes emoji and finds the header row by locating `slug`.

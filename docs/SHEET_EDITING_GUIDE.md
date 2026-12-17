@@ -71,6 +71,21 @@ Yahoo Finance | https://finance.yahoo.com/…         ← no years = every year 
 - A line with neither a year nor a link (e.g. "Not in google finance") is ignored.
 - Changes appear on the site the next morning, when the daily snapshot runs.
 
+## Every January: the new year
+
+On January 1 an automatic job adds the new year's column and locks the finished year. **Don't add the
+column yourself:** an empty one breaks the site's daily backup. Details: [GOOGLE_FINANCE.md → Year rollover](GOOGLE_FINANCE.md#year-rollover-automatic-every-january-1).
+
+Once it has run:
+
+- **The finished year is locked at December 31** as plain numbers. You can correct
+  any of them by typing over it; nothing overwrites past years.
+- **Google Finance companies** update themselves in the new column.
+- **Manual companies** start the year with last year's number and last year's source.
+  When you have a new figure, type it in the new column **and** add a source line at
+  the top of `Link to Data Source`, e.g. `2027 | Reuters | https://…`. Without that
+  line the site shows no current source once the number changes.
+
 ## Retiring a company (acquired, went private, shut down)
 
 When a company **stops existing** as a standalone (e.g. Twitter → taken private in
