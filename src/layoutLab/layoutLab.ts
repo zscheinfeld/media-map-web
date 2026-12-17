@@ -17,6 +17,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { DEFAULT_EXPORT_PANEL, EXPORT_MIN_IMAGE_W } from "../exportMap";
 import { EXPORT_MAP_SCALE_FILL, EXPORT_MAP_SCALE_PANEL, EXPORT_W } from "../exportScene";
 import { LAYOUT_PRESET } from "./preset";
+import { withRoster, type LayoutIds, type LayoutRoster } from "./roster";
 
 export type DeviceMode = "desktop" | "square" | "full";
 export const DEVICE_MODES: DeviceMode[] = ["desktop", "square", "full"];
@@ -130,6 +131,8 @@ export type LayoutLabState = {
   sectors: Record<DeviceMode, Record<string, SectorEdit[]>>;
   /** The downloaded image (always the desktop map of the present year). */
   download: DownloadSettings;
+  /** The permanent id behind each name above, so a rename keeps its place (roster.ts). */
+  ids: LayoutIds;
 };
 
 export type DownloadSettings = {
@@ -200,12 +203,16 @@ export const EMPTY_LAYOUT: LayoutLabState = {
   positions: perMode(() => ({})),
   sectors: perMode(() => ({})),
   download: { ...DEFAULT_DOWNLOAD },
+  ids: { planets: {}, sectors: {} },
 };
 
 const STORAGE_KEY = "mm-layout-lab-v1";
 const UI_KEY = "mm-layout-lab-ui-v1";
 
 const fin = (n: unknown): n is number => typeof n === "number" && Number.isFinite(n);
+
+const stringsOf = (x: unknown): Record<string, string> =>
+  Object.fromEntries(Object.entries(x && typeof x === "object" ? x : {}).filter(([, v]) => typeof v === "string"));
 
 /** Coerce anything (stored JSON, a pasted preset) into a valid state. */
 export function normalizeLayout(x: unknown): LayoutLabState {
@@ -252,6 +259,7 @@ export function normalizeLayout(x: unknown): LayoutLabState {
               .map(([name, q]) => [name, { x: Math.round(q.x), y: Math.round(q.y) }]),
           ),
     },
+    ids: { planets: stringsOf(o.ids?.planets), sectors: stringsOf(o.ids?.sectors) },
   };
   const tabletIn = (o.tablet ?? {}) as Record<string, unknown>;
   for (const key of TYPE_KEYS) if (fin(tabletIn[key])) out.tablet[key] = tabletIn[key] as number;
@@ -353,6 +361,9 @@ function canon(x: unknown): string {
   return JSON.stringify(x) ?? "null";
 }
 
+/** The same layout? (Recorded ids aside: they don't change what is drawn.) */
+const sameLayout = (a: LayoutLabState, b: LayoutLabState) => canon({ ...a, ids: null }) === canon({ ...b, ids: null });
+
 const PRESET_STATE = normalizeLayout(LAYOUT_PRESET ?? EMPTY_LAYOUT);
 
 export function useLayoutLab() {
@@ -385,13 +396,25 @@ export function useLayoutLab() {
   // These show the desktop layout as it is, so there is nothing to drag.
   const typeOnly = ui.device === "tablet" || (ui.device === "full" && state.fullFollowsDesktop);
 
-  /** The map hands over the JSON published in Sanity (Map Settings → Layout). */
+  // The companies and sectors as Sanity names them now (see roster.ts).
+  const rosterRef = useRef<LayoutRoster | null>(null);
+  /** The map hands over the JSON published in Sanity (Map Settings → Layout) and
+   *  who is in Sanity, so saved placements follow a company that was renamed. */
   const setRemote = useCallback(
-    (raw: string | null | undefined) => {
-      if (!raw || !raw.trim()) return;
+    (raw: string | null | undefined, roster: LayoutRoster | null) => {
+      rosterRef.current = roster;
+      const named = (s: LayoutLabState) => {
+        const next = withRoster(s, roster);
+        return canon(next) === canon(s) ? s : next;
+      };
+      if (!raw || !raw.trim()) {
+        setState(named);
+        setApplied(named);
+        return;
+      }
       let parsed: LayoutLabState;
       try {
-        parsed = normalizeLayout(JSON.parse(raw));
+        parsed = withRoster(normalizeLayout(JSON.parse(raw)), roster);
       } catch {
         console.warn("[media-map] Map Settings → Layout is not valid JSON; using the built-in layout.");
         return;
@@ -401,22 +424,22 @@ export function useLayoutLab() {
       // unpublished work — but if it holds nothing beyond the built-in preset,
       // it follows the published layout too. Applied at once (no debounce) so
       // the first paint already uses it.
-      const adopt = (s: LayoutLabState) => (!enabled || canon(s) === canon(PRESET_STATE) ? parsed : s);
+      const adopt = (s: LayoutLabState) => (!enabled || sameLayout(s, PRESET_STATE) ? parsed : named(s));
       setState(adopt);
       setApplied(adopt);
     },
     [enabled],
   );
   /** True when the editor holds changes that aren't what's published. */
-  const unpublished = enabled && canon(state) !== canon(published);
+  const unpublished = enabled && !sameLayout(state, published);
 
   useEffect(() => {
     if (!enabled) return; // only the editing view persists
     try {
       // Only UNPUBLISHED work is kept in this browser; once it matches what's
       // published there is nothing to keep, and the editor follows Sanity.
-      if (canon(state) === canon(published)) localStorage.removeItem(STORAGE_KEY);
-      else localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      if (sameLayout(state, published)) localStorage.removeItem(STORAGE_KEY);
+      else localStorage.setItem(STORAGE_KEY, JSON.stringify(withRoster(state, rosterRef.current)));
     } catch {
       /* ignore */
     }
@@ -546,8 +569,12 @@ export function useLayoutLab() {
       const live = liveRef.current[m];
       if (live) resolved[m] = resolveKnobs(state.knobs[m], live);
     }
-    return JSON.stringify({ ...state, resolved }, null, 2);
+    return JSON.stringify({ ...withRoster(state, rosterRef.current), resolved }, null, 2);
   }, [state]);
+  /** A pasted layout. Throws when it isn't JSON. */
+  const importJson = useCallback((text: string) => {
+    setState(withRoster(normalizeLayout(JSON.parse(text)), rosterRef.current));
+  }, []);
 
   return {
     enabled,
@@ -579,6 +606,7 @@ export function useLayoutLab() {
     unfreeze,
     noteLive,
     exportJson,
+    importJson,
     setRemote,
     unpublished,
     sessionSeed,

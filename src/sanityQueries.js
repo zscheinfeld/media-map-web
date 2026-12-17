@@ -12,8 +12,9 @@ export const STYLE_PROJ = `{
   "glow": { "color": glow.color.hex, "blur_px": glow.blur_px, "spread_px": glow.spread_px },
   "ombre": ombre{ "stops": stops[].hex, count, angle, blend, reverse, stripe_stroke_px, "stripe_stroke_color": stripe_stroke_color.hex }
 }`
-export const SECTORS_Q = `*[_type == "sector"]{ name, desktop_center, mobile_center, desktop_center_overrides[]{x, y, start_date}, mobile_center_overrides[]{x, y, start_date}, "default_style": default_style ${STYLE_PROJ} }`
+export const SECTORS_Q = `*[_type == "sector"]{ _id, name, desktop_center, mobile_center, desktop_center_overrides[]{x, y, start_date}, mobile_center_overrides[]{x, y, start_date}, "default_style": default_style ${STYLE_PROJ} }`
 export const COMPANIES_Q = `*[_type == "company"]{
+  _id,
   ticker,
   name, "slug": slug.current, description,
   sector->{ name, desktop_center, mobile_center, desktop_center_overrides[]{x, y, start_date}, mobile_center_overrides[]{x, y, start_date}, "default_style": default_style ${STYLE_PROJ} },
@@ -24,7 +25,7 @@ export const COMPANIES_Q = `*[_type == "company"]{
 }`
 export const CONNECTIONS_Q = `*[_type == "connection"]{ style, description, start_year, end_year, "from": from->name, "to": to->name }`
 export const ENTITIES_Q = `*[_type == "entity"]{
-  name,
+  _id, name, "slug": slug.current,
   sector->{ name, desktop_center, mobile_center, desktop_center_overrides[]{x, y, start_date}, mobile_center_overrides[]{x, y, start_date} },
   position_overrides[]{x, y, pin, start_date}, mobile_position_overrides[]{x, y, pin, start_date}, appearance_windows[]{start_year, end_year}
 }`

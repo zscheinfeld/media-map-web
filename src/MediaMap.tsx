@@ -21,7 +21,7 @@ import { ArticleList } from "./ArticleList";
 import { articleGroupsFor, type Article } from "./articles";
 import { COMPANY_CONNECTIONS, type Connection } from "./connections";
 import { isSanityConfigured } from "./sanityClient";
-import { useSanityMapDocs, useResolvedSanityMap, resolveSanityMapAt, type CompanyDetail, type ResolvedSanityMap, type ValuationType } from "./sanityMap";
+import { layoutRosterOf, useSanityMapDocs, useResolvedSanityMap, resolveSanityMapAt, type CompanyDetail, type ResolvedSanityMap, type ValuationType } from "./sanityMap";
 import { buildExportPanelMarkup, buildExportPng, clearTextWidthCache, downloadBlob, exportImageWidth, exportPreviewFrame, exportPxPerUnit, exportShowsValuation, loadExportAssets, measureExportLayout, measureLabelTextWidth, DEFAULT_EXPORT_PANEL, EXPORT_VALUATION_MIN_B, type ExportAssets, type ExportLayoutStats, type ExportPanelSettings } from "./exportMap";
 import { ExportPreviewOverlay } from "./exportPreview";
 import { StarfieldDefs } from "./exportScene";
@@ -4981,9 +4981,11 @@ export default function MediaMap() {
   // without a deploy.
   const publishedLayout = sanityDocs?.settings?.layout_lab ?? null;
   const { setRemote: setLabRemote } = llab;
+  // As text, so the live read landing with the same companies changes nothing.
+  const layoutRoster = useMemo(() => (sanityDocs ? JSON.stringify(layoutRosterOf(sanityDocs)) : null), [sanityDocs]);
   useEffect(() => {
-    setLabRemote(publishedLayout);
-  }, [setLabRemote, publishedLayout]);
+    if (layoutRoster) setLabRemote(publishedLayout, JSON.parse(layoutRoster));
+  }, [setLabRemote, publishedLayout, layoutRoster]);
   // Style lab (branch experiment): colour/style overrides layered on top of
   // Sanity at RENDER time (node.style is only re-read by physics on a rebuild).
   const lab = useStyleLab();
