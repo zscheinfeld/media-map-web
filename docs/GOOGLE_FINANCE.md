@@ -250,8 +250,7 @@ Google's "publish to web" CSV endpoint is not an API, and it fails **two ways**:
    affected.
 
 Either way the app used to fall through to stale code-bundled values (wrong
-market caps, 173 of 183 companies), and every planet name in the Map Editor
-turned red (no live value → the "not live-sourced" flag). Now:
+market caps, 173 of 183 companies). Now:
 
 - **Snapshot first.** The app paints from `public/valuations-snapshot.csv` the
   moment it loads — same-origin and cached, so within tens of milliseconds and
@@ -261,9 +260,8 @@ turned red (no live value → the "not live-sourced" flag). Now:
   fails, the snapshot simply stays. The legacy code-bundled values are reached
   only if the snapshot file itself is missing, which can't happen once deployed.
 - **Quality check + re-fetch.** The app ([src/loadValuations.ts](../src/loadValuations.ts))
-  and the Studio editor ([studio/tools/mapEditor/liveValuations.ts](../studio/tools/mapEditor/liveValuations.ts))
-  retry outright failures with backoff, treat an HTML body as a failure, and
-  detect a degraded copy by comparing the newest year's fill to the previous
+  retries outright failures with backoff, treats an HTML body as a failure, and
+  detects a degraded copy by comparing the newest year's fill to the previous
   year's (healthy ≈ 1.0, degraded ≈ 0.35). A degraded copy is healed from the
   snapshot immediately; only when there is no snapshot to heal from is it
   re-fetched (up to twice, keeping the fullest).

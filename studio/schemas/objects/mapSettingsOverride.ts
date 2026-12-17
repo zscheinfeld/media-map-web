@@ -4,8 +4,8 @@ import {defineField, defineType} from 'sanity'
 // ARRAY of these so the map can be tuned differently across the timeline (e.g.
 // earlier years with fewer planets want looser packing). Forward-propagation:
 // at viewed moment T, the override with the largest start_date ≤ T wins; if none
-// qualify, the editor falls back to LAYOUT_KNOBS_DEFAULTS. Authored via the Map
-// Editor's knob panel (each Save stamps start_date = the viewed moment).
+// qualify, the built-in defaults apply. Hidden in Map Settings: the layout lab
+// layers over these.
 export const mapSettingsOverride = defineType({
   name: 'mapSettingsOverride',
   title: 'Settings override',
@@ -15,7 +15,6 @@ export const mapSettingsOverride = defineType({
       name: 'start_date',
       title: 'Effective from',
       type: 'date',
-      description: 'When these knob values take effect. Blank = from the start of the timeline.',
     }),
     defineField({name: 'packing_density', title: 'Planet size (density)', type: 'number'}),
     defineField({name: 'collide_padding', title: 'Spacing (collide padding)', type: 'number'}),

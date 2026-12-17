@@ -61,8 +61,6 @@ type RawPositionOverride = {x: number; y: number; pin?: boolean; start_date?: st
 type RawCenterOverride = {x: number; y: number; start_date?: string}
 
 export type RawVital = {_key: string; name: string; statistic?: string; start_date?: string; end_date?: string}
-export type RawEshapContent = {_key: string; kind: "linkedin" | "podcast" | "substack"; title: string; url: string; published_date?: string}
-export type RawExternalArticle = {_key: string; title: string; url: string; source?: string; published_date?: string}
 
 type RawSector = {
   name: string
@@ -72,7 +70,6 @@ type RawSector = {
   mobile_center_overrides?: RawCenterOverride[]
   default_style?: SanityPlanetStyle
 }
-type RawManualValuation = {value_billions_usd?: number; as_of_date?: string}
 export type ValuationType = "market_cap" | "fundraising_valuation" | "yearly_revenue"
 type RawCompany = {
   name: string
@@ -86,10 +83,7 @@ type RawCompany = {
   mobile_position_overrides?: RawPositionOverride[]
   appearance_windows?: YearWindow[]
   vitals?: RawVital[]
-  eshap_content?: RawEshapContent[]
-  external_articles?: RawExternalArticle[]
   valuation_type?: ValuationType
-  manual_valuations?: RawManualValuation[]
   data_source?: string
 }
 type RawEntity = {
@@ -197,12 +191,8 @@ export type ResolvedKnobs = {
 export type CompanyDetail = {
   description?: string
   vitals: {name: string; statistic?: string}[]
-  eshapContent: RawEshapContent[]
-  externalArticles: RawExternalArticle[]
   /** Which metric this company's primary number represents (drives the label). */
   valuationType: ValuationType
-  /** Latest manual valuation (billions USD) effective at T, if any was entered. */
-  manualValue?: number
   /** Data-source name (e.g. "Market Data API"), shown in the panel. */
   dataSource?: string
   /** Year ranges this company appears on maps. Empty = always. Kept on every
@@ -252,14 +242,11 @@ export type ResolvedSanityMap = {
   background: [string, string, string] | null
   /** Map Settings → solid side-panel colour; null = built-in translucent navy. */
   panelBg: string | null
-  /** Side-panel content per company (vitals filtered to T; content newest-first). */
+  /** Side-panel content per company (vitals filtered to T). */
   detailByName: Record<string, CompanyDetail>
   /** name → ticker, for search-by-symbol. */
   tickerByName: Record<string, string>
 }
-
-const byDateDesc = (a: {published_date?: string}, b: {published_date?: string}) =>
-  (b.published_date ?? "").localeCompare(a.published_date ?? "")
 
 /** Resolve raw Sanity docs into map structure at moment T. */
 export function resolveSanityMapAt(raw: RawMapDocs, at: Moment): ResolvedSanityMap {
@@ -322,21 +309,12 @@ export function resolveSanityMapAt(raw: RawMapDocs, at: Moment): ResolvedSanityM
       mobilePositions[c.name] = {x: activeMobilePos.x, y: activeMobilePos.y, pin: activeMobilePos.pin}
       noteYear(since.mobilePositions, c.name, activeMobilePos)
     }
-    // Latest manual valuation effective at T (forward-propagated by as_of_date).
-    const activeManual = activeAt(
-      c.manual_valuations ?? [],
-      at,
-      (m) => sanityDateToMoment(m.as_of_date) ?? UNDATED,
-    )
     detailByName[c.name] = {
       description: c.description,
       vitals: (c.vitals ?? [])
         .filter((v) => windowActiveAt(v.start_date, v.end_date, at))
         .map((v) => ({name: v.name, statistic: v.statistic})),
-      eshapContent: [...(c.eshap_content ?? [])].sort(byDateDesc),
-      externalArticles: [...(c.external_articles ?? [])].sort(byDateDesc),
       valuationType: c.valuation_type ?? "market_cap",
-      manualValue: activeManual?.value_billions_usd,
       dataSource: c.data_source,
       appearanceWindows: c.appearance_windows ?? [],
     }

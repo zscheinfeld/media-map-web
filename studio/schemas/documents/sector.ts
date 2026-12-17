@@ -3,6 +3,10 @@ import {TagIcon} from '@sanity/icons'
 
 // A grouping of companies and a "gravity well" on the map. Companies reference
 // a sector and inherit its default_style unless they override individual fields.
+//
+// Centers are hidden: sectors are placed in the Layout lab, which layers over
+// these values (a new sector starts mid-canvas). `swatch_background` isn't used;
+// it stays declared because Large Cap still holds a value (see company.ts).
 export const sector = defineType({
   name: 'sector',
   title: 'Sector',
@@ -26,10 +30,8 @@ export const sector = defineType({
       name: 'desktop_center',
       title: 'Desktop center',
       type: 'object',
-      description:
-        'Baseline slide-unit coordinates of this sector’s center in the landscape (desktop) layout. ' +
-        'Acts as the always-active fallback; if `desktop_center_overrides` carries dated entries, ' +
-        'they forward-propagate over this baseline from their effective date.',
+      hidden: true,
+      initialValue: {x: 651, y: 387},
       fields: [
         defineField({name: 'x', title: 'X', type: 'number', validation: (R) => R.required()}),
         defineField({name: 'y', title: 'Y', type: 'number', validation: (R) => R.required()}),
@@ -41,20 +43,15 @@ export const sector = defineType({
       name: 'desktop_center_overrides',
       title: 'Desktop center overrides (time-scoped)',
       type: 'array',
+      hidden: true,
       of: [{type: 'sectorCenterOverride'}],
-      description:
-        'Optional time-scoped re-anchors for this sector\'s desktop center. At any viewed moment T, ' +
-        'the override with the largest start_date ≤ T wins; if none qualify, the baseline ' +
-        '`desktop_center` is used. Authored via the Map Editor.',
     }),
     defineField({
       name: 'mobile_center',
       title: 'Mobile center',
       type: 'object',
-      description:
-        'Baseline slide-unit coordinates of this sector’s center in the square (mobile) layout. ' +
-        'Acts as the always-active fallback; if `mobile_center_overrides` carries dated entries, ' +
-        'they forward-propagate over this baseline from their effective date.',
+      hidden: true,
+      initialValue: {x: 0, y: 0},
       fields: [
         defineField({name: 'x', title: 'X', type: 'number', validation: (R) => R.required()}),
         defineField({name: 'y', title: 'Y', type: 'number', validation: (R) => R.required()}),
@@ -66,26 +63,20 @@ export const sector = defineType({
       name: 'mobile_center_overrides',
       title: 'Mobile center overrides (time-scoped)',
       type: 'array',
+      hidden: true,
       of: [{type: 'sectorCenterOverride'}],
-      description:
-        'Optional time-scoped re-anchors for this sector\'s SQUARE (mobile) center — the mobile twin ' +
-        'of `desktop_center_overrides`. At any viewed moment T, the override with the largest ' +
-        'start_date ≤ T wins; if none qualify, the baseline `mobile_center` is used. Authored via ' +
-        'the Map Editor in Square mode.',
     }),
     defineField({
       name: 'default_style',
       title: 'Default style',
       type: 'planetStyle',
-      description: 'Baseline look for every planet in this sector. Companies can override individual fields.',
+      description: 'Used by every company in this sector unless it has its own style.',
     }),
     defineField({
       name: 'swatch_background',
       title: 'Sidebar swatch background',
       type: 'string',
-      description:
-        'CSS gradient string for the sidebar legend dot. Use when the sector’s planets are too visually varied ' +
-        'for a single color to represent (e.g. a rainbow gradient for "Large Cap").',
+      hidden: true,
     }),
   ],
   preview: {

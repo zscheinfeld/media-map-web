@@ -8,34 +8,27 @@ import {BlockElementIcon} from '@sanity/icons'
 // another entity via a `connection`.
 //
 // Unlike a company it carries no valuation/data-source/styling. Visibility is
-// driven by `appearance_windows` (which maps it shows on); placement reuses the
-// company `positionOverride` model (drag/pin + time-scoping in the Map Editor).
+// driven by `appearance_windows` (which maps it shows on); placement is
+// set in the Layout lab, over the hidden `positionOverride` values here.
 export const entity = defineType({
   name: 'entity',
   title: 'Entity',
   type: 'document',
   icon: BlockElementIcon,
 
-  groups: [
-    {name: 'basics', title: 'Basics', default: true},
-    {name: 'position', title: 'Position'},
-  ],
-
   fields: [
     defineField({
       name: 'name',
       title: 'Name',
       type: 'string',
-      group: 'basics',
-      description: 'Label text shown on the map (e.g. "ABC", "Marvel").',
+      description: 'Shown on the map, e.g. ABC or Marvel.',
       validation: (Rule) => Rule.required(),
     }),
     defineField({
       name: 'slug',
       title: 'Slug',
       type: 'slug',
-      group: 'basics',
-      description: 'Stable identifier other systems key on. Do not change once set.',
+      description: "Don't change it once set.",
       options: {source: 'name', maxLength: 96},
       validation: (Rule) => Rule.required(),
     }),
@@ -43,41 +36,29 @@ export const entity = defineType({
       name: 'sector',
       title: 'Sector',
       type: 'reference',
-      group: 'basics',
       to: [{type: 'sector'}],
-      description: 'The sector (gravity well) this entity clusters within.',
       validation: (Rule) => Rule.required(),
     }),
     defineField({
       name: 'appearance_windows',
       title: 'Appearance windows',
       type: 'array',
-      group: 'basics',
       of: [{type: 'appearanceWindow'}],
-      description:
-        'Which maps (moments in the timeline) this entity appears on. Add one window per ' +
-        'stretch it should be visible. Leave empty to show on every map.',
+      description: 'Years this entity is on the map. Empty = every year.',
     }),
     defineField({
       name: 'position_overrides',
       title: 'Position overrides',
       type: 'array',
-      group: 'position',
+      hidden: true,
       of: [{type: 'positionOverride'}],
-      description:
-        'Optional fixed positions for this entity on the DESKTOP map (same model as a company). ' +
-        'Modeled as a list so it can be placed differently across the timeline. With no entries, ' +
-        'it floats within its sector. Usually authored by dragging in the Map Editor.',
     }),
     defineField({
       name: 'mobile_position_overrides',
       title: 'Mobile position overrides (square)',
       type: 'array',
-      group: 'position',
+      hidden: true,
       of: [{type: 'positionOverride'}],
-      description:
-        'Same as position overrides, but for the SQUARE (mobile) map only — authored in the Map ' +
-        'Editor’s Square aspect-ratio mode.',
     }),
   ],
 

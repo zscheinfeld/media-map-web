@@ -1510,32 +1510,6 @@ function PlanetDetailPanel({
               </div>
             </PanelSection>
           )}
-
-          {detail && detail.eshapContent.length > 0 && (
-            <PanelSection label="Related Eshap Content">
-              <ContentList
-                rows={detail.eshapContent.map((c) => ({
-                  title: c.title,
-                  meta: c.kind,
-                  date: c.published_date,
-                  url: c.url,
-                }))}
-              />
-            </PanelSection>
-          )}
-
-          {detail && detail.externalArticles.length > 0 && (
-            <PanelSection label="External Articles">
-              <ContentList
-                rows={detail.externalArticles.map((a) => ({
-                  title: a.title,
-                  meta: a.source,
-                  date: a.published_date,
-                  url: a.url,
-                }))}
-              />
-            </PanelSection>
-          )}
          </div>
         </div>
       )}
@@ -1674,61 +1648,12 @@ function DataSourcesSection({ sources }: { sources: CompanySources }) {
   );
 }
 
-/** Format a Sanity date ("2022-11-14") as "Nov 14, 2022" for the content lists. */
+/** Format a Sanity date ("2022-11-14") as "Nov 14, 2022". */
 function formatContentDate(iso?: string): string {
   if (!iso) return "";
   const d = new Date(iso.length <= 10 ? iso + "T00:00:00" : iso);
   if (isNaN(d.getTime())) return iso;
   return d.toLocaleDateString("en-US", { month: "short", day: "2-digit", year: "numeric" });
-}
-
-/** A list of dated, optionally-linked rows (Eshap content / external articles). */
-function ContentList({
-  rows,
-}: {
-  rows: { title: string; meta?: string; date?: string; url?: string }[];
-}) {
-  return (
-    <div>
-      {rows.map((r, i) => {
-        const rowStyle: React.CSSProperties = {
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-          gap: 10,
-          padding: "10px 0",
-          borderTop: i > 0 ? "1px solid rgba(255,255,255,0.08)" : "none",
-          color: "#e6edf7",
-          textDecoration: "none",
-        };
-        const inner = (
-          <>
-            <span style={{ minWidth: 0 }}>
-              <span style={{ fontWeight: 500, fontSize: 13 }}>{r.title}</span>
-              {r.meta && (
-                <span style={{ opacity: 0.5, fontSize: 12, marginLeft: 6, textTransform: "capitalize" }}>
-                  {r.meta}
-                </span>
-              )}
-            </span>
-            <span style={{ display: "flex", alignItems: "center", gap: 8, flexShrink: 0 }}>
-              {r.date && <span style={{ opacity: 0.55, fontSize: 12 }}>{formatContentDate(r.date)}</span>}
-              {r.url && <span className="material-symbols-outlined" aria-hidden style={{ fontSize: 16, lineHeight: 1, opacity: 0.7 }}>arrow_forward</span>}
-            </span>
-          </>
-        );
-        return r.url ? (
-          <a key={i} href={r.url} target="_blank" rel="noreferrer" style={rowStyle}>
-            {inner}
-          </a>
-        ) : (
-          <div key={i} style={rowStyle}>
-            {inner}
-          </div>
-        );
-      })}
-    </div>
-  );
 }
 
 function EditorToolbar({
@@ -3966,12 +3891,18 @@ const VIEW_ICONS: Record<AppViewMode, string> = {
 // A fourth view alongside map/linear/list. Every company is a vertical run of
 // yearly bars whose height = its valuation; bands are ordered PER YEAR (largest
 // on top) so you can track a company rising/falling. The stack is normalized so
-// the single highest-total year fills the plot height. Multi-color planets
-// collapse to their single most-saturated swatch. The +/- buttons zoom the time axis.
+// the single highest-total year, with every sector on, fills the plot height.
+// Multi-color planets collapse to their single most-saturated swatch. The +/-
+// buttons zoom the time axis.
 
 type AppViewMode = ViewMode | "aggregate";
 type AggBand = { name: string; sector: string; color: string; /** Near-black band: keeps all four edges at any height. */ dark?: boolean; values: number[] };
-type AggregateData = { dates: MapDate[]; bands: AggBand[]; maxTotal: number };
+/** `maxTotal`: the peak year of the bands shown. `scaleTotal`: the peak year with
+ *  every sector on, which sets the bars' scale whatever is switched off. */
+type AggregateData = { dates: MapDate[]; bands: AggBand[]; maxTotal: number; scaleTotal: number };
+/** The highest year total of these bands. */
+const aggPeak = (bands: AggBand[], years: number) =>
+  Math.max(0, ...Array.from({ length: years }, (_, i) => bands.reduce((t, b) => t + b.values[i], 0)));
 
 // Same blue gradient the maps use, so the aggregate view feels of a piece.
 const AGG_GRADIENT = LIST_BG_GRADIENT;
@@ -4091,6 +4022,7 @@ const AGG_INTRO = { posOffset: 90, hFrac: 1, stagM: 0.2, stagC: 0.15, duration: 
 function AggregateView({
   active,
   data,
+  sectorsKey,
   zoomTarget,
   highlightSector,
   highlightCompany,
@@ -4100,6 +4032,8 @@ function AggregateView({
 }: {
   active: boolean;
   data: AggregateData;
+  /** Names the sectors switched on; the bars grow up again when it changes. */
+  sectorsKey: string;
   /** Style lab: background gradient override. */
   bg?: string;
   zoomTarget: number;
@@ -4133,23 +4067,29 @@ function AggregateView({
     return () => ro.disconnect();
   }, []);
 
-  // Staggered grow-up intro: `intro` eases 0→1 when the view becomes active; the
-  // per-bar transform (slide + grow, staggered) lives in `shapes`.
+  // Staggered grow-up intro: `intro` eases 0→1 when the view becomes active
+  // and each time a sector is switched on or off; the per-bar transform (slide +
+  // grow, staggered) lives in `shapes`. A layout effect, so the new bars are never
+  // painted at full height first.
   const [intro, setIntro] = useState(0);
   const introAnimRef = useRef<number | null>(null);
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (introAnimRef.current !== null) cancelAnimationFrame(introAnimRef.current);
     if (!active) { setIntro(0); return; }
     setIntro(0);
-    const t0 = performance.now(), dur = AGG_INTRO.duration;
+    // Timed from the first frame: switching a sector also rebuilds the (hidden)
+    // map, which would otherwise use up the start of the animation. The clock is
+    // read here because a delayed frame's own timestamp predates the delay.
+    let t0 = 0;
     const step = (now: number) => {
-      const p = Math.min(1, (now - t0) / dur);
+      t0 ||= performance.now();
+      const p = Math.min(1, Math.max(0, now - t0) / AGG_INTRO.duration);
       setIntro(p);
       introAnimRef.current = p < 1 ? requestAnimationFrame(step) : null;
     };
     introAnimRef.current = requestAnimationFrame(step);
     return () => { if (introAnimRef.current !== null) cancelAnimationFrame(introAnimRef.current); };
-  }, [active]);
+  }, [active, sectorsKey]);
 
   // Ease the displayed zoom toward the +/- buttons' target (easeInOutCubic).
   const [zoom, setZoom] = useState(zoomTarget);
@@ -4181,13 +4121,13 @@ function AggregateView({
     el.scrollLeft = Math.max(0, padL + pw + padR - el.clientWidth);
   }, [zoom]);
 
-  const { dates, bands, maxTotal } = data;
+  const { dates, bands, maxTotal, scaleTotal } = data;
   const M = dates.length;
   const plotW = Math.max(0, (dims.w - padL - padR) * zoom);
   const svgW = padL + plotW + padR;
   const plotH = Math.max(0, dims.h - padT - padB);
   const plotBottom = padT + plotH;
-  const scale = maxTotal > 0 ? plotH / maxTotal : 0;
+  const scale = scaleTotal > 0 ? plotH / scaleTotal : 0;
   const slotW = M > 0 ? plotW / M : 0;
   const barGap = 2;
   const barW = Math.max(0.75, slotW - barGap);
@@ -4276,22 +4216,10 @@ function AggregateView({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [bands, stacks, plotW, plotH, scale, barW, slotW, M, intro]);
 
-  // Outline of the hovered band (feedback), recomputed only while hovering.
-  const hoverOutline = useMemo(() => {
-    if (hover?.k == null || !scale) return null;
-    const k = hover.k;
-    return barsPath(xLeft, barW, stacks.upper[k], stacks.lower[k], bands[k].values, M);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [hover, bands, stacks, scale, barW, slotW, M]);
-
-  // Outline of the company a search pick pinned (same shape as the hover outline).
-  const pinnedOutline = useMemo(() => {
-    if (!highlightCompany || !scale) return null;
-    const k = bands.findIndex((b) => b.name === highlightCompany);
-    if (k < 0) return null;
-    return barsPath(xLeft, barW, stacks.upper[k], stacks.lower[k], bands[k].values, M);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [highlightCompany, bands, stacks, scale, barW, slotW, M]);
+  // Outlines of the hovered band and of the company a search pick pinned: the
+  // band's own path, so they stay on it while the bars grow.
+  const hoverOutline = hover?.k != null ? shapes[hover.k]?.d : undefined;
+  const pinnedOutline = highlightCompany ? shapes.find((s) => s.name === highlightCompany)?.d : undefined;
 
   // The band + year under a point of the screen (mouse pointer or finger).
   const hoverAt = (clientX: number, clientY: number, touch: boolean) => {
@@ -4421,7 +4349,7 @@ function AggregateView({
   };
   const chartSummary =
     maxTotal > 0 && M > 0
-      ? `Total market cap over time: one stacked bar per year from ${dates[0].year} to ${dates[M - 1].year}, each band a company, bar height relative to the peak of ${formatValuation(maxTotal)} in ${formatDate(dates[peakIdx])}. Use the left and right arrow keys to move between years, up and down to move between the companies in a year.`
+      ? `Total market cap over time: one stacked bar per year from ${dates[0].year} to ${dates[M - 1].year}, each band a company, ${maxTotal < scaleTotal ? "only the sectors switched on, with a peak" : "bar height relative to the peak"} of ${formatValuation(maxTotal)} in ${formatDate(dates[peakIdx])}. Use the left and right arrow keys to move between years, up and down to move between the companies in a year.`
       : "";
   // The summary is spoken when the view arrives (not only when the chart is
   // focused, where a description can go unread). Re-speaking the same text
@@ -4582,7 +4510,7 @@ function AggregateView({
       <div className="sr-only" aria-live="polite" aria-atomic="true">{a11yNote}</div>
       {maxTotal > 0 && dims.w > 0 && (
         <div aria-hidden style={{ position: "absolute", top: captionTop, left: 14, right: 14, lineHeight: 1.35, fontSize: 11, letterSpacing: 0.6, color: "rgba(255,255,255,0.55)", pointerEvents: "none" }}>
-          Total market cap over time · height relative to peak ({formatValuation(maxTotal)}, {formatDate(dates[peakIdx])})
+          Total market cap over time · {maxTotal < scaleTotal ? "peak of the sectors shown" : "height relative to peak"} ({formatValuation(maxTotal)}, {formatDate(dates[peakIdx])})
         </div>
       )}
 
@@ -5192,12 +5120,9 @@ export default function MediaMap() {
     if (!sn) return companies;
     return sn.companies.map((c) => {
       const sheetVal = sheetValByName.get(c.name.toLowerCase()) ?? 0;
-      const detail = sn.detailByName[c.name];
-      // Precedence: the valuation sheet's market cap for the current year (by
-      // slug) → the manually-entered Sanity value (private/PSM) → the legacy
-      // sheet (so non-US "NA" / uncovered companies still render).
-      const valuation_b =
-        valuationAt(valData, c.slug, currentYearKey) ?? detail?.manualValue ?? sheetVal;
+      // Precedence: the valuation sheet's number for the current year (by slug)
+      // → the legacy sheet (so non-US "NA" / uncovered companies still render).
+      const valuation_b = valuationAt(valData, c.slug, currentYearKey) ?? sheetVal;
       return { name: c.name, sector: c.sector, slug: c.slug, valuation_b };
     });
   };
@@ -5423,11 +5348,10 @@ export default function MediaMap() {
     [baseCompanies, activeDate, currentDate, valData, hiddenByYear, sanity],
   );
 
-  // Aggregate view: every company's valuation across the whole timeline, enabled
-  // sectors only (so the year totals and the peak follow the sidebar filter).
-  // Colors mirror the planets.
-  const aggregateData = useMemo<AggregateData>(() => {
-    const bands: AggBand[] = baseCompanies.filter((c) => enabled.has(c.sector)).map((c) => {
+  // Aggregate view: every company's valuation across the whole timeline. Colors
+  // mirror the planets.
+  const aggBands = useMemo<AggBand[]>(() => {
+    return baseCompanies.map((c) => {
       const baseStyle = sanity ? (sanity.styleByName[c.name] ?? null) : planetStyleFor(c.name, c.sector);
       // Style-lab palette (sector colours / Large Cap ombré recipes) applies here too.
       const style = labStyleFor(c.name, c.sector, baseStyle);
@@ -5449,17 +5373,16 @@ export default function MediaMap() {
       );
       return { name: c.name, sector: c.sector, color, dark: isNearBlack(color), values };
     });
-    // Stacking order is decided PER MONTH in AggregateView (largest on top for
-    // that month), so no global ordering is applied here.
-    let maxTotal = 0;
-    for (let i = 0; i < dateRange.length; i++) {
-      let t = 0;
-      for (const b of bands) t += b.values[i];
-      if (t > maxTotal) maxTotal = t;
-    }
-    return { dates: dateRange, bands, maxTotal };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [baseCompanies, enabled, dateRange, valData, hiddenByYear, sanity, labStyleFor]);
+  }, [baseCompanies, dateRange, valData, hiddenByYear, sanity, labStyleFor]);
+  // The chart shows the enabled sectors only, so the year totals and the printed
+  // peak follow the sidebar filter; the scale stays that of every sector.
+  // Stacking order is decided PER MONTH in AggregateView (largest on top for that
+  // month), so no global ordering is applied here.
+  const aggregateData = useMemo<AggregateData>(() => {
+    const bands = aggBands.filter((b) => enabled.has(b.sector));
+    return { dates: dateRange, bands, maxTotal: aggPeak(bands, dateRange.length), scaleTotal: aggPeak(aggBands, dateRange.length) };
+  }, [aggBands, enabled, dateRange]);
 
   // All-time high / low (with the date each occurred) for every company,
   // swept across the full timeline. Independent of the active date, so this
@@ -8830,6 +8753,7 @@ export default function MediaMap() {
           bg={bgGradient}
           active={viewMode === "aggregate" && !timelineOpen}
           data={aggregateData}
+          sectorsKey={[...enabled].sort().join("|")}
           zoomTarget={aggZoomTarget}
           highlightSector={spotlitSector}
           // A pinned company whose sector is switched off isn't in the chart.

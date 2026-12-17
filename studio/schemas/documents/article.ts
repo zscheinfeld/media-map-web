@@ -21,7 +21,7 @@ export const article = defineType({
       type: 'array',
       // Weak: an article never stands in the way of deleting a company.
       of: [defineArrayMember({type: 'reference', weak: true, to: [{type: 'company'}]})],
-      description: 'Companies this article is really about, not every one it mentions. It shows under "More from ESHAP on [company]".',
+      description: 'Only companies the article is really about.',
       validation: (Rule) => Rule.unique(),
     }),
     defineField({
@@ -29,23 +29,21 @@ export const article = defineType({
       title: 'Sectors',
       type: 'array',
       of: [defineArrayMember({type: 'reference', weak: true, to: [{type: 'sector'}]})],
-      description:
-        'Sectors this article is about. It shows under "More from ESHAP on [sector]" for companies there with fewer than three articles of their own. ' +
-        'Leave both lists empty for general posts (career advice, event recaps).',
+      description: 'Fills in for companies with fewer than three articles. Leave both lists empty for general posts.',
       validation: (Rule) => Rule.unique(),
     }),
     defineField({
       name: 'featured',
       title: 'Feature',
       type: 'boolean',
-      description: 'Show this article first wherever it appears.',
+      description: 'Show this one first.',
       initialValue: false,
     }),
     defineField({
       name: 'hidden',
       title: 'Hide from the map',
       type: 'boolean',
-      description: 'Use this instead of deleting: a recently deleted article comes back with the next daily import.',
+      description: 'Use this instead of deleting. Deleted articles can come back with the daily import.',
       initialValue: false,
     }),
     defineField({
@@ -62,7 +60,6 @@ export const article = defineType({
       type: 'image',
       options: {hotspot: true},
       fieldset: 'source',
-      description: "The post's cover image, shown small beside the title.",
     }),
     defineField({
       name: 'url',
@@ -90,7 +87,6 @@ export const article = defineType({
         ],
         layout: 'radio',
       },
-      description: '"Subscribers" articles carry a Subscribers label on the map.',
       validation: (Rule) => Rule.required(),
     }),
     defineField({
@@ -113,7 +109,6 @@ export const article = defineType({
       of: [defineArrayMember({type: 'string'})],
       readOnly: true,
       fieldset: 'source',
-      description: 'The tags the post had when it was imported, for reference.',
     }),
   ],
   orderings: [

@@ -14,14 +14,14 @@ export const appearanceWindow = defineType({
       name: 'start_year',
       title: 'Appears from (year)',
       type: 'number',
-      description: 'First year it appears (e.g. 2020). Leave blank to apply from the start of the timeline.',
+      description: 'Blank = from the start.',
       validation: (Rule) => Rule.integer().min(2000).max(2100),
     }),
     defineField({
       name: 'end_year',
       title: 'Appears until (year)',
       type: 'number',
-      description: 'Last year it appears (e.g. 2023). Leave blank to keep appearing through the present.',
+      description: 'Blank = ongoing.',
       validation: (Rule) =>
         Rule.integer()
           .min(2000)

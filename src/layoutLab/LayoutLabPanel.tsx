@@ -1,5 +1,5 @@
 // The layout-lab editing panel (?layout=1). Device + year + reload up top, then
-// three tabs — Physics, Type, Arrange — and copy/download/paste of the whole
+// three tabs — Arrange, Download, Advanced settings (physics + type) — and copy/download/paste of the whole
 // state as JSON so a layout can be shared or baked into preset.ts.
 // Shift+L hides/shows it.
 
@@ -12,6 +12,7 @@ import {
   normalizeLayout,
   seedFor,
   type DeviceMode,
+  type LabTab,
   type LayoutKnobs,
   type LayoutLab, DEFAULT_DOWNLOAD } from "./layoutLab";
 import { EXPORT_MIN_IMAGE_W } from "../exportMap";
@@ -22,8 +23,6 @@ const FONT = '"franklin-gothic", "Libre Franklin", "Helvetica Neue", Arial, sans
 export const LAYOUT_PANEL_W = 340;
 const ACCENT = "#a7f3d0";
 const ACCENT_INK = "#06281c";
-
-type Tab = "physics" | "type" | "arrange" | "download";
 
 /** How well the names fit the download's arrangement (from the map's export pass). */
 export type DownloadFit = {
@@ -58,6 +57,7 @@ const primary: React.CSSProperties = { ...btn, background: ACCENT, color: ACCENT
 const plain: React.CSSProperties = { ...btn, fontWeight: 400 };
 const fs: React.CSSProperties = { border: "1px solid #2a313b", borderRadius: 10, margin: "0 0 12px", padding: "10px 12px 4px", background: "#1d2229" };
 const lg: React.CSSProperties = { fontSize: 10, letterSpacing: 1.2, textTransform: "uppercase", color: "#8f98a6", padding: "0 6px", fontWeight: 600 };
+const group: React.CSSProperties = { fontSize: 14, fontWeight: 600, margin: "18px 0 10px" };
 const hint: React.CSSProperties = { fontSize: 11, color: "#8f98a6", lineHeight: 1.35, margin: "0 0 8px" };
 
 type KnobDef = { key: keyof LayoutKnobs; label: string; min: number; max: number; step: number; digits?: number; prefix?: string; suffix?: string; hint?: string };
@@ -218,13 +218,12 @@ export function LayoutLabPanel({
   /** Download tab: the planet last clicked / dragged on the map, if any. */
   downloadSelected: string | null;
 }) {
-  const [tab, setTabState] = useState<Tab>("physics");
+  const tab = lab.tab;
   const [downloading, setDownloading] = useState(false);
   // The download is always the desktop map of the latest year, so its tab shows
   // exactly that; while it is open the map previews the download's arrangement.
-  const setTab = (t: Tab) => {
-    setTabState(t);
-    lab.setDownloadView(t === "download");
+  const setTab = (t: LabTab) => {
+    lab.setTab(t);
     if (t === "download") {
       if (lab.device !== "desktop") lab.setDevice("desktop");
       const latest = Math.max(...years);
@@ -328,7 +327,7 @@ export function LayoutLabPanel({
           {LAB_DEVICES.map((d) => (
             <button
               key={d}
-              onClick={() => { lab.setDevice(d); if (d === "tablet") setTab("type"); else if (d !== "desktop" && tab === "download") setTab("physics"); }}
+              onClick={() => { lab.setDevice(d); if (d === "tablet") setTab("advanced"); else if (d !== "desktop" && tab === "download") setTab("arrange"); }}
               style={{ ...(lab.device === d ? primary : plain), flex: 1, padding: "5px 2px", fontSize: 11.5 }}
             >
               {LAB_DEVICE_LABELS[d]}
@@ -336,7 +335,7 @@ export function LayoutLabPanel({
           ))}
         </div>
 
-        {/* Year + reload-as-first-load + a different random start. */}
+        {/* Year + reload-as-first-load. */}
         <div style={{ display: "flex", gap: 6, marginTop: 8, alignItems: "center" }}>
           <select
             value={year}
@@ -351,204 +350,92 @@ export function LayoutLabPanel({
           <button onClick={onRefresh} style={{ ...btn, flex: 1 }} title="Reload the map as it appears on first page load, with these settings">
             ↻ Reload map
           </button>
-          <button
-            onClick={() => setState((s) => ({ ...s, seeds: { ...s.seeds, [mode]: seedFor(s, mode) + 1 } }))}
-            disabled={typeOnly || state.shuffleEachLoad}
-            style={{ ...btn, opacity: typeOnly || state.shuffleEachLoad ? 0.45 : 1 }}
-            title={
-              state.shuffleEachLoad
-                ? "Every page load already gets a new arrangement — press Reload map to see another"
-                : typeOnly
-                ? "This view uses the desktop layout — shuffle it from Desktop"
-                : `Try a different starting arrangement for ${DEVICE_LABELS[mode]} only (seed ${seedFor(state, mode)}). The same seed always gives the same map.`
-            }
-          >
-            Shuffle
-          </button>
         </div>
 
         <div style={{ display: "flex", gap: 4, marginTop: 10 }}>
-          {(["physics", "type", "arrange", "download"] as Tab[]).map((t) => (
-            <button key={t} onClick={() => setTab(t)} style={{ ...(tab === t ? primary : plain), flex: 1, padding: "5px 4px" }}>
-              {t === "physics" ? "Physics" : t === "type" ? "Type" : t === "arrange" ? "Arrange" : "Download"}
+          {(["arrange", "download", "advanced"] as LabTab[]).map((t) => (
+            <button key={t} onClick={() => setTab(t)} style={{ ...(tab === t ? primary : plain), flex: t === "advanced" ? 1.5 : 1, padding: "5px 4px" }}>
+              {t === "arrange" ? "Arrange" : t === "download" ? "Download" : "Advanced settings"}
             </button>
           ))}
         </div>
       </div>
 
       <div style={{ flex: 1, overflowY: "auto", padding: 14 }}>
-        {tab === "physics" && (
-          <fieldset style={fs}>
-            <legend style={lg}>Arrangement</legend>
-            <Toggle on={state.shuffleEachLoad} onChange={(v) => setState((s) => ({ ...s, shuffleEachLoad: v }))}>
-              New arrangement on every visit
-            </Toggle>
-            {state.shuffleEachLoad ? (
-              <>
-                <p style={hint}>
-                  Each page load starts the planets from a different scatter, so small planets land in different
-                  spots each visit. It holds for the whole visit — resizing never reshuffles. Reload map shows
-                  another.
-                </p>
-                <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8 }}>
-                  <span style={{ flex: 1, fontSize: 11, color: "#8f98a6", fontVariantNumeric: "tabular-nums" }}>
-                    You are looking at #{lab.sessionSeed}
-                  </span>
-                  <button
-                    onClick={() => {
-                      setState((s) => ({ ...s, shuffleEachLoad: false, seeds: { ...s.seeds, [mode]: lab.sessionSeed } }));
-                      note("Kept");
-                    }}
-                    disabled={typeOnly}
-                    style={{ ...btn, padding: "3px 8px", fontSize: 11, opacity: typeOnly ? 0.45 : 1 }}
-                    title={`Use this arrangement for everyone on ${DEVICE_LABELS[mode]} (turns "new arrangement on every visit" off)`}
-                  >
-                    Keep this one
-                  </button>
-                </div>
-              </>
-            ) : (
-              <>
-                <p style={hint}>Everyone gets the same arrangement on every load. Shuffle tries the next one, or type a number.</p>
-                <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8 }}>
-                  <span style={{ flex: 1, color: "#8f98a6", fontSize: 12 }}>Arrangement # ({DEVICE_LABELS[mode]})</span>
-                  <input
-                    key={`${mode}-${seedFor(state, mode)}`}
-                    defaultValue={seedFor(state, mode)}
-                    inputMode="numeric"
-                    disabled={typeOnly}
-                    onBlur={(e) => {
-                      const v = Math.round(Number(e.target.value));
-                      if (e.target.value.trim() !== "" && Number.isFinite(v) && v !== seedFor(state, mode)) {
-                        setState((s) => ({ ...s, seeds: { ...s.seeds, [mode]: v } }));
-                      } else e.target.value = String(seedFor(state, mode));
-                    }}
-                    onKeyDown={(e) => { if (e.key === "Enter") (e.target as HTMLInputElement).blur(); }}
-                    style={{ ...field, width: 110, textAlign: "right", fontFamily: "ui-monospace, Menlo, monospace" }}
-                  />
-                </div>
-              </>
-            )}
-          </fieldset>
-        )}
-        {tab === "physics" && followToggle}
-        {typeOnly && tab !== "type" && tabletNote}
-        {!typeOnly && tab === "physics" && (
+        {typeOnly && tab !== "download" && tabletNote}
+        {!typeOnly && tab === "arrange" && (
           <>
             <fieldset style={fs}>
-              <legend style={lg}>Fill the gaps</legend>
-              {rows(PACK_KNOBS)}
+              <legend style={lg}>Arrange</legend>
+              <Toggle on={lab.arrange} onChange={lab.setArrange}>Drag planets and sector wells</Toggle>
+              {lab.arrange && <Toggle on={lab.showWells} onChange={lab.setShowWells}>Show sector wells</Toggle>}
             </fieldset>
-            <fieldset style={fs}>
-              <legend style={lg}>Map settings (as in Sanity)</legend>
-              {rows(SANITY_KNOBS)}
-            </fieldset>
-            <fieldset style={fs}>
-              <legend style={lg}>Resizing</legend>
-              <Toggle on={state.lockLayout} onChange={(v) => setState((s) => ({ ...s, lockLayout: v }))}>
-                Lock layout (resizing never reshuffles)
-              </Toggle>
-              {state.lockLayout && (
-                <>
-                  <KnobRow
-                    def={{ key: "designWidth", label: "Design width", min: 280, max: 1800, step: 10, suffix: "px", hint: "The map width the layout is tuned for" }}
-                    value={knobs.designWidth}
-                    live={live.designWidth}
-                    overridden={over.designWidth !== undefined}
-                    onChange={(v) => lab.setKnob(mode, "designWidth", v)}
-                    onReset={() => lab.setKnob(mode, "designWidth", null)}
-                  />
-                  <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8 }}>
-                    <span style={{ flex: 1, fontSize: 11, color: "#8f98a6" }}>Map is {Math.round(mapWidth)}px wide now</span>
-                    <button onClick={() => lab.setKnob(mode, "designWidth", Math.round(mapWidth))} style={{ ...btn, padding: "3px 8px", fontSize: 11 }}>Use this</button>
-                  </div>
-                  <Toggle on={state.scaleType} onChange={(v) => setState((s) => ({ ...s, scaleType: v }))}>
-                    Type scales with the map (like an SVG)
-                  </Toggle>
-                  {state.scaleType && (
-                    <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8 }}>
-                      <span style={{ flex: 1, color: "#8f98a6", fontSize: 12 }}>Smallest type</span>
-                      <input
-                        type="range" min={0} max={12} step={0.5} value={state.minTypePx}
-                        onChange={(e) => setState((s) => ({ ...s, minTypePx: +e.target.value }))}
-                        style={{ flex: "0 0 128px", accentColor: ACCENT }}
-                      />
-                      <span style={{ width: 58, textAlign: "right", fontSize: 12, fontVariantNumeric: "tabular-nums" }}>
-                        {state.minTypePx === 0 ? "none" : `${state.minTypePx}px`}
-                      </span>
-                    </div>
-                  )}
-                </>
-              )}
-            </fieldset>
-            <p style={hint}>
-              {stats.planets} planets · {stats.pinned} pinned · {stats.held} held · {stats.soft} soft-placed. Pinned
-              planets ignore every slider here; held ones only respond to Planet size and the two gap sliders. Change
-              either in Arrange. Click a green value to return it to live.
-            </p>
-          </>
-        )}
-
-        {tab === "type" && (
-          <>
-            <fieldset style={fs}>
-              <legend style={lg}>Planet names</legend>
-              {typeRows(TYPE_KNOBS)}
-            </fieldset>
-            <fieldset style={fs}>
-              <legend style={lg}>Which names show</legend>
-              {typeRows(NAME_KNOBS)}
-              <p style={hint}>
-                With breathing room on, names go to the largest planets first and a name is skipped if it would sit
-                closer than this to one already showing. Lower "Hide names under" to let small planets in empty
-                areas pick up names. More names appear as you zoom in.
-              </p>
-            </fieldset>
-            <fieldset style={fs}>
-              <legend style={lg}>When zoomed in</legend>
-              {typeRows(ZOOM_KNOBS)}
-              <p style={hint}>Names keep their size up to 2× zoom, then grow by this much per zoom step until they reach the largest size.</p>
-            </fieldset>
-            {tablet && (
+            {/* Bulk "hold this layout" was tried and dropped; this only appears if a
+                saved state still carries held planets, so they can be released. */}
+            {frozen > 0 && (
               <fieldset style={fs}>
-                <legend style={lg}>Tablet range</legend>
-                <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8 }} title="Windows this wide or narrower — but wider than a phone — get the tablet type">
-                  <span style={{ flex: 1, color: "#8f98a6", fontSize: 12 }}>Up to window width</span>
-                  <input
-                    type="range" min={800} max={1400} step={10} value={state.tabletMaxWidth}
-                    onChange={(e) => setState((s) => ({ ...s, tabletMaxWidth: +e.target.value }))}
-                    style={{ flex: "0 0 128px", accentColor: ACCENT }}
-                  />
-                  <span style={{ width: 58, textAlign: "right", fontSize: 12, fontVariantNumeric: "tabular-nums" }}>{state.tabletMaxWidth}px</span>
-                </div>
-                <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8 }} title="How wide the preview frame is — try both ends of the range">
-                  <span style={{ flex: 1, color: "#8f98a6", fontSize: 12 }}>Preview width</span>
-                  <input
-                    type="range" min={TABLET_MIN_WIDTH} max={state.tabletMaxWidth} step={1} value={lab.tabletPreviewW}
-                    onChange={(e) => lab.setTabletPreviewW(+e.target.value)}
-                    style={{ flex: "0 0 128px", accentColor: ACCENT }}
-                  />
-                  <span style={{ width: 58, textAlign: "right", fontSize: 12, fontVariantNumeric: "tabular-nums" }}>{lab.tabletPreviewW}px</span>
-                </div>
-                {typeof window !== "undefined" && window.innerWidth - LAYOUT_PANEL_W - 32 < lab.tabletPreviewW && (
-                  <p style={{ ...hint, color: "#fbbf24" }}>
-                    Your browser window is too narrow to show {lab.tabletPreviewW}px beside this panel, so the preview is
-                    squeezed. Widen the window or hide the panel (Shift+L).
-                  </p>
-                )}
-                <p style={hint}>
-                  Visitors whose window is between {TABLET_MIN_WIDTH}px and the top of the range get these type settings on
-                  the desktop layout. Green values differ from desktop; click one to match desktop again.
-                </p>
+                <legend style={lg}>Hold</legend>
+                <p style={hint}>{frozen} planets are holding their spots for {DEVICE_LABELS[mode]}, so most sliders don't move them.</p>
+                <button onClick={() => { lab.unfreeze(mode); note("Released"); }} style={{ ...btn, width: "100%", marginBottom: 8 }}>
+                  Release hold (keeps planets you moved)
+                </button>
               </fieldset>
             )}
-            <p style={hint}>
-              Sizes are at the design width ({Math.round(knobs.designWidth)}px){state.lockLayout && state.scaleType ? "; type then scales with the map." : "."}
-              {" "}Spacing follows the type, so bigger names push planets apart — trim that with Label footprint in Physics.
-            </p>
+            {lab.arrange && (
+              <fieldset style={fs}>
+                <legend style={lg}>Selected planet</legend>
+                {selection ? (
+                  <>
+                    <div style={{ marginBottom: 8 }}>
+                      <strong style={{ fontSize: 13 }}>{selection.name}</strong>
+                    </div>
+                    <div style={{ display: "flex", gap: 10, marginBottom: 8 }} title="Type a position, or use ↑ ↓ to nudge (Shift = 10). Setting one pins a free planet.">
+                      <CoordField key={`${selection.name}-x`} label="X" value={selection.x} onCommit={(v) => onSelectionMove(v, Math.round(selection.y))} />
+                      <CoordField key={`${selection.name}-y`} label="Y" value={selection.y} onCommit={(v) => onSelectionMove(Math.round(selection.x), v)} />
+                    </div>
+                    <div style={{ display: "flex", gap: 4, marginBottom: 8 }}>
+                      {(["pin", "home", "free"] as const).map((k) => (
+                        <button
+                          key={k}
+                          onClick={() => onSelectionKind(k)}
+                          style={{ ...(selection.kind === k ? primary : plain), flex: 1 }}
+                          title={
+                            k === "pin" ? "Locked exactly here; others move around it"
+                              : k === "home" ? "Stays here, but moves aside if a neighbour needs the room"
+                                : "No set position — placed by the physics"
+                          }
+                        >
+                          {k === "pin" ? "Pinned" : k === "home" ? "Home" : "Free"}
+                        </button>
+                      ))}
+                    </div>
+                    {selection.kind === "soft" && <p style={hint}>Soft-placed in Sanity: drawn toward this spot at the Sector pull strength.</p>}
+                    <button onClick={onSelectionRevert} disabled={!selection.edited} style={{ ...btn, width: "100%", marginBottom: 8, opacity: selection.edited ? 1 : 0.45 }}>
+                      Back to live placement
+                    </button>
+                  </>
+                ) : (
+                  <p style={hint}>Click a planet on the map.</p>
+                )}
+              </fieldset>
+            )}
+            {(posEdits > 0 || movedSectors.length > 0) && (
+              <fieldset style={fs}>
+                <legend style={lg}>Edits in this view</legend>
+                <p style={hint}>{posEdits} planet{posEdits === 1 ? "" : "s"} · {movedSectors.length} sector well{movedSectors.length === 1 ? "" : "s"}</p>
+                {movedSectors.map((s) => (
+                  <div key={s} style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 6 }}>
+                    <span style={{ flex: 1, fontSize: 12 }}>{s}</span>
+                    <button onClick={() => onRevertSector(s)} style={{ ...btn, padding: "2px 8px", fontSize: 11 }}>Reset well</button>
+                  </div>
+                ))}
+                <button onClick={() => { lab.clearArrangement(mode); note("Cleared"); }} style={{ ...btn, width: "100%", marginBottom: 8 }}>
+                  Clear all {DEVICE_LABELS[mode]} placement edits
+                </button>
+              </fieldset>
+            )}
           </>
         )}
-
 
         {tab === "download" && (() => {
           const dl = state.download;
@@ -712,7 +599,7 @@ export function LayoutLabPanel({
                   </span>
                 </div>
                 <p style={hint}>
-                  For the image only. The two sizes scale the map's desktop name sizes (Type tab): large for companies over
+                  For the image only. The two sizes scale the map's desktop name sizes (Advanced settings): large for companies over
                   the big / small split, small for the rest. Bigger names need more room, so watch "How the names fit".
                 </p>
               </fieldset>
@@ -817,81 +704,175 @@ export function LayoutLabPanel({
           );
         })()}
 
-        {!typeOnly && tab === "arrange" && (
+        {tab === "advanced" && <h3 style={{ ...group, marginTop: 0 }}>Physics</h3>}
+        {tab === "advanced" && (
+          <fieldset style={fs}>
+            <legend style={lg}>Arrangement</legend>
+            <Toggle on={state.shuffleEachLoad} onChange={(v) => setState((s) => ({ ...s, shuffleEachLoad: v }))}>
+              New arrangement on every visit
+            </Toggle>
+            {state.shuffleEachLoad ? (
+              <>
+                <p style={hint}>
+                  Each page load starts the planets from a different scatter, so small planets land in different
+                  spots each visit. It holds for the whole visit — resizing never reshuffles. Reload map shows
+                  another.
+                </p>
+                <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8 }}>
+                  <span style={{ flex: 1, fontSize: 11, color: "#8f98a6", fontVariantNumeric: "tabular-nums" }}>
+                    You are looking at #{lab.sessionSeed}
+                  </span>
+                  <button
+                    onClick={() => {
+                      setState((s) => ({ ...s, shuffleEachLoad: false, seeds: { ...s.seeds, [mode]: lab.sessionSeed } }));
+                      note("Kept");
+                    }}
+                    disabled={typeOnly}
+                    style={{ ...btn, padding: "3px 8px", fontSize: 11, opacity: typeOnly ? 0.45 : 1 }}
+                    title={`Use this arrangement for everyone on ${DEVICE_LABELS[mode]} (turns "new arrangement on every visit" off)`}
+                  >
+                    Keep this one
+                  </button>
+                </div>
+              </>
+            ) : (
+              <>
+                <p style={hint}>Everyone gets the same arrangement on every load. Type a number to try another.</p>
+                <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8 }}>
+                  <span style={{ flex: 1, color: "#8f98a6", fontSize: 12 }}>Arrangement # ({DEVICE_LABELS[mode]})</span>
+                  <input
+                    key={`${mode}-${seedFor(state, mode)}`}
+                    defaultValue={seedFor(state, mode)}
+                    inputMode="numeric"
+                    disabled={typeOnly}
+                    onBlur={(e) => {
+                      const v = Math.round(Number(e.target.value));
+                      if (e.target.value.trim() !== "" && Number.isFinite(v) && v !== seedFor(state, mode)) {
+                        setState((s) => ({ ...s, seeds: { ...s.seeds, [mode]: v } }));
+                      } else e.target.value = String(seedFor(state, mode));
+                    }}
+                    onKeyDown={(e) => { if (e.key === "Enter") (e.target as HTMLInputElement).blur(); }}
+                    style={{ ...field, width: 110, textAlign: "right", fontFamily: "ui-monospace, Menlo, monospace" }}
+                  />
+                </div>
+              </>
+            )}
+          </fieldset>
+        )}
+        {tab === "advanced" && followToggle}
+        {!typeOnly && tab === "advanced" && (
           <>
             <fieldset style={fs}>
-              <legend style={lg}>Arrange</legend>
-              <Toggle on={lab.arrange} onChange={lab.setArrange}>Drag planets and sector wells</Toggle>
-              {lab.arrange && <Toggle on={lab.showWells} onChange={lab.setShowWells}>Show sector wells</Toggle>}
+              <legend style={lg}>Fill the gaps</legend>
+              {rows(PACK_KNOBS)}
+            </fieldset>
+            <fieldset style={fs}>
+              <legend style={lg}>Map settings (as in Sanity)</legend>
+              {rows(SANITY_KNOBS)}
+            </fieldset>
+            <fieldset style={fs}>
+              <legend style={lg}>Resizing</legend>
+              <Toggle on={state.lockLayout} onChange={(v) => setState((s) => ({ ...s, lockLayout: v }))}>
+                Lock layout (resizing never reshuffles)
+              </Toggle>
+              {state.lockLayout && (
+                <>
+                  <KnobRow
+                    def={{ key: "designWidth", label: "Design width", min: 280, max: 1800, step: 10, suffix: "px", hint: "The map width the layout is tuned for" }}
+                    value={knobs.designWidth}
+                    live={live.designWidth}
+                    overridden={over.designWidth !== undefined}
+                    onChange={(v) => lab.setKnob(mode, "designWidth", v)}
+                    onReset={() => lab.setKnob(mode, "designWidth", null)}
+                  />
+                  <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8 }}>
+                    <span style={{ flex: 1, fontSize: 11, color: "#8f98a6" }}>Map is {Math.round(mapWidth)}px wide now</span>
+                    <button onClick={() => lab.setKnob(mode, "designWidth", Math.round(mapWidth))} style={{ ...btn, padding: "3px 8px", fontSize: 11 }}>Use this</button>
+                  </div>
+                  <Toggle on={state.scaleType} onChange={(v) => setState((s) => ({ ...s, scaleType: v }))}>
+                    Type scales with the map (like an SVG)
+                  </Toggle>
+                  {state.scaleType && (
+                    <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8 }}>
+                      <span style={{ flex: 1, color: "#8f98a6", fontSize: 12 }}>Smallest type</span>
+                      <input
+                        type="range" min={0} max={12} step={0.5} value={state.minTypePx}
+                        onChange={(e) => setState((s) => ({ ...s, minTypePx: +e.target.value }))}
+                        style={{ flex: "0 0 128px", accentColor: ACCENT }}
+                      />
+                      <span style={{ width: 58, textAlign: "right", fontSize: 12, fontVariantNumeric: "tabular-nums" }}>
+                        {state.minTypePx === 0 ? "none" : `${state.minTypePx}px`}
+                      </span>
+                    </div>
+                  )}
+                </>
+              )}
+            </fieldset>
+            <p style={hint}>
+              {stats.planets} planets · {stats.pinned} pinned · {stats.held} held · {stats.soft} soft-placed. Pinned
+              planets ignore every slider here; held ones only respond to Planet size and the two gap sliders. Change
+              either in Arrange. Click a green value to return it to live.
+            </p>
+          </>
+        )}
+        {tab === "advanced" && (
+          <>
+            <h3 style={group}>Type</h3>
+            <fieldset style={fs}>
+              <legend style={lg}>Planet names</legend>
+              {typeRows(TYPE_KNOBS)}
+            </fieldset>
+            <fieldset style={fs}>
+              <legend style={lg}>Which names show</legend>
+              {typeRows(NAME_KNOBS)}
               <p style={hint}>
-                Dragging a planet pins it there. Edits take effect from {year} onward (earlier years keep
-                their own), the same way Studio stamps them.
+                With breathing room on, names go to the largest planets first and a name is skipped if it would sit
+                closer than this to one already showing. Lower "Hide names under" to let small planets in empty
+                areas pick up names. More names appear as you zoom in.
               </p>
             </fieldset>
-            {/* Bulk "hold this layout" was tried and dropped; this only appears if a
-                saved state still carries held planets, so they can be released. */}
-            {frozen > 0 && (
+            <fieldset style={fs}>
+              <legend style={lg}>When zoomed in</legend>
+              {typeRows(ZOOM_KNOBS)}
+              <p style={hint}>Names keep their size up to 2× zoom, then grow by this much per zoom step until they reach the largest size.</p>
+            </fieldset>
+            {tablet && (
               <fieldset style={fs}>
-                <legend style={lg}>Hold</legend>
-                <p style={hint}>{frozen} planets are holding their spots for {DEVICE_LABELS[mode]}, so most sliders don't move them.</p>
-                <button onClick={() => { lab.unfreeze(mode); note("Released"); }} style={{ ...btn, width: "100%", marginBottom: 8 }}>
-                  Release hold (keeps planets you moved)
-                </button>
-              </fieldset>
-            )}
-            {lab.arrange && (
-              <fieldset style={fs}>
-                <legend style={lg}>Selected planet</legend>
-                {selection ? (
-                  <>
-                    <div style={{ marginBottom: 8 }}>
-                      <strong style={{ fontSize: 13 }}>{selection.name}</strong>
-                    </div>
-                    <div style={{ display: "flex", gap: 10, marginBottom: 8 }} title="Type a position, or use ↑ ↓ to nudge (Shift = 10). Setting one pins a free planet.">
-                      <CoordField key={`${selection.name}-x`} label="X" value={selection.x} onCommit={(v) => onSelectionMove(v, Math.round(selection.y))} />
-                      <CoordField key={`${selection.name}-y`} label="Y" value={selection.y} onCommit={(v) => onSelectionMove(Math.round(selection.x), v)} />
-                    </div>
-                    <div style={{ display: "flex", gap: 4, marginBottom: 8 }}>
-                      {(["pin", "home", "free"] as const).map((k) => (
-                        <button
-                          key={k}
-                          onClick={() => onSelectionKind(k)}
-                          style={{ ...(selection.kind === k ? primary : plain), flex: 1 }}
-                          title={
-                            k === "pin" ? "Locked exactly here; others move around it"
-                              : k === "home" ? "Stays here, but moves aside if a neighbour needs the room"
-                                : "No set position — placed by the physics"
-                          }
-                        >
-                          {k === "pin" ? "Pinned" : k === "home" ? "Home" : "Free"}
-                        </button>
-                      ))}
-                    </div>
-                    {selection.kind === "soft" && <p style={hint}>Soft-placed in Sanity: drawn toward this spot at the Sector pull strength.</p>}
-                    <button onClick={onSelectionRevert} disabled={!selection.edited} style={{ ...btn, width: "100%", marginBottom: 8, opacity: selection.edited ? 1 : 0.45 }}>
-                      Back to live placement
-                    </button>
-                  </>
-                ) : (
-                  <p style={hint}>Click a planet on the map.</p>
+                <legend style={lg}>Tablet range</legend>
+                <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8 }} title="Windows this wide or narrower — but wider than a phone — get the tablet type">
+                  <span style={{ flex: 1, color: "#8f98a6", fontSize: 12 }}>Up to window width</span>
+                  <input
+                    type="range" min={800} max={1400} step={10} value={state.tabletMaxWidth}
+                    onChange={(e) => setState((s) => ({ ...s, tabletMaxWidth: +e.target.value }))}
+                    style={{ flex: "0 0 128px", accentColor: ACCENT }}
+                  />
+                  <span style={{ width: 58, textAlign: "right", fontSize: 12, fontVariantNumeric: "tabular-nums" }}>{state.tabletMaxWidth}px</span>
+                </div>
+                <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8 }} title="How wide the preview frame is — try both ends of the range">
+                  <span style={{ flex: 1, color: "#8f98a6", fontSize: 12 }}>Preview width</span>
+                  <input
+                    type="range" min={TABLET_MIN_WIDTH} max={state.tabletMaxWidth} step={1} value={lab.tabletPreviewW}
+                    onChange={(e) => lab.setTabletPreviewW(+e.target.value)}
+                    style={{ flex: "0 0 128px", accentColor: ACCENT }}
+                  />
+                  <span style={{ width: 58, textAlign: "right", fontSize: 12, fontVariantNumeric: "tabular-nums" }}>{lab.tabletPreviewW}px</span>
+                </div>
+                {typeof window !== "undefined" && window.innerWidth - LAYOUT_PANEL_W - 32 < lab.tabletPreviewW && (
+                  <p style={{ ...hint, color: "#fbbf24" }}>
+                    Your browser window is too narrow to show {lab.tabletPreviewW}px beside this panel, so the preview is
+                    squeezed. Widen the window or hide the panel (Shift+L).
+                  </p>
                 )}
+                <p style={hint}>
+                  Visitors whose window is between {TABLET_MIN_WIDTH}px and the top of the range get these type settings on
+                  the desktop layout. Green values differ from desktop; click one to match desktop again.
+                </p>
               </fieldset>
             )}
-            {(posEdits > 0 || movedSectors.length > 0) && (
-              <fieldset style={fs}>
-                <legend style={lg}>Edits in this view</legend>
-                <p style={hint}>{posEdits} planet{posEdits === 1 ? "" : "s"} · {movedSectors.length} sector well{movedSectors.length === 1 ? "" : "s"}</p>
-                {movedSectors.map((s) => (
-                  <div key={s} style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 6 }}>
-                    <span style={{ flex: 1, fontSize: 12 }}>{s}</span>
-                    <button onClick={() => onRevertSector(s)} style={{ ...btn, padding: "2px 8px", fontSize: 11 }}>Reset well</button>
-                  </div>
-                ))}
-                <button onClick={() => { lab.clearArrangement(mode); note("Cleared"); }} style={{ ...btn, width: "100%", marginBottom: 8 }}>
-                  Clear all {DEVICE_LABELS[mode]} placement edits
-                </button>
-              </fieldset>
-            )}
+            <p style={hint}>
+              Sizes are at the design width ({Math.round(knobs.designWidth)}px){state.lockLayout && state.scaleType ? "; type then scales with the map." : "."}
+              {" "}Spacing follows the type, so bigger names push planets apart — trim that with Label footprint under Physics.
+            </p>
           </>
         )}
       </div>

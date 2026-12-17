@@ -36,7 +36,6 @@ export const connection = defineType({
       name: 'style',
       title: 'Style',
       type: 'string',
-      description: 'Solid = wholly owned / closed acquisition. Dotted = partial ownership or in-process acquisition.',
       options: {
         list: [
           {title: 'Solid (wholly owned / closed)', value: 'solid'},
@@ -51,21 +50,21 @@ export const connection = defineType({
       title: 'Description',
       type: 'text',
       rows: 3,
-      description: 'Shown in the hover tooltip on the map.',
+      description: 'Shown when you hover over the line.',
     }),
     // Time-scoping: absent years mean the connection applies across the whole timeline.
     defineField({
       name: 'start_year',
       title: 'Effective from (year)',
       type: 'number',
-      description: 'First year this connection appears (e.g. 2021). Blank = from the start.',
+      description: 'First year shown. Blank = from the start.',
       validation: (Rule) => Rule.integer().min(2000).max(2100),
     }),
     defineField({
       name: 'end_year',
       title: 'Effective until (year)',
       type: 'number',
-      description: 'Last year this connection appears. Blank = through the present.',
+      description: 'Last year shown. Blank = ongoing.',
       validation: (Rule) =>
         Rule.integer()
           .min(2000)

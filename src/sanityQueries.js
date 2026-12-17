@@ -20,9 +20,7 @@ export const COMPANIES_Q = `*[_type == "company"]{
   "planet_style": planet_style ${STYLE_PROJ}, position_overrides[]{x, y, pin, start_date}, mobile_position_overrides[]{x, y, pin, start_date},
   appearance_windows[]{start_year, end_year},
   vitals[]{_key, name, statistic, start_date, end_date},
-  eshap_content[]{_key, kind, title, url, published_date},
-  external_articles[]{_key, title, url, source, published_date},
-  valuation_type, manual_valuations[]{value_billions_usd, as_of_date}, "data_source": data_source->name
+  valuation_type, "data_source": data_source->name
 }`
 export const CONNECTIONS_Q = `*[_type == "connection"]{ style, description, start_year, end_year, "from": from->name, "to": to->name }`
 export const ENTITIES_Q = `*[_type == "entity"]{

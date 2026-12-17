@@ -3,7 +3,7 @@ import {defineField, defineType} from 'sanity'
 // Ombré stripes: N stripes whose colours are sampled along a ramp of colour
 // stops. Used by planetStyle.ombre (it wins over Stripes / Fill when set).
 // Mirrors map-core's `OmbreStripes` type — the renderer lives in map-core's
-// Planet component, so the site and the Map Editor draw it identically.
+// Planet component, so every surface draws it identically.
 export const ombreStripes = defineType({
   name: 'ombreStripes',
   title: 'Ombré stripes',
@@ -14,7 +14,7 @@ export const ombreStripes = defineType({
       title: 'Colour stops',
       type: 'array',
       of: [{type: 'color'}],
-      description: 'The ramp the stripes are sampled from, first → last. One colour = a solid planet.',
+      description: 'First to last. One colour = a solid planet.',
       validation: (Rule) => Rule.min(1),
     }),
     defineField({
@@ -28,7 +28,7 @@ export const ombreStripes = defineType({
       name: 'angle',
       title: 'Angle (°)',
       type: 'number',
-      description: '0 = horizontal bands, 90 = vertical.',
+      description: '0 = horizontal, 90 = vertical.',
       initialValue: 120,
       validation: (Rule) => Rule.min(0).max(180),
     }),
@@ -55,7 +55,7 @@ export const ombreStripes = defineType({
       name: 'stripe_stroke_px',
       title: 'Line between stripes (px)',
       type: 'number',
-      description: '0 or empty = no line.',
+      description: '0 or blank = no line.',
       validation: (Rule) => Rule.min(0).max(12),
     }),
     defineField({

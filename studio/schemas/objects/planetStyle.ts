@@ -9,7 +9,9 @@ import {PlanetStylePreview} from '../../components/PlanetStylePreview'
 //
 // The custom `input` component renders a live SVG preview next to the fields.
 // On a Company it shows the MERGED appearance (sector default + this override);
-// on a Sector it shows the default alone.
+//
+// `stripes` / `stripe_orientation` are hidden: ombré replaced them, and every
+// company that still holds them has an ombré that wins.
 export const planetStyle = defineType({
   name: 'planetStyle',
   title: 'Planet style',
@@ -22,14 +24,14 @@ export const planetStyle = defineType({
       name: 'fill',
       title: 'Fill color',
       type: 'color',
-      description: 'Single flat color. Ignored if 2+ stripes are set (stripes win).',
+      description: 'Ignored when ombré stripes are set.',
     }),
     defineField({
       name: 'stripes',
       title: 'Stripes',
       type: 'array',
+      hidden: true,
       of: [{type: 'color'}],
-      description: 'Two or more colors render as equal bands across the planet (for multi-color brands). Replaces fill.',
       // Allow 0 (none) or 2+; a single stripe is meaningless.
       validation: (Rule) =>
         Rule.custom((stripes) => {
@@ -42,7 +44,7 @@ export const planetStyle = defineType({
       name: 'stripe_orientation',
       title: 'Stripe orientation',
       type: 'string',
-      initialValue: 'vertical',
+      hidden: true,
       options: {
         list: [
           {title: 'Vertical', value: 'vertical'},
@@ -56,8 +58,7 @@ export const planetStyle = defineType({
       name: 'ombre',
       title: 'Ombré stripes',
       type: 'ombreStripes',
-      description:
-        'A stripe recipe: N stripes sampled along a colour ramp, at any angle. When set it replaces Stripes and Fill.',
+      description: 'For multi-colour brands. Replaces the fill colour.',
     }),
     defineField({
       name: 'stroke',
@@ -68,7 +69,6 @@ export const planetStyle = defineType({
       name: 'stroke_width_px',
       title: 'Outline width (px)',
       type: 'number',
-      description: 'Outline width in screen pixels.',
       validation: (Rule) => Rule.positive(),
     }),
     defineField({
