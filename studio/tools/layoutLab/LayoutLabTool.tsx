@@ -23,11 +23,11 @@ function problemWith(text: string): string | null {
   try {
     const parsed = JSON.parse(text)
     if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed) || !('knobs' in parsed)) {
-      return 'This does not look like a layout from the layout lab. Use its Copy JSON button.'
+      return 'These are not layout settings from the layout lab. Use its “Copy layout settings” button.'
     }
     return null
   } catch {
-    return 'Not valid JSON. Paste exactly what the lab\'s Copy JSON button gave you.'
+    return 'These layout settings are incomplete or were changed. Copy them again from the lab and paste them here.'
   }
 }
 
@@ -97,7 +97,7 @@ export function LayoutLabTool() {
             <Stack space={4}>
               <Text size={1} weight="semibold">1. Edit</Text>
               <Text size={1} muted>
-                Opens in a new tab. Press Copy JSON when you are done.
+                Opens in a new tab. Press “Copy layout settings” when you are done.
               </Text>
               <Box>
                 <Button
@@ -119,12 +119,12 @@ export function LayoutLabTool() {
             <Stack space={4}>
               <Text size={1} weight="semibold">2. Publish</Text>
               <Text size={1} muted>
-                Paste it here and publish. This replaces the layout on every device.
+                Paste the layout settings here and publish. This replaces the layout on every device.
               </Text>
               <TextArea
                 value={text}
                 onChange={(e) => setText(e.currentTarget.value)}
-                placeholder="Paste the layout JSON from the lab here"
+                placeholder="Paste the layout settings here"
                 rows={8}
                 spellCheck={false}
                 style={{fontFamily: 'ui-monospace, Menlo, monospace', fontSize: 12}}

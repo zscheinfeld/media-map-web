@@ -24,11 +24,11 @@ export const mapSettings = defineType({
           try {
             const parsed = JSON.parse(String(value))
             if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed) || !('knobs' in parsed)) {
-              return 'This does not look like a layout exported from the layout lab (use its Copy JSON button).'
+              return 'These are not layout settings from the layout lab. Use its “Copy layout settings” button.'
             }
             return true
           } catch {
-            return 'Not valid JSON — paste exactly what the layout lab\'s Copy JSON button gave you.'
+            return 'These layout settings are incomplete or were changed. Copy them again from the lab.'
           }
         }),
     }),

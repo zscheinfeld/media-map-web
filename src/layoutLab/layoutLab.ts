@@ -9,8 +9,8 @@
 //   - sectors:   per-sector gravity-well moves, stamped the same way.
 //   - seed:      the layout is deterministic — same settings, same map.
 //
-// State lives in localStorage so it survives reloads, and a preset can be baked
-// into the build (preset.ts) so a deploy shows the layout to anyone. The panel
+// Edits live as long as the page; the published layout comes from Sanity, else
+// from the preset baked into the build (preset.ts). The panel
 // itself only appears with ?layout=1 in the URL.
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -137,11 +137,11 @@ export type LayoutLabState = {
 
 export type DownloadSettings = {
   /**
-   * The arrangement the image is drawn from. A number = always that one
-   * (chosen because its names fit well), whatever arrangement the visitor's
-   * screen happens to show; null = the one on the visitor's screen.
+   * The arrangement the image is drawn from, whatever arrangement the visitor's
+   * screen happens to show. Chosen because its names fit well; not editable in
+   * the panel (decided 2026-12-17: always this one).
    */
-  seed: number | null;
+  seed: number;
   /** Companies worth this much ($B) or more get their market cap under their name. */
   valuationMinB: number;
   /** Black outline around the names in the image, px (the map's own is the Type tab's). */
@@ -153,11 +153,17 @@ export type DownloadSettings = {
   largeScale: number;
   smallScale: number;
   /**
-   * Planets placed by hand IN THE IMAGE ONLY (slide units) — the online map is
-   * not touched. They belong to the fixed arrangement above: picking another
-   * arrangement clears them.
+   * Older hand placements (before 2026-12-17), applied BEFORE the names make
+   * room for each other: they, and the planets around them, can still shift.
+   * Kept so the image published with them stays as it is; new ones go in `placed`.
    */
   moves: Record<string, { x: number; y: number }>;
+  /**
+   * Planets placed by hand IN THE IMAGE ONLY (slide units): drawn exactly here,
+   * last. Only a planet one of them covers moves, to the nearest free spot.
+   * The online map is not touched.
+   */
+  placed: Record<string, { x: number; y: number }>;
   /** The overlay (headline, legend) and the map's size in the image — see ExportPanelSettings. */
   legendGap: number;
   headlineScale: number;
@@ -184,6 +190,7 @@ export const DEFAULT_DOWNLOAD: DownloadSettings = {
   smallScale: 0.78,
   // Asmodee is drawn in toward Sony (the arrangement leaves it out on its own).
   moves: { Asmodee: { x: 1313, y: -575 } },
+  placed: {},
   ...DEFAULT_EXPORT_PANEL,
 };
 
@@ -206,13 +213,21 @@ export const EMPTY_LAYOUT: LayoutLabState = {
   ids: { planets: {}, sectors: {} },
 };
 
-const STORAGE_KEY = "mm-layout-lab-v1";
+/** Where unpublished edits used to be kept between visits; now only cleared. */
+const OLD_STORAGE_KEY = "mm-layout-lab-v1";
 const UI_KEY = "mm-layout-lab-ui-v1";
 
 const fin = (n: unknown): n is number => typeof n === "number" && Number.isFinite(n);
 
 const stringsOf = (x: unknown): Record<string, string> =>
   Object.fromEntries(Object.entries(x && typeof x === "object" ? x : {}).filter(([, v]) => typeof v === "string"));
+
+const spotsOf = (x: unknown): Record<string, { x: number; y: number }> =>
+  Object.fromEntries(
+    Object.entries((x && typeof x === "object" ? x : {}) as Record<string, { x: number; y: number }>)
+      .filter(([, q]) => q && fin(q.x) && fin(q.y))
+      .map(([name, q]) => [name, { x: Math.round(q.x), y: Math.round(q.y) }]),
+  );
 
 /** Coerce anything (stored JSON, a pasted preset) into a valid state. */
 export function normalizeLayout(x: unknown): LayoutLabState {
@@ -231,9 +246,7 @@ export function normalizeLayout(x: unknown): LayoutLabState {
     positions: perMode(() => ({})),
     sectors: perMode(() => ({})),
     download: {
-      // No `download` at all (a layout saved before it existed) → the defaults;
-      // present but without a seed → "use the arrangement on screen".
-      seed: !o.download ? DEFAULT_DOWNLOAD.seed : fin(o.download.seed) ? Math.max(0, Math.round(o.download.seed)) : null,
+      seed: fin(o.download?.seed) ? Math.max(0, Math.round(o.download.seed)) : DEFAULT_DOWNLOAD.seed,
       valuationMinB: fin(o.download?.valuationMinB) ? Math.max(0, o.download.valuationMinB) : DEFAULT_DOWNLOAD.valuationMinB,
       outlinePx: fin(o.download?.outlinePx) ? Math.max(0, o.download.outlinePx) : DEFAULT_DOWNLOAD.outlinePx,
       largeScale: fin(o.download?.largeScale) && o.download.largeScale > 0 ? o.download.largeScale : DEFAULT_DOWNLOAD.largeScale,
@@ -253,11 +266,8 @@ export function normalizeLayout(x: unknown): LayoutLabState {
       // No `download` at all → the default moves; otherwise only what it lists.
       moves: !o.download
         ? { ...DEFAULT_DOWNLOAD.moves }
-        : Object.fromEntries(
-            Object.entries(o.download.moves ?? {})
-              .filter(([, q]) => q && fin(q.x) && fin(q.y))
-              .map(([name, q]) => [name, { x: Math.round(q.x), y: Math.round(q.y) }]),
-          ),
+        : spotsOf(o.download.moves),
+      placed: spotsOf(o.download?.placed),
     },
     ids: { planets: stringsOf(o.ids?.planets), sectors: stringsOf(o.ids?.sectors) },
   };
@@ -303,6 +313,18 @@ function withEdit<T extends { from: number }>(list: T[] | undefined, edit: T): T
   return [...(list ?? []).filter((e) => e.from !== edit.from), edit].sort((a, b) => a.from - b.from);
 }
 
+/** `rec` with `name` set to `value`, or without it when there is none. */
+export function withKey<R extends object, K extends keyof R>(rec: R, name: K, value: R[K] | undefined): R {
+  const next = { ...rec };
+  if (value === undefined) delete next[name];
+  else next[name] = value;
+  return next;
+}
+/** The names whose entry isn't the same in both records. */
+export function changedNames<T>(a: Record<string, T>, b: Record<string, T>): string[] {
+  return [...new Set([...Object.keys(a), ...Object.keys(b)])].filter((n) => canon(a[n]) !== canon(b[n])).sort((x, y) => x.localeCompare(y));
+}
+
 /** The seed a device mode lays out with. */
 export function seedFor(state: LayoutLabState, mode: DeviceMode): number {
   return state.seeds[mode] ?? state.seed;
@@ -318,20 +340,6 @@ function readEnabled(): boolean {
   return v === "1" || v === "true";
 }
 
-// Saved edits only count in the editing view (?layout=1). A plain visitor always
-// gets the baked preset, so a newly pushed preset isn't shadowed by a stale copy.
-function loadState(editing: boolean): LayoutLabState {
-  if (editing) {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) return normalizeLayout(JSON.parse(raw));
-    } catch {
-      /* private mode / blocked storage — fall through */
-    }
-  }
-  return normalizeLayout(LAYOUT_PRESET ?? EMPTY_LAYOUT);
-}
-
 /** The panel's tabs. Planets and wells can be dragged only while Arrange is
  *  open, so the other tabs show the map as visitors see it. */
 export type LabTab = "arrange" | "download" | "advanced";
@@ -342,7 +350,8 @@ function loadUi(): UiState {
   const d: UiState = { device: "desktop", arrange: true, showWells: true };
   try {
     const raw = JSON.parse(localStorage.getItem(UI_KEY) ?? "null") as Partial<UiState> | null;
-    if (raw && LAB_DEVICES.includes(raw.device as LabDevice)) d.device = raw.device as LabDevice;
+    // (Not Tablet: the lab opens on Arrange, and Tablet has nothing to arrange.)
+    if (raw && raw.device !== "tablet" && LAB_DEVICES.includes(raw.device as LabDevice)) d.device = raw.device as LabDevice;
     if (raw && typeof raw.showWells === "boolean") d.showWells = raw.showWells;
     if (raw && fin(raw.tabletW)) d.tabletW = raw.tabletW;
   } catch {
@@ -361,6 +370,8 @@ function canon(x: unknown): string {
   return JSON.stringify(x) ?? "null";
 }
 
+export const sameValue = (a: unknown, b: unknown) => canon(a) === canon(b);
+
 /** The same layout? (Recorded ids aside: they don't change what is drawn.) */
 const sameLayout = (a: LayoutLabState, b: LayoutLabState) => canon({ ...a, ids: null }) === canon({ ...b, ids: null });
 
@@ -374,7 +385,7 @@ export function useLayoutLab() {
   const published = remote ?? PRESET_STATE;
   /** Overrides apply for the editor AND for every visitor when a layout is published. */
   const active = enabled || LAYOUT_PRESET != null || remote != null;
-  const [state, setState] = useState<LayoutLabState>(() => loadState(enabled));
+  const [state, setState] = useState<LayoutLabState>(PRESET_STATE);
   // The map reads a DEBOUNCED copy: a from-scratch solve per slider tick would
   // make the sliders stutter, so the solve waits for the drag to pause.
   const [applied, setApplied] = useState(state);
@@ -392,12 +403,20 @@ export function useLayoutLab() {
 
   const [ui, setUi] = useState<UiState>(() => (enabled ? loadUi() : { device: "desktop", arrange: false, showWells: true }));
   const [open, setOpen] = useState(true);
-  const [tab, setTab] = useState<LabTab>(ui.device === "tablet" ? "advanced" : "arrange");
+  const [tab, setTab] = useState<LabTab>("arrange");
   // These show the desktop layout as it is, so there is nothing to drag.
   const typeOnly = ui.device === "tablet" || (ui.device === "full" && state.fullFollowsDesktop);
 
   // The companies and sectors as Sanity names them now (see roster.ts).
   const rosterRef = useRef<LayoutRoster | null>(null);
+  // What was published as of the last hand-over, and what the editor holds now.
+  const publishedRef = useRef(PRESET_STATE);
+  const stateRef = useRef(state);
+  useEffect(() => {
+    stateRef.current = state;
+  }, [state]);
+  /** A different layout was published while this editor held edits of its own. */
+  const [superseded, setSuperseded] = useState(false);
   /** The map hands over the JSON published in Sanity (Map Settings → Layout) and
    *  who is in Sanity, so saved placements follow a company that was renamed. */
   const setRemote = useCallback(
@@ -407,24 +426,25 @@ export function useLayoutLab() {
         const next = withRoster(s, roster);
         return canon(next) === canon(s) ? s : next;
       };
-      if (!raw || !raw.trim()) {
-        setState(named);
-        setApplied(named);
-        return;
+      let parsed = withRoster(PRESET_STATE, roster);
+      const has = !!raw && !!raw.trim();
+      if (has) {
+        try {
+          parsed = withRoster(normalizeLayout(JSON.parse(raw)), roster);
+        } catch {
+          console.warn("[media-map] Map Settings → Layout is not valid JSON; using the built-in layout.");
+          return;
+        }
       }
-      let parsed: LayoutLabState;
-      try {
-        parsed = withRoster(normalizeLayout(JSON.parse(raw)), roster);
-      } catch {
-        console.warn("[media-map] Map Settings → Layout is not valid JSON; using the built-in layout.");
-        return;
-      }
-      setRemoteState(parsed);
-      // Visitors always get the published layout. The editor keeps its own
-      // unpublished work — but if it holds nothing beyond the built-in preset,
-      // it follows the published layout too. Applied at once (no debounce) so
-      // the first paint already uses it.
-      const adopt = (s: LayoutLabState) => (!enabled || sameLayout(s, PRESET_STATE) ? parsed : named(s));
+      setRemoteState(has ? parsed : null);
+      // Visitors always get the published layout. So does the editor, also when a
+      // new one is published while it is open — unless it holds unpublished edits,
+      // which are kept (and the panel says a newer layout is out). Applied at once
+      // (no debounce) so the first paint already uses it.
+      const before = named(publishedRef.current);
+      publishedRef.current = parsed;
+      const adopt = (s: LayoutLabState) => (!enabled || sameLayout(named(s), before) ? parsed : named(s));
+      if (enabled && !sameLayout(parsed, before)) setSuperseded(!sameLayout(adopt(stateRef.current), parsed));
       setState(adopt);
       setApplied(adopt);
     },
@@ -433,17 +453,23 @@ export function useLayoutLab() {
   /** True when the editor holds changes that aren't what's published. */
   const unpublished = enabled && !sameLayout(state, published);
 
+  // Edits live only as long as the page: the lab always opens on the published
+  // layout, so what it shows is what visitors get until something is changed here.
+  // Leaving with unpublished edits asks first (they would be lost).
   useEffect(() => {
-    if (!enabled) return; // only the editing view persists
+    if (!enabled) return;
     try {
-      // Only UNPUBLISHED work is kept in this browser; once it matches what's
-      // published there is nothing to keep, and the editor follows Sanity.
-      if (sameLayout(state, published)) localStorage.removeItem(STORAGE_KEY);
-      else localStorage.setItem(STORAGE_KEY, JSON.stringify(withRoster(state, rosterRef.current)));
+      localStorage.removeItem(OLD_STORAGE_KEY);
     } catch {
       /* ignore */
     }
-  }, [enabled, state, published]);
+  }, [enabled]);
+  useEffect(() => {
+    if (!unpublished) return;
+    const ask = (e: BeforeUnloadEvent) => e.preventDefault();
+    window.addEventListener("beforeunload", ask);
+    return () => window.removeEventListener("beforeunload", ask);
+  }, [unpublished]);
   useEffect(() => {
     if (!enabled) return;
     try {
@@ -487,34 +513,6 @@ export function useLayoutLab() {
     setState(fn);
     setApplied(fn);
   }, []);
-  /** Give every listed planet a home where it is now (it still makes room for neighbours). */
-  const freezeAll = useCallback(
-    (mode: DeviceMode, year: number, list: { name: string; x: number; y: number }[]) => {
-      setBoth((s) => {
-        const forMode = { ...s.positions[mode] };
-        for (const p of list) {
-          forMode[p.name] = withEdit(forMode[p.name], { from: year, x: p.x, y: p.y, pin: false, hold: true, frozen: true });
-        }
-        return { ...s, positions: { ...s.positions, [mode]: forMode } };
-      });
-    },
-    [setBoth],
-  );
-  /** Drop the pins Freeze wrote; planets moved by hand since keep their place. */
-  const unfreeze = useCallback(
-    (mode: DeviceMode) => {
-      setBoth((s) => {
-        const forMode: Record<string, PosEdit[]> = {};
-        for (const [name, list] of Object.entries(s.positions[mode])) {
-          const kept = list.filter((e) => !("frozen" in e && e.frozen));
-          if (kept.length) forMode[name] = kept;
-        }
-        return { ...s, positions: { ...s.positions, [mode]: forMode } };
-      });
-    },
-    [setBoth],
-  );
-
   const setTabletKnob = useCallback((key: keyof LayoutKnobs, value: number | null) => {
     setState((s) => {
       const next = { ...s.tablet };
@@ -533,35 +531,12 @@ export function useLayoutLab() {
       return { ...s, positions: { ...s.positions, [mode]: forMode } };
     });
   }, [setBoth]);
-  /** Drop every lab edit for a planet (back to its live placement). */
-  const revertPosition = useCallback((mode: DeviceMode, name: string) => {
-    setBoth((s) => {
-      const forMode = { ...s.positions[mode] };
-      delete forMode[name];
-      return { ...s, positions: { ...s.positions, [mode]: forMode } };
-    });
-  }, [setBoth]);
   const setSector = useCallback((mode: DeviceMode, year: number, name: string, pos: { x: number; y: number }) => {
     setBoth((s) => {
       const forMode = { ...s.sectors[mode], [name]: withEdit(s.sectors[mode][name], { from: year, ...pos }) };
       return { ...s, sectors: { ...s.sectors, [mode]: forMode } };
     });
   }, [setBoth]);
-  const revertSector = useCallback((mode: DeviceMode, name: string) => {
-    setBoth((s) => {
-      const forMode = { ...s.sectors[mode] };
-      delete forMode[name];
-      return { ...s, sectors: { ...s.sectors, [mode]: forMode } };
-    });
-  }, [setBoth]);
-  const clearArrangement = useCallback((mode: DeviceMode) => {
-    setBoth((s) => ({
-      ...s,
-      positions: { ...s.positions, [mode]: {} },
-      sectors: { ...s.sectors, [mode]: {} },
-    }));
-  }, [setBoth]);
-
   /** JSON for sharing/baking: the state, plus resolved knobs for modes seen. */
   const exportJson = useCallback(() => {
     const resolved: Partial<Record<DeviceMode, LayoutKnobs>> = {};
@@ -571,10 +546,6 @@ export function useLayoutLab() {
     }
     return JSON.stringify({ ...withRoster(state, rosterRef.current), resolved }, null, 2);
   }, [state]);
-  /** A pasted layout. Throws when it isn't JSON. */
-  const importJson = useCallback((text: string) => {
-    setState(withRoster(normalizeLayout(JSON.parse(text)), rosterRef.current));
-  }, []);
 
   return {
     enabled,
@@ -584,6 +555,8 @@ export function useLayoutLab() {
     /** Immediate state — what the panel shows. */
     state,
     setState,
+    /** The layout visitors get: every undo in the panel goes back to it. */
+    published,
     /** Debounced state — what the map lays out with. */
     applied,
     device: enabled ? ui.device : ("desktop" as LabDevice),
@@ -598,41 +571,28 @@ export function useLayoutLab() {
     setKnob,
     setTabletKnob,
     setPosition,
-    revertPosition,
     setSector,
-    revertSector,
-    clearArrangement,
-    freezeAll,
-    unfreeze,
     noteLive,
     exportJson,
-    importJson,
     setRemote,
     unpublished,
+    /** …and someone has published a different layout since. */
+    superseded: superseded && unpublished,
     sessionSeed,
     reshuffle,
     /** The editor is on its Download tab (the map then previews that arrangement). */
     downloadView: enabled && tab === "download",
     tab,
     setTab,
-    setDownload: (patch: Partial<DownloadSettings>) =>
-      setState((s) => {
-        const next = { ...s.download, ...patch };
-        // Hand placements were made for one arrangement; another one starts clean.
-        if ("seed" in patch && patch.seed !== s.download.seed && !("moves" in patch)) next.moves = {};
-        return { ...s, download: next };
-      }),
-    /** Place (or, with null, un-place) one planet in the downloaded image only. Applied at once. */
-    setDownloadMove: (name: string, pos: { x: number; y: number } | null) =>
-      setBoth((s) => {
-        const moves = { ...s.download.moves };
-        if (pos) moves[name] = { x: Math.round(pos.x), y: Math.round(pos.y) };
-        else delete moves[name];
-        return { ...s, download: { ...s.download, moves } };
-      }),
-    /** Back to the published layout (Sanity, else the built-in preset). */
-    resetToPreset: () => setState(published),
-    clearAll: () => setState(normalizeLayout(EMPTY_LAYOUT)),
+    setDownload: (patch: Partial<DownloadSettings>) => setState((s) => ({ ...s, download: { ...s.download, ...patch } })),
+    /** Place one planet in the downloaded image only, exactly here. Applied at once. */
+    placeInDownload: (name: string, pos: { x: number; y: number }) =>
+      setBoth((s) => ({
+        ...s,
+        download: { ...s.download, placed: { ...s.download.placed, [name]: { x: Math.round(pos.x), y: Math.round(pos.y) } } },
+      })),
+    /** Put something back as published (see changes.ts); applied at once. */
+    undo: setBoth,
   };
 }
 

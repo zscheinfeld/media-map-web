@@ -1,7 +1,7 @@
 // Baked-in layout-lab preset. When this is non-null, every visitor gets the map
 // laid out with it (no ?layout=1 needed), layered on top of Sanity — that is how
 // a tuned layout gets shown on a deploy preview. Paste the JSON from the panel's
-// "Copy JSON" button here to bake one (drop its `resolved` block — that part is
+// "Copy layout settings" button here to bake one (drop its `resolved` block — that part is
 // only a record of the full values for the eventual Sanity migration).
 //
 // `null` = no override: layout comes from Sanity exactly as on the live site.

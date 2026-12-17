@@ -52,7 +52,7 @@ export function withRoster(s: LayoutLabState, roster: LayoutRoster | null): Layo
     ...s,
     positions: each(s.positions, planets.apply),
     sectors: each(s.sectors, sectors.apply),
-    download: { ...s.download, moves: planets.apply(s.download.moves) },
+    download: { ...s.download, moves: planets.apply(s.download.moves), placed: planets.apply(s.download.placed) },
     ids: { planets: planets.ids, sectors: sectors.ids },
   };
 }

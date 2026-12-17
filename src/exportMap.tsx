@@ -158,7 +158,7 @@ export function computeExportLayout(
   labelPx: number | ((n: PlanetNode) => number),
   su: number,
   bounds: Bounds,
-  opts: { sweeps?: number; relax?: number; valuationMinB?: number | null; fitValuations?: boolean } = {},
+  opts: { sweeps?: number; relax?: number; valuationMinB?: number | null; fitValuations?: boolean; placed?: Record<string, { x: number; y: number }> | null } = {},
 ): {
   pos: Map<string, { x: number; y: number }>;
   unresolved: Array<[string, string]>;
@@ -288,6 +288,18 @@ export function computeExportLayout(
   const isOverlapping = (a: ExportShape, b: ExportShape, eps: number) =>
     !!(rectRect(a, b, eps) || circleRect(a, b, eps) || circleRect(b, a, eps) || circleCircle(a, b, eps));
 
+  // The same with the clearances above given up in part: `k` = 0 keeps them all,
+  // 1 keeps none, so only shapes that really touch count.
+  const isCrowding = (a: ExportShape, b: ExportShape, k: number) => {
+    const mixed = ((EXPORT_LABEL_GAP + EXPORT_CIRCLE_GAP) / 2) * k;
+    return !!(
+      rectRect(a, b, EXPORT_LABEL_GAP * k) ||
+      circleRect(a, b, mixed) ||
+      circleRect(b, a, mixed) ||
+      circleCircle(a, b, EXPORT_CIRCLE_GAP * k)
+    );
+  };
+
   // Big pinned planets ("heavy") are effectively immovable; everything else is
   // "light". Each sweep resolves light–light pairs first, then light–heavy, so
   // a planet ejected off a big pinned one isn't pushed straight back in by a
@@ -336,11 +348,11 @@ export function computeExportLayout(
   // clears every other shape and the bounds. Two passes, since freeing one node
   // can free its neighbour.
   const heavySet = new Set(heavy);
-  const fits = (s: ExportShape, x: number, y: number) => {
+  const fits = (s: ExportShape, x: number, y: number, k = 0) => {
     const ex = Math.max(s.hw, s.r), ey = Math.max(s.hh, s.r);
     if (x - ex < bounds.x0 || x + ex > bounds.x1 || y - ey < bounds.y0 || y + ey > bounds.y1) return false;
     const t = { ...s, x, y };
-    for (const o of shapes) if (o !== s && isOverlapping(t, o, 0)) return false;
+    for (const o of shapes) if (o !== s && isCrowding(t, o, k)) return false;
     return true;
   };
   for (let pass = 0; pass < 2; pass++) {
@@ -365,6 +377,36 @@ export function computeExportLayout(
     if (!moved) break;
   }
 
+  // Planets placed by hand for the image go exactly where they were put, after
+  // everything else has settled without them: so placing one in open space moves
+  // nothing. Anything a placed planet then really covers (dropped on, or grown
+  // into as market caps change) steps to the nearest free spot, by itself. Big
+  // pinned planets stay put, and two placed ones are left as they were placed.
+  const nearestFree = (s: ExportShape, tight: number): { x: number; y: number } | null => {
+    for (let ring = 10; ring <= 1000; ring += 10) {
+      const steps = Math.max(16, Math.round((2 * Math.PI * ring) / 20));
+      for (let k = 0; k < steps; k++) {
+        const a = (k / steps) * 2 * Math.PI;
+        const x = s.x + ring * Math.cos(a), y = s.y + ring * Math.sin(a);
+        if (fits(s, x, y, tight)) return { x, y };
+      }
+    }
+    return null;
+  };
+  const placed = opts.placed ?? {};
+  for (const s of shapes) if (placed[s.name]) Object.assign(s, { x: placed[s.name].x, y: placed[s.name].y });
+  const byHand = shapes.filter((s) => placed[s.name]);
+  if (byHand.length)
+    for (const s of light) {
+      if (placed[s.name] || !byHand.some((h) => isCrowding(h, s, 1))) continue;
+      // With the usual clearance if there is such a spot, else a tighter one.
+      const spot = [0, 0.5, 0.85].reduce<{ x: number; y: number } | null>(
+        (found, tight) => found ?? nearestFree(s, tight),
+        null,
+      );
+      if (spot) Object.assign(s, spot);
+    }
+
   // Report what's still overlapping. Two heavy (big pinned) planets are only a
   // problem if their CIRCLES actually intersect — a merely tight gap between
   // two pins is an authoring choice, not an overlap — so test those raw
@@ -376,7 +418,9 @@ export function computeExportLayout(
       const hit =
         heavySet.has(a) && heavySet.has(b)
           ? !!circleCircle(a, b, EXPORT_CIRCLE_GAP)
-          : isOverlapping(a, b, REPORT_EPS);
+          : placed[a.name] || placed[b.name]
+            ? isCrowding(a, b, 1) // how close a hand-placed one sits is a choice too
+            : isOverlapping(a, b, REPORT_EPS);
       if (hit) unresolved.push([a.name, b.name]);
     }
 
@@ -772,6 +816,9 @@ export type ExportInput = {
    * above this ($B; 0 = all of them). Unset = Large Cap only, as on the map.
    */
   valuationMinB?: number | null;
+  /** Planets placed by hand for the image: drawn exactly here. Only a planet one
+   *  of them covers moves, to the nearest free spot. */
+  placed?: Record<string, { x: number; y: number }> | null;
   bounds: Bounds;
   year: number;
   /** Month of the map's current data (1–12), for the headline ("OCT. 2026"). */
@@ -792,6 +839,13 @@ function exportLabelPxOf(input: Pick<ExportInput, "type" | "labelSizePx">): (n: 
   return (n) => (type ? (!n.isEntity && n.valuation_b >= type.thresholdB ? type.largePx : type.smallPx) : flatPx);
 }
 
+/** Where every planet ends up in the image, once the names have made room. */
+export function exportPlacesOf(
+  input: Pick<ExportInput, "nodes" | "type" | "labelSizePx" | "bounds" | "valuationMinB" | "placed">,
+): Map<string, { x: number; y: number }> {
+  return computeExportLayout(input.nodes, exportLabelPxOf(input), EXPORT_SLIDE_UNITS_PER_PX, input.bounds, { valuationMinB: input.valuationMinB ?? null, placed: input.placed }).pos;
+}
+
 /** What making room for the names does to a layout — how the lab judges an arrangement. */
 export type ExportLayoutStats = {
   /** Companies on the map (entities excluded). */
@@ -809,10 +863,10 @@ export type ExportLayoutStats = {
 
 /** Run the export's de-overlap pass on these nodes and report how far it moved things. */
 export function measureExportLayout(
-  input: Pick<ExportInput, "nodes" | "type" | "labelSizePx" | "bounds" | "valuationMinB">,
+  input: Pick<ExportInput, "nodes" | "type" | "labelSizePx" | "bounds" | "valuationMinB" | "placed">,
 ): ExportLayoutStats {
   const minB = input.valuationMinB ?? null;
-  const r = computeExportLayout(input.nodes, exportLabelPxOf(input), EXPORT_SLIDE_UNITS_PER_PX, input.bounds, { valuationMinB: minB });
+  const r = computeExportLayout(input.nodes, exportLabelPxOf(input), EXPORT_SLIDE_UNITS_PER_PX, input.bounds, { valuationMinB: minB, placed: input.placed });
   let moved50 = 0, moved150 = 0;
   let worst: ExportLayoutStats["worst"] = null;
   for (const n of input.nodes) {
@@ -843,7 +897,7 @@ export async function buildExportPng(input: ExportInput): Promise<Blob | null> {
   const type = input.type ?? null;
   const labelPx = exportLabelPxOf(input);
   const valuationMinB = input.valuationMinB ?? null;
-  const { pos, unresolved } = computeExportLayout(input.nodes, labelPx, EXPORT_SLIDE_UNITS_PER_PX, input.bounds, { valuationMinB });
+  const { pos, unresolved } = computeExportLayout(input.nodes, labelPx, EXPORT_SLIDE_UNITS_PER_PX, input.bounds, { valuationMinB, placed: input.placed });
   if (import.meta.env.DEV) {
     // Dev-only handles for tuning: window.__exportProbe(minB) / __exportStats.
     const w = window as unknown as { __exportStats?: unknown; __exportProbe?: unknown };
