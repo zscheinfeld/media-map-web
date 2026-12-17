@@ -28,6 +28,7 @@ on:
       - jobs/import-articles.ts
       - jobs/sort-article.ts
       - jobs/substack.ts
+      - jobs/articles-backlog.json
       - .github/workflows/import-articles.yml
 
 permissions:

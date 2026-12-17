@@ -8,22 +8,46 @@
 // DRY RUN BY DEFAULT: prints a report and writes nothing. Without Sanity
 // credentials a dry run takes the roster from the live site's public snapshot.
 //   npm run import-articles                       newest 12 posts, report only
-//   npm run import-articles -- --since=2025-09-01 everything since a date
+//   npm run import-articles -- --since=2025-09-01 also older posts, from articles-backlog.json
+//   npm run import-articles -- --since=2025-09-01 --save-backlog
+//        rebuilds that list (no Claude, no Sanity). Run it on your own computer:
+//        Substack refuses its sitemap to GitHub's servers.
 //   npm run import-articles -- --apply            write the new ones
 //
 // Env: ANTHROPIC_API_KEY; for --apply also SANITY_PROJECT_ID, SANITY_DATASET,
 //      SANITY_AUTH_TOKEN (write).
-import {appendFileSync, writeFileSync} from 'node:fs'
-import {fetchRoster, sanityClient, toCsv} from './lib.ts'
+import {appendFileSync, readFileSync, writeFileSync} from 'node:fs'
+import {fileURLToPath} from 'node:url'
+import {fetchRoster, sanityClient, sleep, toCsv} from './lib.ts'
 import {articleSorter, type RosterEntry, type Sorted} from './sort-article.ts'
 import {fetchPost, latestPosts, postsSince, type Post} from './substack.ts'
 
 const APPLY = process.argv.includes('--apply')
 const SINCE = process.argv.find((a) => a.startsWith('--since='))?.slice('--since='.length)
+const BACKLOG = fileURLToPath(new URL('./articles-backlog.json', import.meta.url))
 const REPORT_CSV = 'articles-report.csv'
 const PUBLIC_SNAPSHOT = 'https://map.eshap.tv/sanity-snapshot.json'
 
+const message = (e: unknown) => (e instanceof Error ? e.message : String(e))
+/** On GitHub, also shows the line on the run's page, without opening the log. */
+const note = (level: 'error' | 'notice', text: string) => {
+  if (process.env.GITHUB_ACTIONS) console.log(`::${level}::${text.replace(/%/g, '%25').replace(/\r?\n/g, '%0A')}`)
+}
+process.on('uncaughtException', (e) => {
+  note('error', message(e))
+  console.error(e)
+  process.exit(1)
+})
+
 if (SINCE !== undefined && !/^\d{4}-\d{2}-\d{2}$/.test(SINCE)) throw new Error('--since must look like 2025-09-01')
+if (process.argv.includes('--save-backlog')) {
+  if (!SINCE) throw new Error('--save-backlog needs --since.')
+  // Public facts only: the previews are Evan's text and stay out of the repo.
+  const listed = (await postsSince(SINCE)).map((p) => ({...p, preview: ''}))
+  writeFileSync(BACKLOG, JSON.stringify(listed, null, 1) + '\n')
+  console.log(`Saved ${listed.length} posts to ${BACKLOG}`)
+  process.exit(0)
+}
 if (!process.env.ANTHROPIC_API_KEY) {
   throw new Error('ANTHROPIC_API_KEY is not set. On GitHub: Settings → Secrets and variables → Actions.')
 }
@@ -32,7 +56,6 @@ if (APPLY && !client) throw new Error('--apply needs the Sanity credentials.')
 
 /** No dot in the id: Sanity keeps dotted ids private. */
 const docId = (post: Post) => `article-${post.id}`
-const message = (e: unknown) => (e instanceof Error ? e.message : String(e))
 
 type Ids = {companies: Map<string, string>; sectors: Map<string, string>}
 
@@ -72,16 +95,33 @@ async function knownIds(): Promise<Set<string>> {
 /** New posts to import, with previews. */
 async function newPosts(): Promise<Post[]> {
   const known = await knownIds()
-  if (SINCE) return (await postsSince(SINCE)).filter((p) => !known.has(docId(p)))
-  const posts: Post[] = []
-  for (const listed of (await latestPosts()).filter((p) => !known.has(docId(p)))) {
-    try {
-      posts.push({...listed, preview: (await fetchPost(listed.slug)).preview})
-    } catch (e) {
-      console.warn(`⚠ no preview for "${listed.title}" (${message(e)}); sorting by title, subtitle and tags`)
-      posts.push(listed)
-    }
+  const byId = new Map<number, Post>()
+  if (SINCE) {
+    for (const p of JSON.parse(readFileSync(BACKLOG, 'utf8')) as Post[]) if (p.publishedAt.slice(0, 10) >= SINCE) byId.set(p.id, p)
   }
+  for (const p of await latestPosts()) byId.set(p.id, p)
+  const listed = [...byId.values()]
+    .filter((p) => !known.has(docId(p)))
+    .sort((a, b) => b.publishedAt.localeCompare(a.publishedAt))
+  const posts: Post[] = []
+  let previews = 0
+  let misses = 0 // in a row; Substack is refusing post pages, so stop asking
+  for (const p of listed) {
+    if (misses < 3) {
+      try {
+        posts.push({...p, preview: (await fetchPost(p.slug)).preview})
+        previews++
+        misses = 0
+        await sleep(700)
+        continue
+      } catch (e) {
+        misses++
+        console.warn(`⚠ no preview for "${p.title}" (${message(e)}); sorting by title, subtitle and tags`)
+      }
+    }
+    posts.push(p)
+  }
+  if (posts.length) note('notice', `Read the previews of ${previews} of ${posts.length} articles.`)
   return posts
 }
 
@@ -129,6 +169,7 @@ function report(rows: Row[], roster: RosterEntry[], failed: number, usage: {inpu
         .join('\n'),
   ].join('\n\n')
   console.log(`\n${md}`)
+  note('notice', `${rows.length} sorted, ${failed} failed, ${general} general. ${matched.size} companies matched. ${sectors.map((s) => `${s} ${count(s)}`).join(', ')}. Tokens: ${usage.input} in, ${usage.output} out.`)
   if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, md + '\n')
   if (!APPLY) {
     const lines = rows.map((r) => [
@@ -156,6 +197,7 @@ for (const post of posts) {
   } catch (e) {
     failed++
     console.error(`✗ "${post.title}": ${message(e)}`)
+    if (failed <= 3) note('error', `"${post.title}": ${message(e)}`)
     if (rows.length === 0 && failed === 3) break // a bad key or an outage, not the articles
   }
 }
