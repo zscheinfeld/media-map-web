@@ -6985,10 +6985,12 @@ export default function MediaMap() {
   };
 
   // Animate zoom + pan together over `duration` ms with easeInOutCubic.
+  // `follow` re-reads the target every frame, for planets still on the move.
   const animateView = (
     targetZoom: number,
     targetPan: { x: number; y: number },
     duration = 950,
+    follow?: () => { zoom: number; pan: { x: number; y: number } },
   ) => {
     cancelZoomAnim();
     const t0 = performance.now();
@@ -7001,6 +7003,7 @@ export default function MediaMap() {
       const k = t < 0.5
         ? 4 * t * t * t
         : 1 - Math.pow(-2 * t + 2, 3) / 2;
+      if (follow) ({ zoom: targetZoom, pan: targetPan } = follow());
       setZoom(z => {
         if (fromZoom === null) fromZoom = z;
         return fromZoom + (targetZoom - fromZoom) * k;
@@ -7297,10 +7300,8 @@ export default function MediaMap() {
     track("PNG downloaded", { "Download: Image width": exportImageW });
   };
 
-  // Zoom + center on the bounding box of all planets in a sector.
-  const focusOnSector = (sector: string) => {
-    const matching = nodes.filter(n => n.sector === sector);
-    if (matching.length === 0) return;
+  // The zoom + pan that frame the bounding box of some planets.
+  const frameOf = (matching: PlanetNode[]) => {
     let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
     for (const n of matching) {
       if (n.x - n.r < minX) minX = n.x - n.r;
@@ -7314,16 +7315,42 @@ export default function MediaMap() {
     const PAD = 1.4;
     const bw = Math.max(maxX - minX, 1) * PAD;
     const bh = Math.max(maxY - minY, 1) * PAD;
-    const targetZoom = Math.min(
+    const zoom = Math.min(
       MAX_ZOOM,
       Math.max(MIN_ZOOM, Math.min(canvas.w / bw, canvas.h / bh)),
     );
-    const targetPan = {
+    const pan = {
       x: cx - (canvas.x + canvas.w / 2),
       y: cy - (canvas.y + canvas.h / 2),
     };
-    animateView(targetZoom, targetPan, 950);
+    return { zoom, pan };
   };
+  const zoomToSector = (sector: string) => {
+    const matching = nodes.filter(n => n.sector === sector);
+    if (matching.length === 0) return false;
+    const { zoom: targetZoom, pan: targetPan } = frameOf(matching);
+    // The physics moves these same node objects, so a sector that was only just
+    // switched on is followed to where its planets come to rest.
+    animateView(targetZoom, targetPan, 950, () => frameOf(matching));
+    return true;
+  };
+  // Map view: clicking a sector that is switched off switches it on, and the
+  // zoom starts once its planets are in the layout (the effect below).
+  const pendingFocusRef = useRef<string | null>(null);
+  const focusOnSector = (sector: string) => {
+    if (viewMode === "map" && !timelineOpen && !enabled.has(sector)) {
+      toggleSector(sector);
+      // Nothing to zoom to when none of its companies are on the viewed year.
+      const onYear = displayedCompanies.some(c => c.sector === sector) || (sanity?.entities ?? []).some(e => e.sector === sector);
+      pendingFocusRef.current = onYear ? sector : null;
+      return;
+    }
+    zoomToSector(sector);
+  };
+  useEffect(() => {
+    if (pendingFocusRef.current !== null && zoomToSector(pendingFocusRef.current)) pendingFocusRef.current = null;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [nodes]);
 
   const toggleSector = (s: string) => {
     setEnabled(prev => {
