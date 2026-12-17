@@ -92,6 +92,29 @@ html, body, #root {
 @media (prefers-reduced-motion: reduce) {
   .mm-expand, .mm-expand[data-open="true"] { transition: none; }
 }
+/* The label of a folding panel section: the whole row is the button. */
+.mm-fold {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-sizing: content-box;
+  width: 100%;
+  margin: -10px 0;
+  padding: 10px 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.mm-fold svg {
+  opacity: 0.7;
+  transition: transform 260ms ease, opacity 150ms ease;
+}
+.mm-fold:hover svg { opacity: 1; }
+.mm-fold[aria-expanded="true"] svg { transform: rotate(180deg); }
+
 /* A 0.5px hairline stroke (a 0.5px `border` gets rounded up to 1px). Kept in
    CSS so it can stack with the hover highlight above. */
 .mm-hairline {
@@ -341,4 +364,46 @@ html {
 }
 .eshap-logo--faint:hover .eshap-logo-mark {
   background-color: #fcfc06;
+}
+
+/* "More from ESHAP" in the detail panel (src/ArticleList.tsx). */
+.mm-article {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #e6edf7;
+  text-decoration: none;
+  border-radius: 6px;
+}
+.mm-article-title {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+  /* The size and weight of a Vitals title. */
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.25;
+}
+.mm-article:hover .mm-article-title {
+  text-decoration: underline;
+  text-underline-offset: 0.14em;
+}
+.mm-article-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  margin-top: 5px;
+  font-size: 11px;
+  color: rgba(230, 237, 247, 0.65);
+}
+.mm-article-paid {
+  padding: 1px 6px;
+  border: 1px solid rgba(129, 150, 254, 0.55);
+  border-radius: 4px;
+  color: #a9b8ff;
+  font-size: 10px;
+  letter-spacing: 0.3px;
 }

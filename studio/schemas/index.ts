@@ -8,6 +8,7 @@ import {connection} from './documents/connection'
 import {dataSource} from './documents/dataSource'
 import {mapSettings} from './documents/mapSettings'
 import {about} from './documents/about'
+import {article} from './documents/article'
 
 // Shared objects
 import {planetStyle} from './objects/planetStyle'
@@ -39,6 +40,7 @@ export const schemaTypes: SchemaTypeDefinition[] = [
   dataSource,
   mapSettings,
   about,
+  article,
   // Objects
   planetStyle,
   ombreStripes,

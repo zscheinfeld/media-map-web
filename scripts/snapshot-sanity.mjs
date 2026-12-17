@@ -5,7 +5,7 @@
 // and a crawler that renders the page sees the real map. Runs before each
 // build; without Sanity credentials it leaves any existing snapshot alone.
 import {existsSync, readFileSync, writeFileSync} from "node:fs";
-import {ABOUT_Q, COMPANIES_Q, CONNECTIONS_Q, ENTITIES_Q, SECTORS_Q, SETTINGS_Q} from "../src/sanityQueries.js";
+import {ABOUT_Q, ARTICLES_Q, COMPANIES_Q, CONNECTIONS_Q, ENTITIES_Q, SECTORS_Q, SETTINGS_Q} from "../src/sanityQueries.js";
 
 // Netlify sets these in the build environment; locally they live in .env.local.
 const envFile = new URL("../.env.local", import.meta.url);
@@ -31,13 +31,33 @@ const query = async (groq) => {
   return (await res.json()).result;
 };
 try {
-  const [sectors, companies, connections, entities, settings, about] = await Promise.all(
-    [SECTORS_Q, COMPANIES_Q, CONNECTIONS_Q, ENTITIES_Q, SETTINGS_Q, ABOUT_Q].map(query),
+  const [sectors, companies, connections, entities, settings, about, articles] = await Promise.all(
+    [SECTORS_Q, COMPANIES_Q, CONNECTIONS_Q, ENTITIES_Q, SETTINGS_Q, ABOUT_Q, ARTICLES_Q].map(query),
   );
   if (!Array.isArray(companies) || companies.length === 0) throw new Error("no companies in the result");
-  const snap = {generatedAt: new Date().toISOString(), sectors, companies, connections, entities, settings, about};
+  const snap = {generatedAt: new Date().toISOString(), sectors, companies, connections, entities, settings, about, articles};
   writeFileSync(OUT, JSON.stringify(snap));
-  console.log(`sanity snapshot: ${companies.length} companies, ${sectors.length} sectors, ${connections.length} connections, ${entities.length} entities`);
+  console.log(`sanity snapshot: ${companies.length} companies, ${sectors.length} sectors, ${connections.length} connections, ${entities.length} entities, ${articles.length} articles`);
 } catch (e) {
-  console.warn(`sanity snapshot: ${e instanceof Error ? e.message : e} — ${existsSync(OUT) ? "keeping the previous snapshot" : "no snapshot written"}`);
+  console.warn(`sanity snapshot: ${e instanceof Error ? e.message : e}`);
+  if (existsSync(OUT)) console.warn("sanity snapshot: keeping the previous snapshot");
+  else await reuseDeployedSnapshot();
+}
+
+/** Sanity didn't answer (an outage, or the month's request allowance is used
+ *  up) and a Netlify build starts without the git-ignored file: carry over the
+ *  copy the live site is serving, so the rebuild doesn't drop the map to the
+ *  layout and colours in the code. */
+async function reuseDeployedSnapshot() {
+  const site = process.env.SNAPSHOT_FALLBACK_SITE || "https://map.eshap.tv";
+  try {
+    const res = await fetch(`${site}/sanity-snapshot.json`);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const snap = await res.json(); // a missing file is served as the HTML page, which throws here
+    if (!Array.isArray(snap.companies) || snap.companies.length === 0) throw new Error("no companies in it");
+    writeFileSync(OUT, JSON.stringify(snap));
+    console.warn(`sanity snapshot: reused the live site's copy from ${snap.generatedAt} (${snap.companies.length} companies)`);
+  } catch (e) {
+    console.warn(`sanity snapshot: no copy on the live site either (${e instanceof Error ? e.message : e}); no snapshot written`);
+  }
 }

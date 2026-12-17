@@ -38,6 +38,7 @@ Four authored item types — **Companies (Planets)**, **Entities**, **Sectors**,
 | **Fill / Stripes / Stripe orientation / Stroke / Glow** | Authored | Optional | Styling. Stripes (2+ colors) replace fill; orientation = vertical (default) / horizontal / diagonal. Defaults to the **sector's** style; only set when a company should differ. |
 | **Ombré stripes** | Authored | Optional | A stripe *recipe* (Large Cap brand palettes): colour stops, stripe count, angle, blend (OKLab/sRGB), reverse, optional hairlines. Replaces Stripes and Fill when set. Same renderer on the site, in the Map Editor and in the Studio preview. |
 | **Vitals** | Authored | Optional | Time-bound fact tags (name + optional statistic, e.g. "Minecraft" / "230M MAU"), each with its own date window. Shown in the side panel. **✅ Entered (2026-10-01).** |
+| **Articles ("More from ESHAP")** | Imported daily, editable in Studio | Optional | Evan's newsletter posts as their own `article` documents, each tagged with the companies and sectors it is about (`jobs/import-articles.ts`: RSS feed → Claude picks from the roster → Sanity; only ever adds). The panel shows up to three: the company's own, then its sector's, else the latest (`src/articles.ts`). Studio can feature, hide or re-tag one. |
 | **Eshap content / External articles** | Authored (→ dynamic later) | Optional | Evan's own content (LinkedIn/podcast/Substack) and external finance news. Side panel shows the most recent. |
 | **Size, Label** | Derived | — | Size from valuation; label = name (+ valuation for the largest). |
 

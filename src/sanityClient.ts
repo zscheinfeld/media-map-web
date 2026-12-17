@@ -59,6 +59,7 @@ export type SanitySnapshot = {
   connections?: unknown[]
   entities?: unknown[]
   settings?: unknown
+  articles?: unknown[]
   about?: unknown
 }
 let snapshotP: Promise<SanitySnapshot | null> | null = null
