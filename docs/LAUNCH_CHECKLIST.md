@@ -138,7 +138,7 @@ Each is grounded in existing code, not a from-scratch build. Rough effort in bra
 Follow-ups from the 2026-12-17 release (articles in the company panel, sector filter fixes, Large Cap number check).
 
 - [ ] **Plausible goals for the articles** — add four custom events, spelled exactly: `More from ESHAP seen`, `More from ESHAP clicked: company`, `More from ESHAP clicked: sector`, `More from ESHAP clicked: latest`. Nothing shows in the dashboard until they exist.
-- [ ] **Spending limit** on the Claude API account the article import uses.
+- [x] **Spending limit** on the Claude API account the article import uses — set 2026-12-17.
 - [ ] **Watch the daily article import** (Actions → Import articles, 12:00 UTC). Substack refused its feed to GitHub's servers on two of three tries on 2026-12-17. A failed day does no harm: the feed lists the 20 newest posts, so the next good run catches up. Kept at once a day by decision. If it fails for days, use the backup:
   1. On a computer, in `jobs/`: `npm run import-articles -- --since=2025-09-01 --save-backlog` (no keys needed).
   2. Push `jobs/articles-backlog.json` to main.
