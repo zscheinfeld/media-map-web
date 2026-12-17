@@ -10,10 +10,9 @@ import {
   TagIcon,
 } from '@sanity/icons'
 
-// Editorial content first (Companies → Entities → Sectors → Connections), then a
-// divider and the more admin-y Map Settings / Data Sources group. (Related
-// content attached by hand to one company lives inline on that company; Evan's
-// newsletter posts are Articles, imported daily and tagged by sector and company.)
+// Editorial content first, then the site-wide settings, then Data Sources on its
+// own at the bottom (rarely touched). Evan's newsletter posts are Articles,
+// imported daily and tagged by sector and company.
 export const deskStructure = (S: StructureBuilder) =>
   S.list()
     .title('Media Map')
@@ -48,8 +47,7 @@ export const deskStructure = (S: StructureBuilder) =>
             .defaultOrdering([{field: 'published_at', direction: 'desc'}]),
         ),
       S.divider(),
-      // Singleton: one global Map Settings doc (also editable live via the Map
-      // Editor's layout knobs). Opens the fixed-id document directly.
+      // Singleton: opens the fixed-id document directly.
       S.listItem()
         .title('Map Settings')
         .icon(ControlsIcon)
@@ -59,6 +57,7 @@ export const deskStructure = (S: StructureBuilder) =>
         .title('About Modal')
         .icon(InfoOutlineIcon)
         .child(S.document().schemaType('about').documentId('about')),
+      S.divider(),
       S.listItem()
         .title('Data Sources')
         .icon(DatabaseIcon)

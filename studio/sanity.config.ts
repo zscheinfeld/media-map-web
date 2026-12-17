@@ -20,8 +20,7 @@ export default defineConfig({
   dataset,
 
   plugins: [
-    // Custom desk layout (Companies, Sectors, Connections, Articles, Podcasts,
-    // then a separate Data Sources group).
+    // Custom desk layout (see structure/deskStructure.ts).
     structureTool({structure: deskStructure}),
     // Color picker fields used by planetStyle/glow (fill, stripes, stroke, glow color).
     colorInput(),
@@ -33,7 +32,7 @@ export default defineConfig({
 
   // "Layout lab" — the way in to the site's own layout editor (opens in a new
   // tab) and where the layout it exports is published. It replaced the former
-  // in-Studio Map Editor (code kept in tools/mapEditor, no longer registered).
+  // in-Studio Map Editor (removed 2026-12-17; it is in the git history).
   tools: (prev) => [
     ...prev,
     {

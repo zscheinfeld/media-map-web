@@ -19,8 +19,6 @@ import {sectorCenterOverride} from './objects/sectorCenterOverride'
 import {appearanceWindow} from './objects/appearanceWindow'
 import {mapSettingsOverride} from './objects/mapSettingsOverride'
 import {vital} from './objects/vital'
-import {eshapContent} from './objects/eshapContent'
-import {externalArticle} from './objects/externalArticle'
 import {
   aboutSectionHeader,
   aboutBody,
@@ -50,8 +48,6 @@ export const schemaTypes: SchemaTypeDefinition[] = [
   appearanceWindow,
   mapSettingsOverride,
   vital,
-  eshapContent,
-  externalArticle,
   aboutSectionHeader,
   aboutBody,
   aboutPrimaryButton,

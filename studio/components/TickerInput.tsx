@@ -1,14 +1,13 @@
 import {useEffect, useState} from 'react'
 import {type StringInputProps, useClient, useFormValue} from 'sanity'
-import {Card, Stack, Text} from '@sanity/ui'
+import {Card, Text} from '@sanity/ui'
 
-type DataSourceInfo = {type?: 'api' | 'manual'; ticker_format_hint?: string}
+type DataSourceInfo = {type?: 'api' | 'manual'}
 
 /**
  * Custom input for Company.ticker that adapts to the selected data source:
  *  - Manual sources: tickers don't apply, so we replace the input with a note.
- *  - API sources: render the normal input plus that source's ticker_format_hint
- *    as helper text, so editors enter exchange suffixes correctly.
+ *  - API sources: the normal input.
  *
  * (The "required when API" rule lives in the field's async validation, not here.)
  */
@@ -25,7 +24,7 @@ export function TickerInput(props: StringInputProps) {
       return
     }
     client
-      .fetch<DataSourceInfo | null>('*[_id == $id][0]{type, ticker_format_hint}', {id: ref})
+      .fetch<DataSourceInfo | null>('*[_id == $id][0]{type}', {id: ref})
       .then((res) => {
         if (!cancelled) setInfo(res)
       })
@@ -38,20 +37,11 @@ export function TickerInput(props: StringInputProps) {
     return (
       <Card padding={3} radius={2} tone="transparent" border>
         <Text size={1} muted>
-          Ticker is not used for manual data sources.
+          Not needed for this data source.
         </Text>
       </Card>
     )
   }
 
-  return (
-    <Stack space={2}>
-      {props.renderDefault(props)}
-      {info?.ticker_format_hint && (
-        <Text size={1} muted>
-          Format hint: {info.ticker_format_hint}
-        </Text>
-      )}
-    </Stack>
-  )
+  return props.renderDefault(props)
 }

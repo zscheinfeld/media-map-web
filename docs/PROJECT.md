@@ -17,7 +17,7 @@ Four authored item types — **Companies (Planets)**, **Entities**, **Sectors**,
 ## Architecture at a glance
 
 - **Public app** — Vite + React 19 SPA at the repo root. Renders the map from `@media-map/map-core` (a shared renderer + physics package). No router, no state manager — hooks + an SVG scene.
-- **Studio** — Sanity Studio v3 in `studio/` (React 18, standalone — not in the npm workspace). Holds all **structure** (companies, entities, sectors, connections, styles, positions, layout knobs) and an in-Studio **Map Editor** built on the same `map-core` canvas, so the editor and the public map draw identically.
+- **Studio** — Sanity Studio v3 in `studio/` (React 18, standalone — not in the npm workspace). Holds all **structure** (companies, entities, sectors, connections, styles, positions, layout knobs) and a **Layout lab** tab that opens the site's own layout editor and publishes what it exports. (The earlier in-Studio Map Editor was removed 2026-12-17; it is in the git history.)
 - **Valuations** — a published **Google Sheet**, one column per **year**. The current-year column is populated by live **`GOOGLEFINANCE()`** formulas (converted to billions USD via an `FX_to_USD` column); past years are manual snapshots; a scheduled + Sanity-webhook **roster reconciler** keeps the sheet's structure in sync with Sanity. *(FMP was the prior source — retired as the live provider on 2026-09-08; see [GOOGLE_FINANCE.md](GOOGLE_FINANCE.md).)* No database — a sheet is robust at this scale (≈175 companies × ~12 years).
 - **`packages/map-core`** — ESM renderer + physics (`usePhysicsLayout`, `Planet`, `ConnectionLine`, sizing/style helpers) + pure `timeScope` helpers. The time-scoping logic lives here so the app and editor can never diverge.
 - **Join key** across systems = the company **`slug`**. The app reads **structure from Sanity** and **numbers from the sheet**, both resolved at the viewed year.
@@ -30,16 +30,15 @@ Four authored item types — **Companies (Planets)**, **Entities**, **Sectors**,
 |---|---|---|---|
 | **Name** | Authored | Yes | Identifier + label text. |
 | **Sector** | Authored | Yes | Assigns the planet to a sector group (drives default color + home position). |
-| **Description** | Authored | Optional | Free-text context, shown in the side panel. Not time-bound. |
-| **Valuation** | Derived from the sheet | Yes | In billions USD, per year. Drives planet **size** (area scales with valuation). Market caps come from the valuation sheet; private/PSM values come from Sanity `manual_valuations`. |
+| **Cartographer's Notes** (`description`) | Authored | Optional | Free-text context, shown in the side panel. Not time-bound. |
+| **Valuation** | Derived from the sheet | Yes | In billions USD, per year. Drives planet **size** (area scales with valuation). All numbers come from the valuation sheet: market caps by formula, private/PSM values typed in there. |
 | **Data source** | Authored (Sanity ref) | Yes | Which provider supplies the valuation: type `api` (Financial Modeling Prep) or `manual` (companiesmarketcap.com, Manual entry). Drives whether the ingest auto-fills the row. |
 | **Position override** | Authored | Optional | An `x, y` spot stamped with a **start date**. *Soft* (pulled toward it, neighbors still nudge) or *pinned* (locked; others collide around it). Multiple overrides at different dates — see [Time-scoping](#time-scoping-yearly). With no override, the planet floats within its sector. |
 | **Appearance windows** | Authored | Optional | A list of **year ranges** (`start_year` + optional `end_year`) controlling which yearly maps the company appears on. Empty = always visible. |
 | **Fill / Stripes / Stripe orientation / Stroke / Glow** | Authored | Optional | Styling. Stripes (2+ colors) replace fill; orientation = vertical (default) / horizontal / diagonal. Defaults to the **sector's** style; only set when a company should differ. |
-| **Ombré stripes** | Authored | Optional | A stripe *recipe* (Large Cap brand palettes): colour stops, stripe count, angle, blend (OKLab/sRGB), reverse, optional hairlines. Replaces Stripes and Fill when set. Same renderer on the site, in the Map Editor and in the Studio preview. |
-| **Vitals** | Authored | Optional | Time-bound fact tags (name + optional statistic, e.g. "Minecraft" / "230M MAU"), each with its own date window. Shown in the side panel. **✅ Entered (2026-10-01).** |
+| **Ombré stripes** | Authored | Optional | A stripe *recipe* (Large Cap brand palettes): colour stops, stripe count, angle, blend (OKLab/sRGB), reverse, optional hairlines. Replaces Stripes and Fill when set. Same renderer on the site and in the Studio preview. (Plain stripes are hidden in Studio: every company that still holds them has an ombré that wins.) |
+| **Company Vitals** (`vitals`) | Authored | Optional | Time-bound fact tags (name + optional statistic, e.g. "Minecraft" / "230M MAU"), each with its own date window. Shown in the side panel. **✅ Entered (2026-10-01).** |
 | **Articles ("More from ESHAP")** | Imported daily, editable in Studio | Optional | Evan's newsletter posts as their own `article` documents, each tagged with the companies and sectors it is about (`jobs/import-articles.ts`: RSS feed → Claude picks from the roster → Sanity; only ever adds). The panel shows up to three: the company's own, then its sector's, else the latest (`src/articles.ts`). Studio can feature, hide or re-tag one. |
-| **Eshap content / External articles** | Authored (→ dynamic later) | Optional | Evan's own content (LinkedIn/podcast/Substack) and external finance news. Side panel shows the most recent. |
 | **Size, Label** | Derived | — | Size from valuation; label = name (+ valuation for the largest). |
 
 ### 2. Entity
@@ -51,7 +50,7 @@ A sub-brand/property that hangs off a parent — e.g. **ABC** or **Marvel** unde
 | **Name** | Authored | Yes | Label text (e.g. "ABC"). |
 | **Sector** | Authored | Yes | Its on-map home base. |
 | **Appearance windows** | Authored | Optional | Year ranges controlling which maps it appears on (same model as a company). Empty = always visible. |
-| **Position override** | Authored | Optional | Time-scoped `x, y` (soft or pinned), authored by dragging in the Map Editor. |
+| **Position override** | Authored | Optional | Time-scoped `x, y` (soft or pinned), authored by dragging in the Layout lab. |
 
 > An entity has **no valuation and no size**. Three independent time controls govern it: **appearance windows** (does it show), **position overrides** (where it sits), and its **connection windows** (is it linked).
 
@@ -64,7 +63,6 @@ A named group planets belong to; sets default appearance + on-map home base.
 | **Name** | Authored | Yes | Matches the Sector value on each company. |
 | **Center position** | Authored | Yes | The "gravity well" its planets cluster around. Separate **desktop** (landscape) + **mobile** (portrait) values, each time-scoped (`desktop_center` baseline + overrides). |
 | **Default style** | Authored | Optional | Planet style fields applied to every member unless a company overrides them. |
-| **Sidebar swatch** | Authored | Optional | Custom legend-dot color/gradient for varied sectors. |
 
 > **Colour lives in Sanity (since 2026-10-03).** Sector default styles drive the planets *and* the sidebar swatches, list dots, search results, Aggregate bands and the PNG legend. The site-wide **background gradient** and **side-panel colour** are fields on **Map Settings**. The constants in [src/sectors.ts](../src/sectors.ts) are only the fallback used when Sanity is unreachable — keep them roughly in step, but edit colour in Studio.
 
@@ -85,6 +83,8 @@ A straight line between two map nodes (companies and/or entities).
 
 Every map view is anchored to a **year**. Past years render that year's **Oct 1 (Q4-start) snapshot**; the **current year** renders the latest data, labeled with its actual month (e.g. "JUL 2026"). Valuations are **real** (from the sheet), not mocked. Scrubbing the timeline updates each planet's size, and moves positions/connections/appearances to their state at that year.
 
+> **What Studio shows, and what it hides (2026-12-17).** Forms carry only what an editor needs, with a line of help at most. Fields nobody uses but that still hold values are `hidden: true` rather than deleted, because Studio shows an "unknown field" warning on every document whose value has no field: `is_public`, `hq_country`, `founded_year`, `website`, `manual_source`, `swatch_background`, data-source `coverage_notes` / `ticker_format_hint`, plain stripes. Also hidden, but **still read by the site** as the base the layout lab layers over: position overrides, sector centers and Map Settings' slider values. Removed outright (empty everywhere): `last_synced`, `manual_valuations`, `eshap_content`, `external_articles`, data-source `notes`, a position's `end_date`.
+
 ## Time-scoping (yearly)
 
 Positions, connections, and appearances are anchored to dates so the map changes shape over time instead of showing one fixed arrangement. Each year maps to a single **snapshot moment**: a past year `Y` → `Y-10` (its Oct-1 snapshot); the current year → the present month. The app and the editor resolve at these same moments through `map-core`'s shared `timeScope` helpers.
@@ -92,7 +92,7 @@ Positions, connections, and appearances are anchored to dates so the map changes
 - **Positions (forward propagation).** Each override carries a **start date**. At the viewed year's moment T, a planet renders at the override with the **largest start date ≤ T**. If none qualifies, it doesn't render. A company's **earliest override is its first appearance** — but with sheet-driven auto-layout, most companies have no hand-placed override and simply float within their sector.
 - **Appearance windows (companies + entities).** A `[start_year, end_year]` list; the node renders only on years inside a window (empty = always). Shared `yearWindowsActiveAt` enforces this in both the public resolver and the Studio editor. In the **aggregate view**, each company's bars appear only in its window years. **Retiring a company** (acquired / went private / shut down) is exactly this: keep its year values in the sheet, set `data_source` → manual, and cap its appearance window's `end_year` at its last year so it shows on old maps but vanishes from recent ones. Blanking cells alone won't hide it (no window = always visible). Client-facing recipe: [SHEET_EDITING_GUIDE.md → Retiring a company](SHEET_EDITING_GUIDE.md#retiring-a-company-acquired-went-private-shut-down).
 - **Connections (windowed).** A `[start_year, end_year]` window; the line renders only on years inside it. The *dotted → solid* transition (in-process → closed) is authored as **two connection entries** with adjacent year ranges.
-- **Editing workflow.** The Studio Map Editor uses a global **year picker**. Choosing a year scopes the canvas to that year's snapshot; each drag/pin/connection edit stamps `start_date` (or `start_year`/`end_year`) at that moment. Inspectors, connection windows, and save-bar labels all read as years.
+- **Editing workflow.** Positions and sector centers are moved in the **Layout lab**, whose year menu stamps each edit with the year being viewed. Connections and appearance windows are typed as years in Studio.
 
 ## Data & ownership — manual vs dynamic
 
@@ -102,8 +102,8 @@ Positions, connections, and appearances are anchored to dates so the map changes
 |---|---|
 | Public-company market caps (current year) | **Dynamic** — live `GOOGLEFINANCE()` formulas in the Google Sheet, keyed by the GF `ticker` + `exchange` + `Currency`/`FX_to_USD` (in billions USD). Past years are manual snapshots. |
 | Company **data source** (which provider) | **Manual — Sanity** `data_source` reference (`api` → the reconciler writes the GF formula + syncs ticker/exchange/currency; `manual` → hand-entered, reconciler leaves the row's values alone). Mirrored into the sheet's "data source" column — edit it in Sanity, not the sheet. |
-| Private / PSM valuations | **Manual** — Sanity `manual_valuations` (no API supplies these) |
-| Positions, sector centers, connections, styles, entities, appearance windows, layout knobs | **Manual** — Sanity, via the Map Editor |
+| Private / PSM valuations | **Manual** — typed into the Google Sheet (no API supplies these) |
+| Positions, sector centers, connections, styles, entities, appearance windows, layout knobs | **Manual** — Sanity; positions, sector centers and layout knobs via the Layout lab |
 | Vitals, description | **Manual** — Sanity |
 | Articles (Evan's newsletter posts) | **Dynamic** — imported daily into Sanity, then editable there (the import only adds) |
 | Other Eshap content, external articles | **Manual now → dynamic later** (schema is already feed-shaped) |
@@ -134,7 +134,7 @@ The system is **live** — public app at `https://map.eshap.tv`, Studio at `http
 **Outstanding:**
 - **Mobile + touch** — ✅ touch is implemented (one-finger pan, two-finger pinch-zoom, tap-to-focus); square-view mobile position authoring is live in the Map Editor. Remaining: real-device QA. (Map editing is desktop-only by decision — no touch dragging.) See LAUNCH_CHECKLIST.md §2–3.
 - **Yearly rollover** — ✅ built 2026-12-16, first real run January 1, 2027. The **Year rollover** workflow runs by itself every January 1: it locks the finished year at December 31 and opens the new year's live column, then posts a report as a GitHub issue. Details: [GOOGLE_FINANCE.md → Year rollover](GOOGLE_FINANCE.md#year-rollover-automatic-every-january-1).
-- **Dynamic news feed** *(targeted for launch)* — nightly Action pulls free RSS (Yahoo Finance by ticker / Google News fallback) → Sanity `external_articles` (schema + panel already exist). Short plan + open decisions in LAUNCH_CHECKLIST.md §4b.
+- **Dynamic news feed** *(targeted for launch)* — nightly Action pulls free RSS (Yahoo Finance by ticker / Google News fallback) → Sanity `external_articles` (field and panel section removed 2026-12-17 as never used; in the git history). Short plan + open decisions in LAUNCH_CHECKLIST.md §4b.
 - **About page** — ✅ built ([src/AboutModal.tsx](../src/AboutModal.tsx)): a CMS-driven modal (Sanity `about` singleton as a block/page-builder — sections = tabs, composed of header/body/button/link/photo blocks). Opened by the ABOUT (ⓘ) button; mobile-safe height + active tab stays left-aligned. Remaining: author content in Studio. LAUNCH_CHECKLIST.md §4b.
 - **Historical map layout** — ✅ improved (2026-09-18): Time Machine "Explore" flies planets out from their sector wells; saved-year toggles morph between cached per-year layouts (no lag, no clustering/overlap). Remaining: adjust for mobile. LAUNCH_CHECKLIST.md §3.
 - **Studio Map Editor polish** — ✅ typed X/Y positions for alignment, draggable Changes panel + collapsible inspector, draft/published duplicate fix. Studio redeployed 2026-09-18.
@@ -150,7 +150,7 @@ The system is **live** — public app at `https://map.eshap.tv`, Studio at `http
 - **GOOGLEFINANCE currency switches** — ✅ fixed for far-from-parity currencies (HKD, JPY, KRW, INR, CNY, SEK; 2026-09-21): the current-year formula computes both the local-currency and already-USD readings and keeps the one closer to last year's value. Verified live on Sega Sammy. Set `Currency` to the company's HOME currency (Sony → JPY, Alibaba → HKD) so the two readings differ. **Open decision** for EUR/GBP/CAD/AUD (~18 companies; Deutsche Telekom $151B is the one that matters): ratio-signature day-over-day correction vs. manual entry for the top 3 vs. accept. LAUNCH_CHECKLIST.md → Roadmap — data quality.
 - **Plausibility check on Google Finance values** — ✅ live for Large Cap (2026-12-17); other sectors on the roadmap. GOOGLEFINANCE's `marketcap` currency can flip for dual-listed tickers (Sony went yen → dollars in one day, showing $0.90B); distrust GF-sourced values >~5× off the prior year, exempting manual rows. LAUNCH_CHECKLIST.md → Roadmap — data quality.
 - **Accessibility controls** *(roadmap)* — reduced-motion (OS pref + manual toggle), keyboard-reachable planets, larger-labels / high-contrast toggles, screen-reader summary + List-view fallback. LAUNCH_CHECKLIST.md → Roadmap — accessibility.
-- **Legacy cleanup** — retire `loadCompanies.ts` / `sheetValuations.ts` / the `historical.ts` mock once the sheet fully covers the roster; trim Sanity `manual_valuations` where the sheet now covers it.
+- **Legacy cleanup** — retire `loadCompanies.ts` / `sheetValuations.ts` / the `historical.ts` mock once the sheet fully covers the roster.
 - ~~**Paid access / gating**~~ *(DROPPED 2026-09-24 — no paywall. The whole map, historical years included, stays free; monetisation is the funnel to Evan's **Substack subscribe** via the About modal buttons and the download's Substack QR.)*
 
 ## Open questions worth confirming with the client

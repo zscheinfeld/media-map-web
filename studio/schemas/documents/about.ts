@@ -18,16 +18,13 @@ export const about = defineType({
       title: 'Hero image (cover photo)',
       type: 'image',
       options: {hotspot: true},
-      description: 'Shown at the top of the modal, above the tabs.',
+      description: 'Shown above the tabs.',
     }),
     defineField({
       name: 'sections',
       title: 'Sections (one per tab)',
       type: 'array',
       of: [{type: 'aboutSection'}],
-      description:
-        'Each section is a tab at the top of the modal. Compose each from blocks: section ' +
-        'header, body copy, primary/secondary buttons, links, and photos.',
     }),
   ],
   preview: {

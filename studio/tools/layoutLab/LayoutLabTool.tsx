@@ -89,8 +89,7 @@ export function LayoutLabTool() {
           <Stack space={3}>
             <Heading size={2}>Layout lab</Heading>
             <Text size={2} muted>
-              Adjust how the map is laid out — spacing, type sizes, which names show, pinned planets and
-              sector wells — on desktop, tablet and phone.
+              Move planets and sectors, and adjust spacing and type, for desktop, tablet and phone.
             </Text>
           </Stack>
 
@@ -98,8 +97,7 @@ export function LayoutLabTool() {
             <Stack space={4}>
               <Text size={1} weight="semibold">1. Edit</Text>
               <Text size={1} muted>
-                Opens the live site in a new tab with the editing panel. When you are happy, press Copy JSON
-                in the panel.
+                Opens in a new tab. Press Copy JSON when you are done.
               </Text>
               <Box>
                 <Button
@@ -121,8 +119,7 @@ export function LayoutLabTool() {
             <Stack space={4}>
               <Text size={1} weight="semibold">2. Publish</Text>
               <Text size={1} muted>
-                Paste the copied layout here and publish. It replaces the current layout for every device, and
-                the site uses it on the next page load.
+                Paste it here and publish. This replaces the layout on every device.
               </Text>
               <TextArea
                 value={text}
@@ -166,8 +163,7 @@ export function LayoutLabTool() {
               <Stack space={3}>
                 <Text size={1} weight="semibold">Go back to the built-in layout</Text>
                 <Text size={1} muted>
-                  Removes the published layout, so the site falls back to the layout that ships with it. Past
-                  versions stay in the Map Settings document history.
+                  Past layouts stay in the Map Settings document history.
                 </Text>
                 <Box>
                   <Button

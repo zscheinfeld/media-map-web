@@ -324,13 +324,17 @@ function loadState(editing: boolean): LayoutLabState {
   return normalizeLayout(LAYOUT_PRESET ?? EMPTY_LAYOUT);
 }
 
+/** The panel's tabs. Planets and wells can be dragged only while Arrange is
+ *  open, so the other tabs show the map as visitors see it. */
+export type LabTab = "arrange" | "download" | "advanced";
+
 type UiState = { device: LabDevice; arrange: boolean; showWells: boolean; tabletW?: number };
 function loadUi(): UiState {
-  const d: UiState = { device: "desktop", arrange: false, showWells: true };
+  // Dragging is always on when the lab opens, whatever was chosen last time.
+  const d: UiState = { device: "desktop", arrange: true, showWells: true };
   try {
     const raw = JSON.parse(localStorage.getItem(UI_KEY) ?? "null") as Partial<UiState> | null;
     if (raw && LAB_DEVICES.includes(raw.device as LabDevice)) d.device = raw.device as LabDevice;
-    if (raw && typeof raw.arrange === "boolean") d.arrange = raw.arrange;
     if (raw && typeof raw.showWells === "boolean") d.showWells = raw.showWells;
     if (raw && fin(raw.tabletW)) d.tabletW = raw.tabletW;
   } catch {
@@ -377,8 +381,9 @@ export function useLayoutLab() {
 
   const [ui, setUi] = useState<UiState>(() => (enabled ? loadUi() : { device: "desktop", arrange: false, showWells: true }));
   const [open, setOpen] = useState(true);
-  // The panel's Download tab is open: the map shows the download's arrangement.
-  const [downloadView, setDownloadView] = useState(false);
+  const [tab, setTab] = useState<LabTab>(ui.device === "tablet" ? "advanced" : "arrange");
+  // These show the desktop layout as it is, so there is nothing to drag.
+  const typeOnly = ui.device === "tablet" || (ui.device === "full" && state.fullFollowsDesktop);
 
   /** The map hands over the JSON published in Sanity (Map Settings → Layout). */
   const setRemote = useCallback(
@@ -556,7 +561,7 @@ export function useLayoutLab() {
     applied,
     device: enabled ? ui.device : ("desktop" as LabDevice),
     setDevice: (device: LabDevice) => setUi((u) => ({ ...u, device })),
-    arrange: enabled && ui.arrange,
+    arrange: enabled && ui.arrange && tab === "arrange" && !typeOnly,
     setArrange: (arrange: boolean) => setUi((u) => ({ ...u, arrange })),
     showWells: ui.showWells,
     setShowWells: (showWells: boolean) => setUi((u) => ({ ...u, showWells })),
@@ -579,8 +584,9 @@ export function useLayoutLab() {
     sessionSeed,
     reshuffle,
     /** The editor is on its Download tab (the map then previews that arrangement). */
-    downloadView: enabled && downloadView,
-    setDownloadView,
+    downloadView: enabled && tab === "download",
+    tab,
+    setTab,
     setDownload: (patch: Partial<DownloadSettings>) =>
       setState((s) => {
         const next = { ...s.download, ...patch };

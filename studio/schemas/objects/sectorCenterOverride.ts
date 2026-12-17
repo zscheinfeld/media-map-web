@@ -29,9 +29,6 @@ export const sectorCenterOverride = defineType({
       name: 'start_date',
       title: 'Effective from',
       type: 'date',
-      description:
-        'When this center takes effect. Leave blank for "always" (acts as the baseline; ' +
-        'any dated override forward-propagates over it from its date onward).',
     }),
   ],
   preview: {

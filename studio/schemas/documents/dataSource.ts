@@ -2,8 +2,8 @@ import {defineField, defineType} from 'sanity'
 import {DatabaseIcon} from '@sanity/icons'
 
 // Where a company's valuation comes from. Referenced by Company.data_source.
-// The future daily-refresh job keys off `code` + `type` to decide how (and
-// whether) to fetch each company.
+// `type` decides whether the sheet sync writes a live formula (api) or leaves the
+// number to be typed in (manual). Hidden fields aren't used (see company.ts).
 export const dataSource = defineType({
   name: 'dataSource',
   title: 'Data Source',
@@ -14,14 +14,14 @@ export const dataSource = defineType({
       name: 'name',
       title: 'Name',
       type: 'string',
-      description: 'Display name shown in the Company data-source dropdown, e.g. "Financial Modeling Prep".',
+      description: 'Shown in the company’s Data source list.',
       validation: (Rule) => Rule.required(),
     }),
     defineField({
       name: 'code',
       title: 'Code',
       type: 'string',
-      description: 'Short machine-readable id used by the future refresh job, e.g. "fmp", "yahoo", "manual". Must be unique.',
+      description: 'Short unique id, e.g. "gf" or "manual".',
       validation: (Rule) =>
         Rule.required().custom(async (code, context) => {
           if (!code) return true
@@ -40,7 +40,6 @@ export const dataSource = defineType({
       name: 'type',
       title: 'Type',
       type: 'string',
-      description: 'Whether this source is an automated API feed or human-entered.',
       options: {
         list: [
           {title: 'API (automated feed)', value: 'api'},
@@ -55,7 +54,7 @@ export const dataSource = defineType({
       title: 'Status',
       type: 'string',
       initialValue: 'active',
-      description: 'Only "active" sources appear in the Company data-source dropdown. Deprecated sources are kept so historical references don’t break.',
+      description: 'Only active sources can be picked.',
       options: {
         list: [
           {title: 'Active', value: 'active'},
@@ -70,23 +69,14 @@ export const dataSource = defineType({
       name: 'coverage_notes',
       title: 'Coverage notes',
       type: 'text',
+      hidden: true,
       rows: 2,
-      description: 'What this source covers well, e.g. "US public equities including NASDAQ and NYSE; weak on European exchanges".',
     }),
     defineField({
       name: 'ticker_format_hint',
       title: 'Ticker format hint',
       type: 'string',
-      description:
-        'Surfaced as helper text on Company.ticker when this source is selected, so editors enter tickers correctly. ' +
-        'E.g. "Paris: .PA, London: .L, Tokyo: .T".',
-    }),
-    defineField({
-      name: 'notes',
-      title: 'Internal notes',
-      type: 'text',
-      rows: 2,
-      description: 'Admin-only notes, e.g. "Paid plan, renews annually; API key in env vars".',
+      hidden: true,
     }),
   ],
   preview: {
