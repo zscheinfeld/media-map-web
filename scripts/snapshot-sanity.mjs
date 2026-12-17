@@ -5,7 +5,7 @@
 // and a crawler that renders the page sees the real map. Runs before each
 // build; without Sanity credentials it leaves any existing snapshot alone.
 import {existsSync, readFileSync, writeFileSync} from "node:fs";
-import {ABOUT_Q, COMPANIES_Q, CONNECTIONS_Q, ENTITIES_Q, SECTORS_Q, SETTINGS_Q} from "../src/sanityQueries.js";
+import {ABOUT_Q, ARTICLES_Q, COMPANIES_Q, CONNECTIONS_Q, ENTITIES_Q, SECTORS_Q, SETTINGS_Q} from "../src/sanityQueries.js";
 
 // Netlify sets these in the build environment; locally they live in .env.local.
 const envFile = new URL("../.env.local", import.meta.url);
@@ -31,13 +31,13 @@ const query = async (groq) => {
   return (await res.json()).result;
 };
 try {
-  const [sectors, companies, connections, entities, settings, about] = await Promise.all(
-    [SECTORS_Q, COMPANIES_Q, CONNECTIONS_Q, ENTITIES_Q, SETTINGS_Q, ABOUT_Q].map(query),
+  const [sectors, companies, connections, entities, settings, about, articles] = await Promise.all(
+    [SECTORS_Q, COMPANIES_Q, CONNECTIONS_Q, ENTITIES_Q, SETTINGS_Q, ABOUT_Q, ARTICLES_Q].map(query),
   );
   if (!Array.isArray(companies) || companies.length === 0) throw new Error("no companies in the result");
-  const snap = {generatedAt: new Date().toISOString(), sectors, companies, connections, entities, settings, about};
+  const snap = {generatedAt: new Date().toISOString(), sectors, companies, connections, entities, settings, about, articles};
   writeFileSync(OUT, JSON.stringify(snap));
-  console.log(`sanity snapshot: ${companies.length} companies, ${sectors.length} sectors, ${connections.length} connections, ${entities.length} entities`);
+  console.log(`sanity snapshot: ${companies.length} companies, ${sectors.length} sectors, ${connections.length} connections, ${entities.length} entities, ${articles.length} articles`);
 } catch (e) {
   console.warn(`sanity snapshot: ${e instanceof Error ? e.message : e}`);
   if (existsSync(OUT)) console.warn("sanity snapshot: keeping the previous snapshot");

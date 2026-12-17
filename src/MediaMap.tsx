@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { loadCompanies, type SheetCompany } from "./loadCompanies";
 import {
@@ -17,6 +17,8 @@ import {
 } from "@media-map/map-core";
 import { COMPANY_POSITIONS, type PlanetPosition } from "./layout";
 import { AboutModal } from "./AboutModal";
+import { ArticleList } from "./ArticleList";
+import { articleGroupsFor, type Article } from "./articles";
 import { COMPANY_CONNECTIONS, type Connection } from "./connections";
 import { isSanityConfigured } from "./sanityClient";
 import { useSanityMapDocs, useResolvedSanityMap, resolveSanityMapAt, type CompanyDetail, type ResolvedSanityMap, type ValuationType } from "./sanityMap";
@@ -1212,10 +1214,12 @@ function HistoryChart({ series, label }: { series: { month: string; value: numbe
 
 /** Phone detail panel: gap between its scroll bar and the panel's top / bottom edge, px. */
 const DETAIL_SCROLL_INSET = 12;
+const NO_ARTICLES: Article[] = [];
 
 function PlanetDetailPanel({
   node,
   detail,
+  articles,
   lastUpdated,
   sources = null,
   history,
@@ -1225,6 +1229,8 @@ function PlanetDetailPanel({
 }: {
   node: PlanetNode | null;
   detail: CompanyDetail | null;
+  /** All of Evan's newsletter posts; the panel picks the ones for this company. */
+  articles: Article[];
   lastUpdated?: string;
   /** Where the numbers come from (prototype: src/dataSources.ts, keyed by slug). */
   sources?: CompanySources | null;
@@ -1243,6 +1249,11 @@ function PlanetDetailPanel({
   const valuation = node?.valuation_b ?? 0;
   const mobile = mobileHeight !== null;
   const nodeName = node?.name ?? null;
+  const nodeSector = node?.sector ?? null;
+  const articleGroups = useMemo(
+    () => (nodeName && nodeSector ? articleGroupsFor(articles, nodeName, nodeSector) : []),
+    [articles, nodeName, nodeSector],
+  );
   const valuationLabel = VALUATION_LABELS[detail?.valuationType ?? "market_cap"];
   // What a screen reader hears when the panel opens (focus lands on the panel):
   // name, sector, the valuation, the data source and the vitals. The chart and
@@ -1446,12 +1457,12 @@ function PlanetDetailPanel({
           )}
 
           {sources && (sources.current || sources.years.length > 0) ? (
-            <DataSourcesSections sources={sources} key={nodeName ?? ""} />
+            <DataSourcesSection sources={sources} key={nodeName ?? ""} />
           ) : (
             detail?.dataSource && (
-              <PanelSection label="Data Source">
+              <FoldingSection label="Data Source" key={nodeName ?? ""}>
                 <span style={{ fontSize: 14 }}>{detail.dataSource}</span>
-              </PanelSection>
+              </FoldingSection>
             )
           )}
 
@@ -1462,10 +1473,23 @@ function PlanetDetailPanel({
             </PanelSection>
           )}
 
+          {articleGroups.map(({ match, articles: shown }, i) => (
+            <PanelSection
+              key={`${node.name} ${match}`}
+              label={
+                match === "latest"
+                  ? "Latest from ESHAP"
+                  : `More from ESHAP on ${match === "company" ? usdFlag(node.name).display.trim() : node.sector}`
+              }
+            >
+              <ArticleList articles={shown} match={match} company={usdFlag(node.name).display.trim()} sector={node.sector} countSeen={i === 0} />
+            </PanelSection>
+          ))}
+
           {/* Vitals are current-state facts (users, MAU, etc.), so they only make
               sense on the present map — hide them entirely on Time Machine years. */}
           {isPresent && detail && detail.vitals.length > 0 && (
-            <PanelSection label="Vitals">
+            <PanelSection label="Company Vitals">
               <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
                 {detail.vitals.map((v, i) => (
                   <div
@@ -1534,13 +1558,36 @@ function PlanetDetailPanel({
   );
 }
 
+const PANEL_SECTION_STYLE: React.CSSProperties = { marginBottom: 22, paddingBottom: 18, borderBottom: "1px solid rgba(255,255,255,0.08)" };
+const PANEL_LABEL_STYLE: React.CSSProperties = { fontSize: 11, fontWeight: 500, opacity: 0.6, letterSpacing: 1.5, textTransform: "uppercase" };
+
 function PanelSection({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div style={{ marginBottom: 22, paddingBottom: 18, borderBottom: "1px solid rgba(255,255,255,0.08)" }}>
-      <div style={{ fontSize: 11, fontWeight: 500, opacity: 0.6, letterSpacing: 1.5, textTransform: "uppercase", marginBottom: 10 }}>
-        {label}
-      </div>
+    <div style={PANEL_SECTION_STYLE}>
+      <div style={{ ...PANEL_LABEL_STYLE, marginBottom: 10 }}>{label}</div>
       {children}
+    </div>
+  );
+}
+
+/** A panel section that starts closed: its label is a button that unfolds it. */
+function FoldingSection({ label, children }: { label: string; children: React.ReactNode }) {
+  const [open, setOpen] = useState(false);
+  const id = useId();
+  return (
+    <div style={PANEL_SECTION_STYLE}>
+      <button type="button" className="mm-fold" aria-expanded={open} aria-controls={id} onClick={() => setOpen((v) => !v)}>
+        <span style={PANEL_LABEL_STYLE}>{label}</span>
+        <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+          <path d="M2.5 4.5 6 8l3.5-3.5" />
+        </svg>
+      </button>
+      {/* Always in the tree so it can unfold smoothly (App.css .mm-expand). */}
+      <div id={id} className="mm-expand" data-open={open} aria-hidden={!open}>
+        <div>
+          <div style={{ paddingTop: 14 }}>{children}</div>
+        </div>
+      </div>
     </div>
   );
 }
@@ -1596,65 +1643,34 @@ function YearLine({ y }: { y: YearSource }) {
   );
 }
 
-/** Current and historical data sources: where today's number comes from and how
- *  often it updates, then one source per past year (consecutive years that share
- *  a source collapsed into a range) — the newest shown, the rest behind a
- *  "+ N more years" button. */
-function DataSourcesSections({ sources }: { sources: CompanySources }) {
-  const [showAll, setShowAll] = useState(false);
-  const [first, ...rest] = sources.years;
+/** Current and historical data sources, folded into one section: where today's
+ *  number comes from and how often it updates, then one source per past year
+ *  (consecutive years that share a source collapsed into a range). */
+function DataSourcesSection({ sources }: { sources: CompanySources }) {
+  const { current, years } = sources;
+  const label: React.CSSProperties = { fontSize: 11, opacity: 0.6, marginBottom: 2 };
   return (
-    <>
-      {sources.current && (
-        <PanelSection label="Current Data Source">
-          <div style={{ fontSize: 14, lineHeight: 1.5 }}>
-            <SourceLink source={sources.current} />
-            <Frequency frequency={sources.frequency} />
-          </div>
-        </PanelSection>
+    <FoldingSection label="Data Sources">
+      {current && (
+        <div style={{ fontSize: 14, lineHeight: 1.5 }}>
+          <div style={label}>Current</div>
+          <SourceLink source={current} />
+          <Frequency frequency={sources.frequency} />
+        </div>
       )}
-      {first && (
-        <PanelSection label={rest.length > 0 ? "Historical Data Sources" : "Historical Data Source"}>
-          <div>
-            <YearLine y={first} />
-          </div>
-          {rest.length > 0 && (
-            <>
-              {/* Always in the tree so it can unfold smoothly (App.css .mm-expand). */}
-              <div className="mm-expand" data-open={showAll} aria-hidden={!showAll}>
-                <ul style={{ margin: 0, padding: 0, listStyle: "none" }}>
-                  {rest.map((y, i) => (
-                    <li key={i} style={i === 0 ? { paddingTop: 4 } : undefined}>
-                      <YearLine y={y} />
-                    </li>
-                  ))}
-                </ul>
-              </div>
-              <button
-                type="button"
-                className="mm-hover"
-                aria-expanded={showAll}
-                aria-label={showAll ? "Show fewer years" : `Show ${rest.length} more year${rest.length === 1 ? "" : "s"}`}
-                onClick={() => setShowAll((v) => !v)}
-                style={{
-                  marginTop: 8,
-                  padding: "4px 10px",
-                  borderRadius: 999,
-                  border: "1px solid rgba(255,255,255,0.18)",
-                  background: "transparent",
-                  color: "rgba(255,255,255,0.75)",
-                  fontFamily: "inherit",
-                  fontSize: 12,
-                  cursor: "pointer",
-                }}
-              >
-                {showAll ? "Show fewer" : `+ ${rest.length} more`}
-              </button>
-            </>
-          )}
-        </PanelSection>
+      {years.length > 0 && (
+        <div style={{ marginTop: current ? 12 : 0 }}>
+          <div style={label}>Historical</div>
+          <ul style={{ margin: 0, padding: 0, listStyle: "none" }}>
+            {years.map((y, i) => (
+              <li key={i}>
+                <YearLine y={y} />
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
-    </>
+    </FoldingSection>
   );
 }
 
@@ -9494,6 +9510,7 @@ export default function MediaMap() {
       <PlanetDetailPanel
         node={inspectedPlanet ? nodes.find((n) => n.name === inspectedPlanet) ?? null : null}
         detail={inspectedPlanet ? sanity?.detailByName[inspectedPlanet] ?? null : null}
+        articles={sanityDocs?.articles ?? NO_ARTICLES}
         lastUpdated={inspectedPlanet ? lastUpdatedByName.get(inspectedPlanet) : undefined}
         sources={inspectedSources}
         history={inspectedHistory}

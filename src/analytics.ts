@@ -27,6 +27,8 @@ export type AnalyticsEvent =
   | { name: "Outbound Substack from download module"; props?: undefined }
   | { name: "Outbound Substack from feedback button"; props?: undefined }
   | { name: "Outbound Substack from About"; props: { "About section clicks": string } }
+  | { name: "More from ESHAP seen"; props: { company: string; sector: string } }
+  | { name: `More from ESHAP clicked: ${"company" | "sector" | "latest"}`; props: { article: string; company: string; sector: string; access: "free" | "subscribers" } }
   | { name: "About scrolled"; props: { "About scroll depth": ScrollDepth } }
   | { name: "Linear scrolled"; props: { "Linear scroll depth": ScrollDepth } }
   | { name: "Game opened"; props?: undefined }

@@ -33,10 +33,16 @@ export const ENTITIES_Q = `*[_type == "entity"]{
 const SETTINGS_KNOBS = `start_date, packing_density, collide_padding, label_size_px, connection_pull, entity_radius, size_spacing, sector_pull, repulsion`
 export const SETTINGS_Q = `*[_id == "mapSettings"][0]{ overrides[]{${SETTINGS_KNOBS}}, square_overrides[]{${SETTINGS_KNOBS}}, "background": background{ "top": top.hex, "middle": middle.hex, "bottom": bottom.hex }, "panel_background": panel_background.hex, layout_lab }`
 
+/** Evan's newsletter posts, newest first (src/articles.ts picks from them). */
+export const ARTICLES_Q = `*[_type == "article" && hidden != true] | order(published_at desc)[0...200]{
+  _id, title, url, published_at, access, featured, "image": image.asset->url,
+  "companies": companies[]->name, "sectors": sectors[]->name
+}`
+
 /** Everything the map needs in ONE request: Sanity's plan counts requests, so
  *  a visit costs one instead of five. See fetchMapDocs in sanityMap.ts for the
  *  fallback to the separate queries above. */
-export const MAP_DOCS_Q = `{ "sectors": ${SECTORS_Q}, "companies": ${COMPANIES_Q}, "connections": ${CONNECTIONS_Q}, "entities": ${ENTITIES_Q}, "settings": ${SETTINGS_Q} }`
+export const MAP_DOCS_Q = `{ "sectors": ${SECTORS_Q}, "companies": ${COMPANIES_Q}, "connections": ${CONNECTIONS_Q}, "entities": ${ENTITIES_Q}, "settings": ${SETTINGS_Q}, "articles": ${ARTICLES_Q} }`
 
 export const ABOUT_Q = `*[_id == "about"][0]{
   "heroUrl": heroImage.asset->url,
