@@ -93,7 +93,7 @@ has access to the project.
 
 Positions, sector centers, spacing and type are set in the layout lab, which runs
 on the public site. The **Layout lab** tab ([tools/layoutLab/](tools/layoutLab/))
-opens it and publishes the JSON it exports. See the repo's `CLAUDE.md`.
+opens it and publishes the layout settings copied from it. See the repo's `CLAUDE.md`.
 
 ## Importing data (one-time seed)
 

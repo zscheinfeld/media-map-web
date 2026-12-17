@@ -22,9 +22,10 @@ import { articleGroupsFor, type Article } from "./articles";
 import { COMPANY_CONNECTIONS, type Connection } from "./connections";
 import { isSanityConfigured } from "./sanityClient";
 import { layoutRosterOf, useSanityMapDocs, useResolvedSanityMap, resolveSanityMapAt, type CompanyDetail, type ResolvedSanityMap, type ValuationType } from "./sanityMap";
-import { buildExportPanelMarkup, buildExportPng, clearTextWidthCache, downloadBlob, exportImageWidth, exportPreviewFrame, exportPxPerUnit, exportShowsValuation, loadExportAssets, measureExportLayout, measureLabelTextWidth, DEFAULT_EXPORT_PANEL, EXPORT_VALUATION_MIN_B, type ExportAssets, type ExportLayoutStats, type ExportPanelSettings } from "./exportMap";
+import { buildExportPanelMarkup, buildExportPng, clearTextWidthCache, downloadBlob, exportImageWidth, exportPlacesOf, exportPreviewFrame, exportPxPerUnit, exportShowsValuation, loadExportAssets, measureLabelTextWidth, DEFAULT_EXPORT_PANEL, EXPORT_VALUATION_MIN_B, type ExportAssets, type ExportPanelSettings } from "./exportMap";
 import { ExportPreviewOverlay } from "./exportPreview";
-import { StarfieldDefs } from "./exportScene";
+import { EXPORT_SLIDE_UNITS_PER_PX, StarfieldDefs } from "./exportScene";
+import { useExportPlaces } from "./exportPlaces";
 import { parseRoute, routePath, routeTitle, type AboutSection, type AppRoute } from "./urlState";
 import { Paragraphs } from "./richText";
 import { type CompanySources, type SourceRef, type YearSource } from "./dataSources";
@@ -40,6 +41,7 @@ import {
   PHONE_FRAME,
   TABLET_FRAME,
   TYPE_KEYS,
+  changedNames,
   positionsAt,
   resolveKnobs,
   sectorsAt,
@@ -4864,6 +4866,8 @@ export default function MediaMap() {
   // planet currently being dragged in slide-coords. Both are no-ops outside
   // edit mode.
   const [selectedPlanet, setSelectedPlanet] = useState<string | null>(null);
+  // Layout lab → Arrange: the sector well last clicked / dragged (instead of a planet).
+  const [selectedSector, setSelectedSector] = useState<string | null>(null);
   const [dragState, setDragState] = useState<
     { name: string; x: number; y: number } | null
   >(null);
@@ -4974,7 +4978,7 @@ export default function MediaMap() {
   // from Sanity, resolved at the viewed month. Valuations still come from the
   // sheet (joined by company name) until Supabase lands (4c). Unset → `sanity`
   // is null and the app uses the Google Sheet + local files exactly as before.
-  const { docs: sanityDocs, loading: sanityLoading, error: sanityError } = useSanityMapDocs();
+  const { docs: sanityDocs, loading: sanityLoading, error: sanityError } = useSanityMapDocs(llab.enabled);
   const sanity = useResolvedSanityMap(sanityDocs, makeMoment(activeDate.year, activeDate.month));
   // The published layout (Map Settings → Layout in Sanity) replaces the preset
   // baked into the build — that is how a layout tuned in the lab goes live
@@ -5688,10 +5692,9 @@ export default function MediaMap() {
   );
   // Dragging planets / sector wells in the lab's Arrange tab.
   const arrange = llab.arrange && !llab.downloadView && layoutMode === "map" && !gameActive;
-  // Layout lab → Download, with a fixed arrangement: planets can be dragged to
+  // Layout lab → Download: planets can be dragged to
   // place them IN THE IMAGE ONLY (the online map's layout is not touched).
-  const downloadMoves = llab.applied.download.moves;
-  const dlArrange = llab.downloadView && llab.applied.download.seed != null && layoutMode === "map" && !gameActive && !mobileView;
+  const dlArrange = llab.downloadView && layoutMode === "map" && !gameActive && !mobileView;
   // Layout lab → Download: the desktop map previews the downloaded image — framed
   // as the image frames it, its names at the image's sizes, with the image's
   // overlay drawn on top (see ExportPreviewOverlay).
@@ -6365,7 +6368,8 @@ export default function MediaMap() {
       const x = Math.round(dragState.x);
       const y = Math.round(dragState.y);
       if (dlArrange) {
-        llab.setDownloadMove(name, { x, y });
+        seatInImage(name, { x, y });
+        llab.placeInDownload(name, { x, y });
       } else if (arrange) {
         // Seat the node at the drop point first, so the re-solve tweens the
         // neighbours around it instead of flying this planet back in.
@@ -6476,6 +6480,7 @@ export default function MediaMap() {
     };
     didDragRef.current = false;
     setSelectedPlanet(node.name);
+    setSelectedSector(null);
   };
   // Begin a sector-marker drag in edit mode.
   const onSectorDragStart = (
@@ -6495,6 +6500,10 @@ export default function MediaMap() {
       startSlideY: centerY,
     };
     didDragRef.current = false;
+    if (arrange) {
+      setSelectedSector(sectorName);
+      setSelectedPlanet(null);
+    }
   };
 
   // ---- Editor actions ----
@@ -7116,10 +7125,12 @@ export default function MediaMap() {
   const exportFixedSeed = K && downloadSeed != null && !layoutMobile && !isEditMode && !mobileEdit ? downloadSeed : null;
   const yearSpecStampId = useMemo(() => nextStampId(), [yearSpecStamp]);
   const exportMoves = llab.active ? llab.applied.download.moves : null;
+  const exportPlaced = llab.active ? llab.applied.download.placed : null;
+  const screenNodes = exportFixedSeed == null ? nodes : null; // (a fixed arrangement doesn't depend on them)
   const getExportNodes = useCallback(async (): Promise<PlanetNode[]> => {
-    if (exportFixedSeed == null) return nodes;
+    if (exportFixedSeed == null) return screenNodes ?? [];
     const spec = yearSpecAt(currentDate);
-    if (!spec) return nodes;
+    if (!spec) return [];
     const fixed = { ...spec, seed: exportFixedSeed };
     const planets = await solveLayoutInBackground(fixed);
     const at = new Map(planets.map((q) => [q.name, q]));
@@ -7127,8 +7138,8 @@ export default function MediaMap() {
       const q = at.get(inp.name);
       if (!q) return [];
       const pos = fixed.positions?.[inp.name];
-      // Placed by hand for the image (layout lab → Download): sits exactly
-      // there, and counts as pinned so the name pass moves others around it.
+      // An older hand placement for the image: starts there, and counts as
+      // pinned so the name pass moves others around it. (`placed` comes after.)
       const moved = exportMoves?.[inp.name];
       const x = moved ? moved.x : q.x;
       const y = moved ? moved.y : q.y;
@@ -7140,7 +7151,20 @@ export default function MediaMap() {
     });
     // `yearSpecStampId` stands for everything `yearSpecAt` reads.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [exportFixedSeed, nodes, currentDate, yearSpecStampId, exportMoves]);
+  }, [exportFixedSeed, screenNodes, currentDate, yearSpecStampId, exportMoves]);
+  // Layout lab → Download: the map shows the planets where the image will have
+  // them, after the names have made room for each other.
+  const computeExportPlaces = useCallback(async () => {
+    const source = await getExportNodes();
+    return source.length ? exportPlacesOf({ nodes: source, type: exportType, labelSizePx, bounds: physicsBounds, valuationMinB: exportValuationMinB, placed: exportPlaced }) : null;
+  }, [getExportNodes, exportType, labelSizePx, physicsBounds, exportValuationMinB, exportPlaced]);
+  const { places: imagePlaces, seat: seatInImage } = useExportPlaces(exportPreview, computeExportPlaces, () => new Map(nodes.map((n) => [n.name, { x: n.x, y: n.y }])));
+  /** Where a planet is drawn: under the cursor while dragged, its place in the image while previewing that, else its node. */
+  const drawnAt = (n: PlanetNode) =>
+    dragState?.name === n.name ? dragState : imagePlaces?.get(n.name) ?? n;
+  // The image is drawn at a fixed scale, so its preview is too: names, strokes
+  // and lines keep their size relative to the planets in any window.
+  const drawnSu = exportPreview ? EXPORT_SLIDE_UNITS_PER_PX : slideUnitsPerPx;
   const exportKey = useMemo(
     () =>
       (exportFixedSeed != null
@@ -7148,8 +7172,8 @@ export default function MediaMap() {
         : nodes.map((n) => `${n.name}:${Math.round(n.x)},${Math.round(n.y)},${Math.round(n.targetR)}`).join("|")) +
       `#${currentDate.year}-${currentDate.month}|${labelSizePx}|${exportType ? Object.values(exportType).join("/") : ""}|${exportValuationMinB}|${effectiveConnections.length}|${allSectors.filter((s) => enabled.has(s)).join(",")}` +
       // Style lab: any override change invalidates the cached PNG.
-      `|${lab.hasOverrides ? JSON.stringify(lab.state) : ""}|${bgStops.join(",")}|${JSON.stringify(exportPanelCfg)}`,
-    [exportFixedSeed, yearSpecStampId, exportMoves, nodes, currentDate.year, currentDate.month, labelSizePx, exportType, exportValuationMinB, exportPanelCfg, effectiveConnections, allSectors, enabled, lab.hasOverrides, lab.state, bgStops],
+      `|${lab.hasOverrides ? JSON.stringify(lab.state) : ""}|${bgStops.join(",")}|${JSON.stringify(exportPanelCfg)}|${JSON.stringify(exportPlaced ?? {})}`,
+    [exportFixedSeed, yearSpecStampId, exportMoves, exportPlaced, nodes, currentDate.year, currentDate.month, labelSizePx, exportType, exportValuationMinB, exportPanelCfg, effectiveConnections, allSectors, enabled, lab.hasOverrides, lab.state, bgStops],
   );
   const generateExportPng = useCallback(async (): Promise<Blob | null> => {
     // Let an in-flight render finish first, then re-check: it may have produced
@@ -7166,6 +7190,7 @@ export default function MediaMap() {
           labelSizePx,
           type: exportType,
           valuationMinB: exportValuationMinB,
+          placed: exportPlaced,
           panel: exportPanelCfg,
           bounds: physicsBounds,
           year: currentDate.year,
@@ -7187,26 +7212,7 @@ export default function MediaMap() {
       });
     exportInFlightRef.current = run;
     return run;
-  }, [exportKey, getExportNodes, effectiveConnections, labelSizePx, exportType, exportValuationMinB, exportPanelCfg, physicsBounds, currentDate.year, currentDate.month, allSectors, counts, lab.hasOverrides, labStyleFor, bgStops, sectorColorResolved]);
-
-  // Layout lab → Download: how well the names fit this arrangement at this
-  // cut-off — measured on the very nodes the image would be drawn from.
-  const [exportFit, setExportFit] = useState<ExportLayoutStats | null>(null);
-  useEffect(() => {
-    if (!llab.downloadView) return;
-    let stale = false;
-    const t = window.setTimeout(() => {
-      void getExportNodes()
-        .then((source) => {
-          if (!stale && source.length) setExportFit(measureExportLayout({ nodes: source, type: exportType, labelSizePx, bounds: physicsBounds, valuationMinB: exportValuationMinB }));
-        })
-        .catch(() => {});
-    }, 450); // after the on-screen layout has stopped moving
-    return () => {
-      stale = true;
-      window.clearTimeout(t);
-    };
-  }, [llab.downloadView, getExportNodes, exportType, labelSizePx, physicsBounds, exportValuationMinB]);
+  }, [exportKey, getExportNodes, effectiveConnections, labelSizePx, exportType, exportValuationMinB, exportPlaced, exportPanelCfg, physicsBounds, currentDate.year, currentDate.month, allSectors, counts, lab.hasOverrides, labStyleFor, bgStops, sectorColorResolved]);
 
   // Background pre-render: desktop, present year, map mode, not authoring.
   // Debounced so the settle's per-tick node updates don't each kick off a 4K
@@ -7412,6 +7418,8 @@ export default function MediaMap() {
   const nameHidden = (n: PlanetNode, fallback: boolean) => (shownNames ? !shownNames.has(n.name) : fallback);
   const nameFloor = shownNames ? 0 : nameThresholdEff;
 
+  // Sector wells moved since the layout was last published.
+  const movedWells = new Set(arrange ? changedNames(llab.state.sectors[labMode], llab.published.sectors[labMode]) : []);
   // A sector's gravity well as the layout uses it now (lab move → mobile well →
   // desktop well) — what the Arrange handles sit on.
   const sectorWellNow = (s: string) =>
@@ -7420,7 +7428,9 @@ export default function MediaMap() {
   // Names draw in a separate pass above all planets — except in the edit modes
   // (there a name is a grab target on its own planet) and the game (its planets
   // are stacked cross-fading pairs).
-  const namesOnTop = !(isEditMode || mobileEdit || arrange || dlArrange) && !game.active;
+  // (Download draws them on top like the image does; there the name layer passes
+  // its clicks on.)
+  const namesOnTop = !(isEditMode || mobileEdit || arrange) && !game.active;
 
   const visibleNodes = useMemo(() => {
     if (game.active) return nodes.filter(n => !game.hud.lost.has(n.name));
@@ -7627,20 +7637,24 @@ export default function MediaMap() {
     setFlyIntroToken((n) => n + 1);
   };
   const labSelectedNode = arrange && selectedPlanet ? nodes.find((n) => n.name === selectedPlanet) ?? null : null;
-  const labSelection: LabSelection | null = labSelectedNode
+  const dlSelectedNode = dlArrange && selectedPlanet ? nodes.find((n) => n.name === selectedPlanet) ?? null : null;
+  const labWell = arrange && llab.showWells && selectedSector && enabled.has(selectedSector) ? selectedSector : null;
+  const labSelection: LabSelection | null = labWell
+    ? {
+        name: labWell,
+        ...(sectorDragState?.name === labWell ? { x: sectorDragState.x, y: sectorDragState.y } : sectorWellNow(labWell)),
+        kind: "sector",
+      }
+    : labSelectedNode
     ? {
         name: labSelectedNode.name,
         x: physicsPositions[labSelectedNode.name]?.x ?? labSelectedNode.x,
         y: physicsPositions[labSelectedNode.name]?.y ?? labSelectedNode.y,
-        pinned: labSelectedNode.pinned,
         kind: !physicsPositions[labSelectedNode.name]
           ? "free"
           : physicsPositions[labSelectedNode.name].pin
             ? "pin"
-            : physicsPositions[labSelectedNode.name].hold
-              ? "home"
-              : "soft",
-        edited: !!llab.state.positions[labMode][labSelectedNode.name],
+            : "soft",
       }
     : null;
   // ---- The address bar (see urlState.ts) ----
@@ -7964,9 +7978,8 @@ export default function MediaMap() {
       years={dateRange.map((d) => d.year)}
       year={activeDate.year}
       onYear={labGoToYear}
-      downloadFit={exportFit}
       onDownloadPreview={downloadMapImage}
-      downloadSelected={dlArrange ? selectedPlanet : null}
+      downloadSelected={dlSelectedNode ? { name: dlSelectedNode.name, x: drawnAt(dlSelectedNode).x, y: drawnAt(dlSelectedNode).y } : null}
       downloadBasePx={{
         large: llab.state.knobs.desktop.labelLargePx ?? labelSizePx,
         small: llab.state.knobs.desktop.labelSmallPx ?? labelSizePx,
@@ -7977,20 +7990,17 @@ export default function MediaMap() {
         planets: nodes.filter((n) => !n.isEntity).length,
         pinned: nodes.filter((n) => n.pinned).length,
         soft: nodes.filter((n) => !n.pinned && !n.hold && !!physicsPositions[n.name]).length,
-        held: nodes.filter((n) => n.hold).length,
       }}
       selection={labSelection}
       onSelectionKind={(kind) => {
         if (!labSelectedNode) return;
         const name = labSelectedNode.name;
         if (kind === "free") llab.setPosition(labMode, labYear, name, null);
-        else {
-          // Pin, or make a home, where it sits now.
-          const at = { x: Math.round(labSelectedNode.x), y: Math.round(labSelectedNode.y) };
-          llab.setPosition(labMode, labYear, name, kind === "pin" ? { ...at, pin: true } : { ...at, pin: false, hold: true });
-        }
+        // Pin it where it sits now.
+        else llab.setPosition(labMode, labYear, name, { x: Math.round(labSelectedNode.x), y: Math.round(labSelectedNode.y), pin: true });
       }}
       onSelectionMove={(x, y) => {
+        if (labWell) llab.setSector(labMode, labYear, labWell, { x, y });
         if (!labSelectedNode) return;
         const name = labSelectedNode.name;
         // A held or soft planet keeps its kind (its spot moves); anything else is pinned there.
@@ -8002,9 +8012,6 @@ export default function MediaMap() {
         }
         llab.setPosition(labMode, labYear, name, cur?.hold ? { x, y, pin: false, hold: true } : { x, y, pin: !soft });
       }}
-      onSelectionRevert={() => labSelectedNode && llab.revertPosition(labMode, labSelectedNode.name)}
-      movedSectors={Object.keys(labSectors).sort()}
-      onRevertSector={(s) => llab.revertSector(labMode, s)}
     />
   ) : null;
 
@@ -8044,7 +8051,7 @@ export default function MediaMap() {
           onCollapse={() => setSidebarOpen(false)}
         />
       )}
-      {!isMobile && (
+      {!isMobile && !exportPreview && (
         <button
           onClick={() => setSidebarOpen(true)}
           aria-label="Open sector side panel"
@@ -8286,10 +8293,8 @@ export default function MediaMap() {
               const b = nodeByName.get(conn.to);
               if (!a || !b) return null;
               // Endpoints follow live drag positions in edit mode.
-              const ax = dragState?.name === a.name ? dragState.x : a.x;
-              const ay = dragState?.name === a.name ? dragState.y : a.y;
-              const bx = dragState?.name === b.name ? dragState.x : b.x;
-              const by = dragState?.name === b.name ? dragState.y : b.y;
+              const { x: ax, y: ay } = drawnAt(a);
+              const { x: bx, y: by } = drawnAt(b);
               // Dim with the planets on sector-hover: a line stays lit if either
               // endpoint is in the hovered sector (its relationships), else it dims.
               // An entity is only its name: stop the line short of the text
@@ -8297,7 +8302,7 @@ export default function MediaMap() {
               // still reaches the point).
               const entityBox = (n: PlanetNode) =>
                 n.isEntity && !(mobileView && zoom < ENTITY_MOBILE_ZOOM_THRESHOLD)
-                  ? labelHalfExtents(n, renderLabelPx(n) * slideUnitsPerPx)
+                  ? labelHalfExtents(n, renderLabelPx(n) * drawnSu)
                   : undefined;
               const connDimmed =
                 (spotlitSector !== null && a.sector !== spotlitSector && b.sector !== spotlitSector) ||
@@ -8313,7 +8318,7 @@ export default function MediaMap() {
                     bx={bx}
                     by={by}
                     connectionStyle={conn.style}
-                    slideUnitsPerPx={slideUnitsPerPx}
+                    slideUnitsPerPx={drawnSu}
                     aBox={entityBox(a)}
                     bBox={entityBox(b)}
                     isSelected={isEditMode && selectedConnIdx === idx}
@@ -8405,13 +8410,9 @@ export default function MediaMap() {
             ].map(n => {
               // While dragging in edit mode, render the dragged planet at its
               // live cursor position (override node.x/y just for this frame).
-              const placed = dlArrange ? downloadMoves[n.name] : undefined;
-              const dragNode =
-                dragState && dragState.name === n.name
-                  ? { ...n, x: dragState.x, y: dragState.y }
-                  : placed
-                    ? { ...n, x: placed.x, y: placed.y }
-                    : n;
+              // Likewise its place in the image while previewing that.
+              const at = drawnAt(n);
+              const dragNode = at === n ? n : { ...n, x: at.x, y: at.y };
               const styled = lab.hasOverrides
                 ? { ...dragNode, style: labStyleFor(n.name, n.sector, n.style) }
                 : dragNode;
@@ -8464,7 +8465,7 @@ export default function MediaMap() {
                   key={n.name}
                   part={namesOnTop ? "body" : "all"}
                   node={renderNode}
-                  slideUnitsPerPx={slideUnitsPerPx}
+                  slideUnitsPerPx={drawnSu}
                   isHovered={hoveredPlanet === n.name}
                   onHoverChange={setHoveredPlanet}
                   onClick={(node) => {
@@ -8531,30 +8532,37 @@ export default function MediaMap() {
                 ...visibleNodes.filter((n) => n.name === hoveredPlanet),
               ]
                 .filter((n) => !n.isEntity)
-                .map((n) => (
-                  <Planet
-                    key={`name-${n.name}`}
-                    part="label"
-                    node={n}
-                    slideUnitsPerPx={slideUnitsPerPx}
-                    isHovered={hoveredPlanet === n.name}
-                    onHoverChange={setHoveredPlanet}
-                    onClick={() => {}}
-                    dimmed={
-                      (spotlitSector !== null && n.sector !== spotlitSector) ||
-                      (searchMatches !== null && !searchMatches.has(n.name))
-                    }
-                    highlighted={searchMatches !== null && searchMatches.has(n.name)}
-                    labelSizePx={renderLabelPx(n)}
-                    labelStrokePx={labelStrokePxEff}
-                    showValuation={showValuationFor(n)}
-                    labelSuppressed={nameHidden(
-                      n,
-                      mobileView ? false : isMobile && zoom < MOBILE_LABEL_ZOOM_THRESHOLD && n.sector !== "Large Cap",
-                    )}
-                    labelMinScreenDiameter={nameFloor}
-                  />
-                ))}
+                .map((n) => {
+                  const at = drawnAt(n);
+                  const named = at === n ? n : { ...n, x: at.x, y: at.y };
+                  return (
+                    // Only on the Download tab do names take the mouse (isEditMode).
+                    <g key={`name-${n.name}`} onMouseDown={(e) => onPlanetDragStart(named, e)} onClick={(e) => { if (dlArrange) e.stopPropagation(); }}>
+                      <Planet
+                        part="label"
+                        isEditMode={dlArrange}
+                        node={named}
+                        slideUnitsPerPx={drawnSu}
+                        isHovered={hoveredPlanet === n.name}
+                        onHoverChange={setHoveredPlanet}
+                        onClick={() => {}}
+                        dimmed={
+                          (spotlitSector !== null && n.sector !== spotlitSector) ||
+                          (searchMatches !== null && !searchMatches.has(n.name))
+                        }
+                        highlighted={searchMatches !== null && searchMatches.has(n.name)}
+                        labelSizePx={renderLabelPx(n)}
+                        labelStrokePx={labelStrokePxEff}
+                        showValuation={showValuationFor(n)}
+                        labelSuppressed={nameHidden(
+                          n,
+                          mobileView ? false : isMobile && zoom < MOBILE_LABEL_ZOOM_THRESHOLD && n.sector !== "Large Cap",
+                        )}
+                        labelMinScreenDiameter={nameFloor}
+                      />
+                    </g>
+                  );
+                })}
 
             {/* Draggable sector markers — edit mode only. Rendered after the
                 planets so they sit on top in z-order and can be grabbed. */}
@@ -8681,16 +8689,18 @@ export default function MediaMap() {
                   sectorDragState && sectorDragState.name === s
                     ? { x: sectorDragState.x, y: sectorDragState.y }
                     : baseCenter;
-                const moved = !!labSectors[s];
+                const moved = movedWells.has(s); // filled = not published yet
+                const selected = selectedSector === s;
                 return (
                   <g key={`lab-well-${s}`} transform={`translate(${liveCenter.x},${liveCenter.y})`}>
                     <circle
-                      r={(moved ? 7 : 6) * slideUnitsPerPx}
+                      r={(selected ? 9 : moved ? 7 : 6) * slideUnitsPerPx}
                       fill={moved ? "#a7f3d0" : "rgba(167,243,208,0.35)"}
-                      stroke="#a7f3d0"
-                      strokeWidth={1.5 * slideUnitsPerPx}
+                      stroke={selected ? "#ffffff" : "#a7f3d0"}
+                      strokeWidth={(selected ? 2.5 : 1.5) * slideUnitsPerPx}
                       style={{ cursor: "grab" }}
                       onMouseDown={(e) => onSectorDragStart(s, baseCenter.x, baseCenter.y, e)}
+                      onClick={(e) => e.stopPropagation()} // not a background click (which zooms out)
                     >
                       <title>{`${s} well — drag to move`}</title>
                     </circle>
@@ -8839,8 +8849,10 @@ export default function MediaMap() {
           />
         )}
 
-        {/* View-mode toggle — upper-right of the canvas (the game HUD takes its spot) */}
-        {!timelineOpen && !game.active && (
+        {/* View-mode toggle — upper-right of the canvas (the game HUD takes its spot).
+            This and the map's other controls are hidden while the layout lab
+            previews the downloaded image, so nothing covers it. */}
+        {!timelineOpen && !game.active && !exportPreview && (
           <div
             style={{
               // Positioned, so it's also the containing block the search
@@ -9033,7 +9045,7 @@ export default function MediaMap() {
             Drops below the "open panel" icon while the sidebar is collapsed.
             Easter egg: clicking it starts game mode — it fades out here and the
             paddle fades in at the bottom of the map. */}
-        {!isMobile && (
+        {!isMobile && !exportPreview && (
           <button
             ref={gameLogoRef}
             type="button"
@@ -9079,7 +9091,7 @@ export default function MediaMap() {
             // Hidden while the game runs — the paddle sweeps through this corner —
             // and in Aggregate, which shows every year at once (so neither the
             // year pills nor the Time Machine apply).
-            display: game.active || viewMode === "aggregate" ? "none" : "flex",
+            display: game.active || exportPreview || viewMode === "aggregate" ? "none" : "flex",
             flexDirection: "column",
             alignItems: "flex-start",
             gap: 6,
@@ -9251,7 +9263,7 @@ export default function MediaMap() {
 
         {/* Zoom + download UI — hidden in timeline mode (no map). Download stays
             in every view; the zoom group folds away in List (nothing to zoom). */}
-        {!timelineOpen && !game.active && (
+        {!timelineOpen && !game.active && !exportPreview && (
           <div
             style={{
               position: "absolute",

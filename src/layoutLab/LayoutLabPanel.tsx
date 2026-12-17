@@ -1,9 +1,10 @@
 // The layout-lab editing panel (?layout=1). Device + year + reload up top, then
-// three tabs — Arrange, Download, Advanced settings (physics + type) — and copy/download/paste of the whole
-// state as JSON so a layout can be shared or baked into preset.ts.
+// three tabs — Arrange, Download, Advanced settings (physics + type) — and, at the bottom,
+// Copy layout settings: the whole state (JSON), to publish in Studio (or bake into preset.ts). Undo has one
+// meaning everywhere: back to the published layout. Green = not published yet.
 // Shift+L hides/shows it.
 
-import { useState } from "react";
+import { useId, useState } from "react";
 import {
   DEVICE_LABELS,
   LAB_DEVICES,
@@ -13,7 +14,11 @@ import {
   type DeviceMode,
   type LabTab,
   type LayoutKnobs,
-  type LayoutLab, DEFAULT_DOWNLOAD } from "./layoutLab";
+  type LayoutLab,
+  changedNames,
+  withKey,
+} from "./layoutLab";
+import { DOWNLOAD_LABELS, KNOB_LABELS, layoutChanges, type LabChange, type LabChangeGroup } from "./changes";
 import { EXPORT_MIN_IMAGE_W } from "../exportMap";
 import { EXPORT_MAP_SCALE_FILL, EXPORT_MAP_SCALE_PANEL, EXPORT_W } from "../exportScene";
 
@@ -21,16 +26,7 @@ const FONT = '"franklin-gothic", "Libre Franklin", "Helvetica Neue", Arial, sans
 export const LAYOUT_PANEL_W = 340;
 const ACCENT = "#a7f3d0";
 const ACCENT_INK = "#06281c";
-
-/** How well the names fit the download's arrangement (from the map's export pass). */
-export type DownloadFit = {
-  companies: number;
-  withValuation: number;
-  moved50: number;
-  moved150: number;
-  worst: { name: string; distance: number } | null;
-  unresolved: Array<[string, string]>;
-};
+const YELLOW = "#fbbf24";
 
 const field: React.CSSProperties = {
   background: "#0e1116",
@@ -58,46 +54,46 @@ const lg: React.CSSProperties = { fontSize: 10, letterSpacing: 1.2, textTransfor
 const group: React.CSSProperties = { fontSize: 14, fontWeight: 600, margin: "18px 0 10px" };
 const hint: React.CSSProperties = { fontSize: 11, color: "#8f98a6", lineHeight: 1.35, margin: "0 0 8px" };
 
-type KnobDef = { key: keyof LayoutKnobs; label: string; min: number; max: number; step: number; digits?: number; prefix?: string; suffix?: string; hint?: string };
+type KnobDef = { key: keyof LayoutKnobs; min: number; max: number; step: number; digits?: number; prefix?: string; suffix?: string; hint?: string };
 
 const SANITY_KNOBS: KnobDef[] = [
-  { key: "packingDensity", label: "Planet size", min: 0.05, max: 1.2, step: 0.01, digits: 2, hint: "How much of the map planets cover" },
-  { key: "collidePadding", label: "Planet gap", min: 0, max: 160, step: 1, hint: "Least space between planets" },
-  { key: "sizeSpacing", label: "Size-scaled gap", min: 0, max: 0.6, step: 0.01, digits: 2, hint: "Extra space around big planets" },
-  { key: "sectorPull", label: "Sector pull", min: 0, max: 0.3, step: 0.005, digits: 3, hint: "How tightly sectors cluster" },
-  { key: "repulsion", label: "Spread", min: 0, max: 400, step: 1, hint: "How hard planets push apart" },
-  { key: "connectionPull", label: "Connection pull", min: 0, max: 1.5, step: 0.01, digits: 2 },
-  { key: "entityRadius", label: "Entity radius", min: 0, max: 300, step: 2, hint: "Space around text-only names" },
+  { key: "packingDensity", min: 0.05, max: 1.2, step: 0.01, digits: 2, hint: "How much of the map planets cover" },
+  { key: "collidePadding", min: 0, max: 160, step: 1, hint: "Least space between planets" },
+  { key: "sizeSpacing", min: 0, max: 0.6, step: 0.01, digits: 2, hint: "Extra space around big planets" },
+  { key: "sectorPull", min: 0, max: 0.3, step: 0.005, digits: 3, hint: "How tightly sectors cluster" },
+  { key: "repulsion", min: 0, max: 400, step: 1, hint: "How hard planets push apart" },
+  { key: "connectionPull", min: 0, max: 1.5, step: 0.01, digits: 2 },
+  { key: "entityRadius", min: 0, max: 300, step: 2, hint: "Space around text-only names" },
 ];
 const PACK_KNOBS: KnobDef[] = [
-  { key: "gapFill", label: "Gap fill", min: 0, max: 1, step: 0.01, digits: 2, hint: "Pulls small planets into empty spots" },
-  { key: "gapMin", label: "Gap size", min: 0, max: 400, step: 5, hint: "How empty a spot must be to fill" },
-  { key: "centerPull", label: "Center pull", min: 0, max: 0.2, step: 0.002, digits: 3, hint: "Draws everything to the middle" },
-  { key: "labelFootprint", label: "Label footprint", min: 0, max: 1.5, step: 0.01, digits: 2, hint: "Room kept for names. Lower packs tighter" },
+  { key: "gapFill", min: 0, max: 1, step: 0.01, digits: 2, hint: "Pulls small planets into empty spots" },
+  { key: "gapMin", min: 0, max: 400, step: 5, hint: "How empty a spot must be to fill" },
+  { key: "centerPull", min: 0, max: 0.2, step: 0.002, digits: 3, hint: "Draws everything to the middle" },
+  { key: "labelFootprint", min: 0, max: 1.5, step: 0.01, digits: 2, hint: "Room kept for names. Lower packs tighter" },
 ];
 const NAME_KNOBS: KnobDef[] = [
-  { key: "nameThreshold", label: "Hide names under", min: 0, max: 60, step: 1, suffix: "px", hint: "Smaller planets show a name only on hover" },
-  { key: "nameSpacing", label: "Name breathing room", min: 0, max: 60, step: 1, suffix: "px", hint: "Space kept between names. 0 = off" },
+  { key: "nameThreshold", min: 0, max: 60, step: 1, suffix: "px", hint: "Smaller planets show a name only on hover" },
+  { key: "nameSpacing", min: 0, max: 60, step: 1, suffix: "px", hint: "Space kept between names. 0 = off" },
 ];
 const ZOOM_KNOBS: KnobDef[] = [
-  { key: "zoomTypeGrowth", label: "Growth per zoom", min: 0, max: 1, step: 0.01, digits: 2, hint: "Growth per zoom step past 2×" },
-  { key: "zoomTypeMax", label: "Largest size", min: 1, max: 5, step: 0.1, digits: 1, suffix: "×", hint: "The most names can grow" },
+  { key: "zoomTypeGrowth", min: 0, max: 1, step: 0.01, digits: 2, hint: "Growth per zoom step past 2×" },
+  { key: "zoomTypeMax", min: 1, max: 5, step: 0.1, digits: 1, suffix: "×", hint: "The most names can grow" },
 ];
 const TYPE_KNOBS: KnobDef[] = [
-  { key: "labelLargePx", label: "Large planets", min: 6, max: 28, step: 0.5, digits: 1, suffix: "px" },
-  { key: "labelSmallPx", label: "Small planets", min: 4, max: 20, step: 0.5, digits: 1, suffix: "px" },
-  { key: "labelThresholdB", label: "Large from", min: 0, max: 1000, step: 5, prefix: "$", suffix: "B", hint: "Worth at least this = large type" },
-  { key: "labelStrokePx", label: "Black outline", min: 0, max: 4, step: 0.1, digits: 1, suffix: "px" },
+  { key: "labelLargePx", min: 6, max: 28, step: 0.5, digits: 1, suffix: "px" },
+  { key: "labelSmallPx", min: 4, max: 20, step: 0.5, digits: 1, suffix: "px" },
+  { key: "labelThresholdB", min: 0, max: 1000, step: 5, prefix: "$", suffix: "B", hint: "Worth at least this = large type" },
+  { key: "labelStrokePx", min: 0, max: 4, step: 0.1, digits: 1, suffix: "px" },
 ];
 
 function KnobRow({
-  def, value, live, overridden, onChange, onReset,
-}: { def: KnobDef; value: number; live: number; overridden: boolean; onChange: (v: number) => void; onReset: () => void }) {
+  def, value, published, changed, onChange, onReset,
+}: { def: KnobDef; value: number; published: number; changed: boolean; onChange: (v: number) => void; onReset: () => void }) {
   const fmt = (v: number) => `${def.prefix ?? ""}${v.toFixed(def.digits ?? 0)}${def.suffix ?? ""}`;
   return (
     <div style={{ marginBottom: 8 }} title={def.hint}>
       <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-        <span style={{ flex: 1, color: overridden ? "#e6e9ef" : "#8f98a6", fontSize: 12 }}>{def.label}</span>
+        <span style={{ flex: 1, color: changed ? "#e6e9ef" : "#8f98a6", fontSize: 12 }}>{KNOB_LABELS[def.key]}</span>
         <input
           type="range"
           min={def.min}
@@ -109,18 +105,75 @@ function KnobRow({
         />
         <button
           onClick={onReset}
-          disabled={!overridden}
-          title={overridden ? `Back to the live value (${fmt(live)})` : "Live value"}
+          disabled={!changed}
+          title={changed ? `Return to Published Value (${fmt(published)})` : "As published"}
           style={{
             width: 58, textAlign: "right", fontSize: 12, fontVariantNumeric: "tabular-nums",
             background: "none", border: "none", padding: 0, font: "inherit",
-            color: overridden ? ACCENT : "#8f98a6", cursor: overridden ? "pointer" : "default",
+            color: changed ? ACCENT : "#8f98a6", cursor: changed ? "pointer" : "default",
           }}
         >
           {fmt(value)}
         </button>
       </div>
     </div>
+  );
+}
+
+/** A settings card that folds: its whole header row opens and closes it. */
+function Fold({ title, open, onToggle, children }: { title: string; open: boolean; onToggle: () => void; children: React.ReactNode }) {
+  const id = useId();
+  return (
+    <div style={{ ...fs, padding: 0 }}>
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls={id}
+        onClick={onToggle}
+        style={{
+          ...lg, width: "100%", display: "flex", alignItems: "center", justifyContent: "space-between",
+          background: "none", border: "none", padding: "11px 12px", cursor: "pointer", fontFamily: "inherit",
+        }}
+      >
+        {title}
+        <svg width="10" height="6" viewBox="0 0 10 6" aria-hidden style={{ transform: open ? "rotate(180deg)" : "none", transition: "transform 200ms ease" }}>
+          <path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      </button>
+      <div id={id} className="mm-expand" data-open={open}>
+        <div><div style={{ padding: "2px 12px 4px" }}>{children}</div></div>
+      </div>
+    </div>
+  );
+}
+
+/** Everything not published yet for the map (on every device, whichever is on
+ *  screen) or for the image, each with a way back. Nothing changed = no card. */
+function Changes({ groups, here, onUndo, onDiscard, discardLabel = "Discard all changes" }: { groups: LabChangeGroup[]; here: LabChangeGroup["id"]; onUndo: (c: LabChange) => void; onDiscard: () => void; discardLabel?: string }) {
+  if (groups.length === 0) return null;
+  // One group needs no heading, unless it isn't the device on screen.
+  const headings = groups.length > 1 || groups[0].id !== here;
+  return (
+    <fieldset style={fs}>
+      <legend style={lg}>Unpublished changes</legend>
+      {groups.map((g) => (
+        <div key={g.id} style={{ marginBottom: 8 }}>
+          {headings && <div style={{ fontSize: 12, fontWeight: 600, marginBottom: 6 }}>{g.label}</div>}
+          {g.items.map((it) => (
+            <div key={it.key} style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 6 }}>
+              <span style={{ flex: 1, fontSize: 12, color: headings ? "#b6bdc8" : undefined }}>
+                {it.label}
+                {it.note && <span style={{ color: "#8f98a6" }}> · {it.note}</span>}
+              </span>
+              <button onClick={() => onUndo(it)} aria-label={`Return to Published Value: ${it.label}, ${g.label}`} style={{ ...btn, padding: "2px 8px", fontSize: 11, whiteSpace: "nowrap" }}>
+                Return to Published Value
+              </button>
+            </div>
+          ))}
+        </div>
+      ))}
+      <button onClick={onDiscard} style={{ ...btn, width: "100%", margin: "2px 0 8px" }}>{discardLabel}</button>
+    </fieldset>
   );
 }
 
@@ -173,15 +226,13 @@ export type LabSelection = {
   name: string;
   x: number;
   y: number;
-  pinned: boolean;
-  /** How the map places it now; `edited` = the lab changed it. "soft" only
+  /** How the map places it now. "soft" only
    *  comes from Sanity (attracted at the sector-pull strength). */
-  kind: "pin" | "home" | "soft" | "free";
-  edited: boolean;
+  kind: "pin" | "soft" | "free" | "sector";
 };
 
 export function LayoutLabPanel({
-  lab, mode, live, knobs, typeBase, years, year, onYear, onRefresh, mapWidth, stats, selection, onSelectionKind, onSelectionMove, onSelectionRevert, movedSectors, onRevertSector, downloadFit, onDownloadPreview, downloadBasePx, downloadSelected,
+  lab, mode, live, knobs, typeBase, years, year, onYear, onRefresh, mapWidth, stats, selection, onSelectionKind, onSelectionMove, onDownloadPreview, downloadBasePx, downloadSelected,
 }: {
   lab: LayoutLab;
   /** The device mode the map is in now (follows the Device switch). */
@@ -199,22 +250,17 @@ export function LayoutLabPanel({
   onRefresh: () => void;
   /** Current map width in px, for the design-width readout. */
   mapWidth: number;
-  stats: { planets: number; pinned: number; soft: number; held: number };
+  stats: { planets: number; pinned: number; soft: number; };
   selection: LabSelection | null;
-  onSelectionKind: (kind: "pin" | "home" | "free") => void;
+  onSelectionKind: (kind: "pin" | "free") => void;
   /** Typed coordinates for the selected planet (slide units). */
   onSelectionMove: (x: number, y: number) => void;
-  onSelectionRevert: () => void;
-  movedSectors: string[];
-  onRevertSector: (name: string) => void;
-  /** Download tab: how the names fit the arrangement + cut-off chosen (null while measuring). */
-  downloadFit: DownloadFit | null;
   /** Download tab: build the image as set up here and save it. */
   onDownloadPreview: () => Promise<void>;
   /** Download tab: the map's desktop name sizes (px) that the image's scales multiply. */
   downloadBasePx: { large: number; small: number };
-  /** Download tab: the planet last clicked / dragged on the map, if any. */
-  downloadSelected: string | null;
+  /** Download tab: the planet last clicked / dragged on the map, where the image has it. */
+  downloadSelected: { name: string; x: number; y: number } | null;
 }) {
   const tab = lab.tab;
   const [downloading, setDownloading] = useState(false);
@@ -222,16 +268,19 @@ export function LayoutLabPanel({
   // exactly that; while it is open the map previews the download's arrangement.
   const setTab = (t: LabTab) => {
     lab.setTab(t);
+    // Tablet has settings (type) but no arrangement of its own.
+    if (t === "arrange" && lab.device === "tablet") lab.setDevice("desktop");
     if (t === "download") {
       if (lab.device !== "desktop") lab.setDevice("desktop");
       const latest = Math.max(...years);
       if (year !== latest) onYear(latest);
     }
   };
-  const [pasteOpen, setPasteOpen] = useState(false);
-  const [pasteText, setPasteText] = useState("");
+  // Download's folding cards: closed until clicked, remembered across tabs.
+  const [typeOpen, setTypeOpen] = useState(false);
+  const [overlayOpen, setOverlayOpen] = useState(false);
   const [flash, setFlash] = useState<string | null>(null);
-  const { state, setState } = lab;
+  const { state, setState, published } = lab;
 
   if (!lab.open) {
     return (
@@ -250,16 +299,17 @@ export function LayoutLabPanel({
     window.setTimeout(() => setFlash(null), 1400);
   };
   const over = state.knobs[mode];
+  const pubOver = published.knobs[mode];
   const rows = (defs: KnobDef[]) =>
     defs.map((d) => (
       <KnobRow
         key={d.key}
         def={d}
         value={knobs[d.key]}
-        live={live[d.key]}
-        overridden={over[d.key] !== undefined}
+        published={pubOver[d.key] ?? live[d.key]}
+        changed={over[d.key] !== pubOver[d.key]}
         onChange={(v) => lab.setKnob(mode, d.key, v)}
-        onReset={() => lab.setKnob(mode, d.key, null)}
+        onReset={() => lab.setKnob(mode, d.key, pubOver[d.key] ?? null)}
       />
     ));
   // Type-only devices: Tablet, and Phone 16:9 when it follows the desktop
@@ -268,6 +318,7 @@ export function LayoutLabPanel({
   const fullMirror = lab.device === "full" && state.fullFollowsDesktop;
   const typeOnly = tablet || fullMirror;
   const typeOver = tablet ? state.tablet : state.knobs.full;
+  const pubType = tablet ? published.tablet : published.knobs.full;
   const setTypeKnob = (key: keyof LayoutKnobs, v: number | null) =>
     tablet ? lab.setTabletKnob(key, v) : lab.setKnob("full", key, v);
   const typeRows = (defs: KnobDef[]) =>
@@ -278,10 +329,11 @@ export function LayoutLabPanel({
             key={d.key}
             def={d}
             value={typeOver[d.key] ?? typeBase[d.key]}
-            live={typeBase[d.key]}
-            overridden={typeOver[d.key] !== undefined}
-            onChange={(v) => setTypeKnob(d.key, v)}
-            onReset={() => setTypeKnob(d.key, null)}
+            published={pubType[d.key] ?? typeBase[d.key]}
+            changed={typeOver[d.key] !== pubType[d.key]}
+            // Set to desktop's value = follows desktop.
+            onChange={(v) => setTypeKnob(d.key, v === typeBase[d.key] ? null : v)}
+            onReset={() => setTypeKnob(d.key, pubType[d.key] ?? null)}
           />
         ));
   const followToggle = lab.device === "full" && (
@@ -298,11 +350,16 @@ export function LayoutLabPanel({
       {tablet ? "Tablet" : "Phone 16:9"} uses the desktop layout. Only its type is separate.
     </p>
   );
-  const frozen = Object.values(state.positions[mode]).filter((list) => list.some((e) => "frozen" in e && e.frozen)).length;
-  const posEdits = Object.keys(state.positions[mode]).length - frozen;
+  // The map's changes are listed on Arrange and Advanced settings; the image's
+  // belong to Download. Each side discards only its own.
+  const changes = layoutChanges(state, published);
+  const mapChanges = changes.filter((g) => g.id !== "download");
+  const imageChanges = changes.filter((g) => g.id === "download");
+  const onlyElsewhere = (tab === "download" ? imageChanges : mapChanges).length === 0;
 
   return (
     <div
+      className="mm-lab"
       style={{
         position: "fixed", top: 0, right: 0, bottom: 0, width: LAYOUT_PANEL_W, zIndex: 60,
         background: "#161a21", borderLeft: "1px solid #2a313b", color: "#e6e9ef",
@@ -316,36 +373,6 @@ export function LayoutLabPanel({
           <button onClick={() => lab.setOpen(false)} title="Hide (Shift+L)" style={{ ...btn, padding: "3px 8px" }}>Hide</button>
         </div>
 
-        {/* Device: desktop, or a phone-sized frame in one of the two mobile views. */}
-        <div style={{ display: "flex", gap: 4, marginTop: 10 }}>
-          {LAB_DEVICES.map((d) => (
-            <button
-              key={d}
-              onClick={() => { lab.setDevice(d); if (d === "tablet") setTab("advanced"); else if (d !== "desktop" && tab === "download") setTab("arrange"); }}
-              style={{ ...(lab.device === d ? primary : plain), flex: 1, padding: "5px 2px", fontSize: 11.5 }}
-            >
-              {LAB_DEVICE_LABELS[d]}
-            </button>
-          ))}
-        </div>
-
-        {/* Year + reload-as-first-load. */}
-        <div style={{ display: "flex", gap: 6, marginTop: 8, alignItems: "center" }}>
-          <select
-            value={year}
-            onChange={(e) => onYear(+e.target.value)}
-            style={{ ...field, flex: "0 0 86px", padding: "5px 6px" }}
-            aria-label="Map year"
-          >
-            {years.slice().reverse().map((y) => (
-              <option key={y} value={y}>{y}</option>
-            ))}
-          </select>
-          <button onClick={onRefresh} style={{ ...btn, flex: 1 }} title="Reload as a visitor would see it">
-            ↻ Reload map
-          </button>
-        </div>
-
         <div style={{ display: "flex", gap: 4, marginTop: 10 }}>
           {(["arrange", "download", "advanced"] as LabTab[]).map((t) => (
             <button key={t} onClick={() => setTab(t)} style={{ ...(tab === t ? primary : plain), flex: t === "advanced" ? 1.5 : 1, padding: "5px 4px" }}>
@@ -353,6 +380,42 @@ export function LayoutLabPanel({
             </button>
           ))}
         </div>
+
+        {/* Which map is being edited. Not on Download: the image is always the
+            desktop map of the latest year. */}
+        {tab !== "download" && (
+          <>
+            {/* Device: desktop, or a phone-sized frame in one of the two mobile views. */}
+            <div style={{ display: "flex", gap: 4, marginTop: 10 }}>
+              {LAB_DEVICES.filter((d) => d !== "tablet" || tab === "advanced").map((d) => (
+                <button
+                  key={d}
+                  onClick={() => lab.setDevice(d)}
+                  style={{ ...(lab.device === d ? primary : plain), flex: 1, padding: "5px 2px", fontSize: 11.5 }}
+                >
+                  {LAB_DEVICE_LABELS[d]}
+                </button>
+              ))}
+            </div>
+
+            {/* Year + reload-as-first-load. */}
+            <div style={{ display: "flex", gap: 6, marginTop: 8, alignItems: "center" }}>
+              <select
+                value={year}
+                onChange={(e) => onYear(+e.target.value)}
+                style={{ ...field, flex: "0 0 86px", padding: "5px 6px" }}
+                aria-label="Map year"
+              >
+                {years.slice().reverse().map((y) => (
+                  <option key={y} value={y}>{y}</option>
+                ))}
+              </select>
+              <button onClick={onRefresh} style={{ ...btn, flex: 1 }} title="Reload as a visitor would see it">
+                ↻ Reload map
+              </button>
+            </div>
+          </>
+        )}
       </div>
 
       <div style={{ flex: 1, overflowY: "auto", padding: 14 }}>
@@ -364,20 +427,9 @@ export function LayoutLabPanel({
               <Toggle on={lab.arrange} onChange={lab.setArrange}>Drag planets and sector wells</Toggle>
               {lab.arrange && <Toggle on={lab.showWells} onChange={lab.setShowWells}>Show sector wells</Toggle>}
             </fieldset>
-            {/* Bulk "hold this layout" was tried and dropped; this only appears if a
-                saved state still carries held planets, so they can be released. */}
-            {frozen > 0 && (
-              <fieldset style={fs}>
-                <legend style={lg}>Hold</legend>
-                <p style={hint}>{frozen} planets are held in place.</p>
-                <button onClick={() => { lab.unfreeze(mode); note("Released"); }} style={{ ...btn, width: "100%", marginBottom: 8 }}>
-                  Release them
-                </button>
-              </fieldset>
-            )}
             {lab.arrange && (
               <fieldset style={fs}>
-                <legend style={lg}>Selected planet</legend>
+                <legend style={lg}>{selection?.kind === "sector" ? "Selected sector" : "Selected planet"}</legend>
                 {selection ? (
                   <>
                     <div style={{ marginBottom: 8 }}>
@@ -387,178 +439,98 @@ export function LayoutLabPanel({
                       <CoordField key={`${selection.name}-x`} label="X" value={selection.x} onCommit={(v) => onSelectionMove(v, Math.round(selection.y))} />
                       <CoordField key={`${selection.name}-y`} label="Y" value={selection.y} onCommit={(v) => onSelectionMove(Math.round(selection.x), v)} />
                     </div>
-                    <div style={{ display: "flex", gap: 4, marginBottom: 8 }}>
-                      {(["pin", "home", "free"] as const).map((k) => (
-                        <button
-                          key={k}
-                          onClick={() => onSelectionKind(k)}
-                          style={{ ...(selection.kind === k ? primary : plain), flex: 1 }}
-                          title={
-                            k === "pin" ? "Locked here"
-                              : k === "home" ? "Stays here, but makes room for neighbours"
-                                : "Placed automatically"
-                          }
-                        >
-                          {k === "pin" ? "Pinned" : k === "home" ? "Home" : "Free"}
-                        </button>
-                      ))}
-                    </div>
+                    {selection.kind !== "sector" && (
+                      <div style={{ display: "flex", gap: 4, marginBottom: 8 }}>
+                        {(["pin", "free"] as const).map((k) => (
+                          <button
+                            key={k}
+                            onClick={() => onSelectionKind(k)}
+                            style={{ ...(selection.kind === k ? primary : plain), flex: 1 }}
+                            title={k === "pin" ? "Locked here" : "Placed automatically"}
+                          >
+                            {k === "pin" ? "Pinned" : "Free"}
+                          </button>
+                        ))}
+                      </div>
+                    )}
                     {selection.kind === "soft" && <p style={hint}>Drawn toward this spot, not fixed.</p>}
-                    <button onClick={onSelectionRevert} disabled={!selection.edited} style={{ ...btn, width: "100%", marginBottom: 8, opacity: selection.edited ? 1 : 0.45 }}>
-                      Back to live placement
-                    </button>
                   </>
                 ) : (
-                  <p style={hint}>Click a planet on the map.</p>
+                  <p style={hint}>Click a planet or a sector well on the map.</p>
                 )}
-              </fieldset>
-            )}
-            {(posEdits > 0 || movedSectors.length > 0) && (
-              <fieldset style={fs}>
-                <legend style={lg}>Edits in this view</legend>
-                <p style={hint}>{posEdits} planet{posEdits === 1 ? "" : "s"} · {movedSectors.length} sector well{movedSectors.length === 1 ? "" : "s"}</p>
-                {movedSectors.map((s) => (
-                  <div key={s} style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 6 }}>
-                    <span style={{ flex: 1, fontSize: 12 }}>{s}</span>
-                    <button onClick={() => onRevertSector(s)} style={{ ...btn, padding: "2px 8px", fontSize: 11 }}>Reset well</button>
-                  </div>
-                ))}
-                <button onClick={() => { lab.clearArrangement(mode); note("Cleared"); }} style={{ ...btn, width: "100%", marginBottom: 8 }}>
-                  Clear all {DEVICE_LABELS[mode]} placement edits
-                </button>
               </fieldset>
             )}
           </>
         )}
+        {tab !== "download" && (
+          <Changes
+            groups={mapChanges}
+            here={lab.device}
+            onUndo={(c) => lab.undo(c.undo)}
+            onDiscard={() => { lab.undo((s) => ({ ...published, download: s.download })); note("Back to the published layout"); }}
+          />
+        )}
 
         {tab === "download" && (() => {
           const dl = state.download;
-          const fixed = dl.seed != null;
-          const fit = downloadFit;
-          // A plain verdict on this arrangement at this cut-off.
-          const verdict = !fit
-            ? null
-            : fit.unresolved.length > 0
-              ? { text: "Some names still overlap", color: "#f87171" }
-              : fit.moved150 > 0
-                ? { text: "Planets pushed far out of place", color: "#fbbf24" }
-                : fit.moved50 > 3
-                  ? { text: "A few planets nudged", color: "#fde68a" }
-                  : { text: "Fits well", color: ACCENT };
+          const pubDl = published.download;
+          const sel = downloadSelected;
+          const selChanged = !!sel && changedNames(dl.placed, pubDl.placed).includes(sel.name);
           return (
             <>
               <fieldset style={fs}>
-                <legend style={lg}>Arrangement</legend>
-                <Toggle
-                  on={fixed}
-                  onChange={(v) => lab.setDownload({ seed: v ? Math.floor(Math.random() * 1_000_000) : null })}
-                >
-                  Always use one arrangement
-                </Toggle>
-                {fixed ? (
+                <legend style={lg}>Placement in the image</legend>
+                {sel ? (
                   <>
-                    <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8 }}>
-                      <span style={{ flex: 1, color: "#8f98a6", fontSize: 12 }}>Arrangement #</span>
-                      <input
-                        key={`dl-${dl.seed}`}
-                        defaultValue={dl.seed ?? ""}
-                        inputMode="numeric"
-                        aria-label="Download arrangement number"
-                        onBlur={(e) => {
-                          const v = Math.round(Number(e.target.value));
-                          if (e.target.value.trim() !== "" && Number.isFinite(v) && v >= 0 && v !== dl.seed) lab.setDownload({ seed: v });
-                          else e.target.value = String(dl.seed ?? "");
-                        }}
-                        onKeyDown={(e) => { if (e.key === "Enter") (e.target as HTMLInputElement).blur(); }}
-                        style={{ ...field, width: 110, textAlign: "right", fontFamily: "ui-monospace, Menlo, monospace" }}
-                      />
+                    <div style={{ marginBottom: 8 }}><strong style={{ fontSize: 13 }}>{sel.name}</strong></div>
+                    <div style={{ display: "flex", gap: 10, marginBottom: 8 }} title="↑ ↓ nudge by 1, with Shift by 10">
+                      <CoordField key={`${sel.name}-x`} label="X" value={sel.x} onCommit={(v) => lab.placeInDownload(sel.name, { x: v, y: sel.y })} />
+                      <CoordField key={`${sel.name}-y`} label="Y" value={sel.y} onCommit={(v) => lab.placeInDownload(sel.name, { x: sel.x, y: v })} />
                     </div>
-                    <button
-                      onClick={() => lab.setDownload({ seed: Math.floor(Math.random() * 1_000_000) })}
-                      style={{ ...btn, width: "100%", marginBottom: 8 }}
-                    >
-                      Try another arrangement
-                    </button>
+                    {selChanged && (
+                      <button onClick={() => lab.undo((s) => ({ ...s, download: { ...s.download, placed: withKey(s.download.placed, sel.name, pubDl.placed[sel.name]) } }))} style={{ ...btn, width: "100%", marginBottom: 8 }}>
+                        Return to Published Value
+                      </button>
+                    )}
                   </>
                 ) : (
-                  <p style={hint}>The image uses whatever arrangement the visitor sees.</p>
+                  <p style={hint}>Drag a planet to place it in the image only. Others move only if you cover them.</p>
                 )}
               </fieldset>
 
-              {fixed && (
-                <fieldset style={fs}>
-                  <legend style={lg}>Placement in the image</legend>
-                  <p style={hint}>Drag planets to place them in the image only. Changing the arrangement clears this.</p>
-                  {Object.keys(dl.moves).length === 0 ? (
-                    <p style={hint}>Nothing placed by hand yet.</p>
-                  ) : (
-                    Object.entries(dl.moves)
-                      .sort(([a], [b]) => a.localeCompare(b))
-                      .map(([name, q]) => (
-                        <div key={name} style={{ marginBottom: 8 }}>
-                          <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 4 }}>
-                            <span style={{ flex: 1, fontSize: 12, fontWeight: 600, color: name === downloadSelected ? ACCENT : "#e6e9ef" }}>{name}</span>
-                            <button onClick={() => lab.setDownloadMove(name, null)} style={{ ...btn, padding: "2px 8px", fontSize: 11 }} title="Undo this placement">
-                              Reset
-                            </button>
-                          </div>
-                          <div style={{ display: "flex", gap: 8 }}>
-                            <CoordField label="X" value={q.x} onCommit={(v) => lab.setDownloadMove(name, { x: v, y: q.y })} />
-                            <CoordField label="Y" value={q.y} onCommit={(v) => lab.setDownloadMove(name, { x: q.x, y: v })} />
-                          </div>
-                        </div>
-                      ))
-                  )}
-                </fieldset>
-              )}
+              <Changes
+                groups={imageChanges}
+                here="download"
+                onUndo={(c) => lab.undo(c.undo)}
+                onDiscard={() => { lab.undo((s) => ({ ...s, download: published.download })); note("Back to the published image"); }}
+                discardLabel="Discard image changes"
+              />
 
-              <fieldset style={fs}>
-                <legend style={lg}>Market caps</legend>
-                <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8 }}>
-                  <span style={{ flex: 1, fontSize: 12 }}>Show from</span>
-                  <input
-                    type="range"
-                    min={0}
-                    max={50}
-                    step={0.5}
-                    value={Math.min(50, dl.valuationMinB)}
-                    aria-label="Market cap cut-off"
-                    onChange={(e) => lab.setDownload({ valuationMinB: +e.target.value })}
-                    style={{ flex: "0 0 128px", accentColor: ACCENT }}
-                  />
-                  <span style={{ width: 58, textAlign: "right", fontSize: 12, fontVariantNumeric: "tabular-nums", color: ACCENT }}>
-                    {dl.valuationMinB === 0 ? "all" : `$${dl.valuationMinB}B`}
-                  </span>
-                </div>
-                <p style={hint}>Smallest company that shows its market cap.</p>
-              </fieldset>
-
-              <fieldset style={fs}>
-                <legend style={lg}>Type</legend>
+              <Fold title="Type" open={typeOpen} onToggle={() => setTypeOpen((o) => !o)}>
                 {([
-                  ["largeScale", "Large names", downloadBasePx.large],
-                  ["smallScale", "Small names", downloadBasePx.small],
-                ] as const).map(([key, label, basePx]) => (
+                  ["largeScale", downloadBasePx.large],
+                  ["smallScale", downloadBasePx.small],
+                ] as const).map(([key, basePx]) => (
                   <div key={key} style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8 }}>
-                    <span style={{ flex: 1, fontSize: 12 }}>{label}</span>
+                    <span style={{ flex: 1, fontSize: 12 }}>{DOWNLOAD_LABELS[key]}</span>
                     <input
                       type="range"
                       min={0.5}
                       max={2}
                       step={0.01}
                       value={Math.min(2, Math.max(0.5, dl[key]))}
-                      aria-label={`Download ${label.toLowerCase()} scale`}
+                      aria-label={`Download ${DOWNLOAD_LABELS[key].toLowerCase()} scale`}
                       onChange={(e) => lab.setDownload({ [key]: +e.target.value })}
                       style={{ flex: "0 0 112px", accentColor: ACCENT }}
                     />
                     <button
-                      onClick={() => lab.setDownload({ [key]: 1 })}
-                      disabled={dl[key] === 1}
-                      title={dl[key] === 1 ? "The map's size" : "Back to the map's size (×1)"}
+                      onClick={() => lab.setDownload({ [key]: pubDl[key] })}
+                      disabled={dl[key] === pubDl[key]}
+                      title={dl[key] === pubDl[key] ? "As published" : `Return to Published Value (×${pubDl[key].toFixed(2)})`}
                       style={{
                         width: 82, textAlign: "right", fontSize: 12, fontVariantNumeric: "tabular-nums",
                         background: "none", border: "none", padding: 0, font: "inherit",
-                        color: dl[key] === 1 ? "#8f98a6" : ACCENT, cursor: dl[key] === 1 ? "default" : "pointer",
+                        color: dl[key] === pubDl[key] ? "#8f98a6" : ACCENT, cursor: dl[key] === pubDl[key] ? "default" : "pointer",
                       }}
                     >
                       ×{dl[key].toFixed(2)} · {(basePx * dl[key]).toFixed(1)}px
@@ -577,46 +549,80 @@ export function LayoutLabPanel({
                     onChange={(e) => lab.setDownload({ outlinePx: +e.target.value })}
                     style={{ flex: "0 0 128px", accentColor: ACCENT }}
                   />
-                  <span style={{ width: 58, textAlign: "right", fontSize: 12, fontVariantNumeric: "tabular-nums", color: ACCENT }}>
+                  <button
+                    onClick={() => lab.setDownload({ outlinePx: pubDl.outlinePx })}
+                    disabled={dl.outlinePx === pubDl.outlinePx}
+                    title={dl.outlinePx === pubDl.outlinePx ? "As published" : "Return to Published Value"}
+                    style={{
+                      width: 58, textAlign: "right", fontSize: 12, fontVariantNumeric: "tabular-nums",
+                      background: "none", border: "none", padding: 0, font: "inherit",
+                      color: dl.outlinePx === pubDl.outlinePx ? "#8f98a6" : ACCENT, cursor: dl.outlinePx === pubDl.outlinePx ? "default" : "pointer",
+                    }}
+                  >
                     {dl.outlinePx.toFixed(2)}px
-                  </span>
+                  </button>
                 </div>
-              </fieldset>
+                <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8 }}>
+                  <span style={{ flex: 1, fontSize: 12 }}>Market caps from</span>
+                  <input
+                    type="range"
+                    min={0}
+                    max={50}
+                    step={0.5}
+                    value={Math.min(50, dl.valuationMinB)}
+                    aria-label="Market cap cut-off"
+                    onChange={(e) => lab.setDownload({ valuationMinB: +e.target.value })}
+                    style={{ flex: "0 0 128px", accentColor: ACCENT }}
+                  />
+                  <button
+                    onClick={() => lab.setDownload({ valuationMinB: pubDl.valuationMinB })}
+                    disabled={dl.valuationMinB === pubDl.valuationMinB}
+                    title={dl.valuationMinB === pubDl.valuationMinB ? "As published" : "Return to Published Value"}
+                    style={{
+                      width: 58, textAlign: "right", fontSize: 12, fontVariantNumeric: "tabular-nums",
+                      background: "none", border: "none", padding: 0, font: "inherit",
+                      color: dl.valuationMinB === pubDl.valuationMinB ? "#8f98a6" : ACCENT, cursor: dl.valuationMinB === pubDl.valuationMinB ? "default" : "pointer",
+                    }}
+                  >
+                    {dl.valuationMinB === 0 ? "all" : `$${dl.valuationMinB}B`}
+                  </button>
+                </div>
+                <p style={hint}>Smallest company that shows its market cap.</p>
+              </Fold>
 
-              <fieldset style={fs}>
-                <legend style={lg}>Overlay</legend>
+              <Fold title="Overlay" open={overlayOpen} onToggle={() => setOverlayOpen((o) => !o)}>
                 {([
-                  ["legendGap", "Space between sectors", 0, 40, 1, (v: number) => `${Math.round(v)}px`],
-                  ["legendTop", "Count to first sector", 0, 120, 1, (v: number) => `${Math.round(v)}px`],
-                  ["legendScale", "Sector name size", 0.6, 2, 0.01, (v: number) => `×${v.toFixed(2)}`],
-                  ["headlineScale", "Headline size", 0.5, 1.6, 0.01, (v: number) => `×${v.toFixed(2)}`],
-                  ["headlineGap", "Headline to counts", 0, 160, 1, (v: number) => `${Math.round(v)}px`],
-                  ["mapScale", "Map size", EXPORT_MAP_SCALE_PANEL, EXPORT_MAP_SCALE_FILL, 0.001, (v: number) => (v >= EXPORT_MAP_SCALE_FILL - 0.002 ? "fills width" : v <= EXPORT_MAP_SCALE_PANEL + 0.002 ? "standard" : Math.abs(v - 1) < 0.002 ? "fits height" : `×${(v / EXPORT_MAP_SCALE_PANEL).toFixed(2)}`)],
-                  ["imageWidth", "Image width", EXPORT_MIN_IMAGE_W, EXPORT_W, 10, (v: number) => `${Math.round(v)}px`],
-                  ["mapOffsetX", "Slide map", -1200, 1200, 10, (v: number) => (v === 0 ? "centred" : `${v > 0 ? "→" : "←"} ${Math.abs(Math.round(v))}px`)],
-                  ["qrOffsetY", "Substack QR up / down", -200, 200, 1, (v: number) => (v === 0 ? "in line" : `${v > 0 ? "↓" : "↑"} ${Math.abs(Math.round(v))}px`)],
-                  ["markOffsetY", "Logo + QR up / down", -400, 400, 1, (v: number) => (v === 0 ? "default" : `${v > 0 ? "↓" : "↑"} ${Math.abs(Math.round(v))}px`)],
-                ] as const).map(([key, label, min, max, step, fmt]) => (
+                  ["legendGap", 0, 40, 1, (v: number) => `${Math.round(v)}px`],
+                  ["legendTop", 0, 120, 1, (v: number) => `${Math.round(v)}px`],
+                  ["legendScale", 0.6, 2, 0.01, (v: number) => `×${v.toFixed(2)}`],
+                  ["headlineScale", 0.5, 1.6, 0.01, (v: number) => `×${v.toFixed(2)}`],
+                  ["headlineGap", 0, 160, 1, (v: number) => `${Math.round(v)}px`],
+                  ["mapScale", EXPORT_MAP_SCALE_PANEL, EXPORT_MAP_SCALE_FILL, 0.001, (v: number) => (v >= EXPORT_MAP_SCALE_FILL - 0.002 ? "fills width" : v <= EXPORT_MAP_SCALE_PANEL + 0.002 ? "standard" : Math.abs(v - 1) < 0.002 ? "fits height" : `×${(v / EXPORT_MAP_SCALE_PANEL).toFixed(2)}`)],
+                  ["imageWidth", EXPORT_MIN_IMAGE_W, EXPORT_W, 10, (v: number) => `${Math.round(v)}px`],
+                  ["mapOffsetX", -1200, 1200, 10, (v: number) => (v === 0 ? "centred" : `${v > 0 ? "→" : "←"} ${Math.abs(Math.round(v))}px`)],
+                  ["qrOffsetY", -200, 200, 1, (v: number) => (v === 0 ? "in line" : `${v > 0 ? "↓" : "↑"} ${Math.abs(Math.round(v))}px`)],
+                  ["markOffsetY", -400, 400, 1, (v: number) => (v === 0 ? "default" : `${v > 0 ? "↓" : "↑"} ${Math.abs(Math.round(v))}px`)],
+                ] as const).map(([key, min, max, step, fmt]) => (
                   <div key={key} style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8 }}>
-                    <span style={{ flex: 1, fontSize: 12 }}>{label}</span>
+                    <span style={{ flex: 1, fontSize: 12 }}>{DOWNLOAD_LABELS[key]}</span>
                     <input
                       type="range"
                       min={min}
                       max={max}
                       step={step}
                       value={Math.min(max, Math.max(min, dl[key]))}
-                      aria-label={`Download ${label.toLowerCase()}`}
+                      aria-label={`Download ${DOWNLOAD_LABELS[key].toLowerCase()}`}
                       onChange={(e) => lab.setDownload({ [key]: +e.target.value })}
                       style={{ flex: "0 0 112px", accentColor: ACCENT }}
                     />
                     <button
-                      onClick={() => lab.setDownload({ [key]: DEFAULT_DOWNLOAD[key] })}
-                      disabled={dl[key] === DEFAULT_DOWNLOAD[key]}
-                      title={dl[key] === DEFAULT_DOWNLOAD[key] ? "The default" : "Back to the default"}
+                      onClick={() => lab.setDownload({ [key]: pubDl[key] })}
+                      disabled={dl[key] === pubDl[key]}
+                      title={dl[key] === pubDl[key] ? "As published" : `Return to Published Value (${fmt(pubDl[key])})`}
                       style={{
                         width: 82, textAlign: "right", fontSize: 12, fontVariantNumeric: "tabular-nums",
                         background: "none", border: "none", padding: 0, font: "inherit",
-                        color: dl[key] === DEFAULT_DOWNLOAD[key] ? "#8f98a6" : ACCENT, cursor: dl[key] === DEFAULT_DOWNLOAD[key] ? "default" : "pointer",
+                        color: dl[key] === pubDl[key] ? "#8f98a6" : ACCENT, cursor: dl[key] === pubDl[key] ? "default" : "pointer",
                       }}
                     >
                       {fmt(dl[key])}
@@ -629,30 +635,10 @@ export function LayoutLabPanel({
                 <Toggle on={dl.countSize} onChange={(v) => lab.setDownload({ countSize: v })}>
                   Larger company count and sector names
                 </Toggle>
-              </fieldset>
+              </Fold>
 
               <fieldset style={fs}>
-                <legend style={lg}>How the names fit</legend>
-                {fit && verdict ? (
-                  <div style={{ fontSize: 12, lineHeight: 1.5, marginBottom: 8 }}>
-                    <div style={{ color: verdict.color, fontWeight: 600, marginBottom: 4 }}>{verdict.text}</div>
-                    <div>{fit.withValuation} of {fit.companies} companies show a market cap</div>
-                    <div>
-                      {fit.moved50} planet{fit.moved50 === 1 ? "" : "s"} moved to make room
-                      {fit.moved150 > 0 ? ` (${fit.moved150} a long way)` : ""}
-                    </div>
-                    {fit.worst && fit.worst.distance > 50 && (
-                      <div style={{ color: "#8f98a6" }}>Furthest: {fit.worst.name}, {Math.round(fit.worst.distance)} units</div>
-                    )}
-                    <div style={{ color: fit.unresolved.length ? "#f87171" : "#8f98a6" }}>
-                      {fit.unresolved.length
-                        ? `Still overlapping: ${fit.unresolved.slice(0, 3).map((q) => q.join(" / ")).join("; ")}${fit.unresolved.length > 3 ? "…" : ""}`
-                        : "No names overlap"}
-                    </div>
-                  </div>
-                ) : (
-                  <p style={hint}>Measuring…</p>
-                )}
+                <legend style={lg}>Preview</legend>
                 <button
                   onClick={() => {
                     setDownloading(true);
@@ -738,12 +724,12 @@ export function LayoutLabPanel({
               {state.lockLayout && (
                 <>
                   <KnobRow
-                    def={{ key: "designWidth", label: "Design width", min: 280, max: 1800, step: 10, suffix: "px", hint: "Map width the layout is made for" }}
+                    def={{ key: "designWidth", min: 280, max: 1800, step: 10, suffix: "px", hint: "Map width the layout is made for" }}
                     value={knobs.designWidth}
-                    live={live.designWidth}
-                    overridden={over.designWidth !== undefined}
+                    published={pubOver.designWidth ?? live.designWidth}
+                    changed={over.designWidth !== pubOver.designWidth}
                     onChange={(v) => lab.setKnob(mode, "designWidth", v)}
-                    onReset={() => lab.setKnob(mode, "designWidth", null)}
+                    onReset={() => lab.setKnob(mode, "designWidth", pubOver.designWidth ?? null)}
                   />
                   <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8 }}>
                     <span style={{ flex: 1, fontSize: 11, color: "#8f98a6" }}>Map is {Math.round(mapWidth)}px wide now</span>
@@ -768,7 +754,7 @@ export function LayoutLabPanel({
                 </>
               )}
             </fieldset>
-            <p style={hint}>{stats.planets} planets · {stats.pinned} pinned, which ignore these sliders. Click a green value to reset it.</p>
+            <p style={hint}>{stats.planets} planets · {stats.pinned} pinned, which ignore these sliders. Green = not published. Click it to return to the published value.</p>
           </>
         )}
         {tab === "advanced" && (
@@ -813,7 +799,7 @@ export function LayoutLabPanel({
                     Window too narrow for this width. Widen it, or hide the panel (Shift+L).
                   </p>
                 )}
-                <p style={hint}>Green values differ from desktop. Click one to match it again.</p>
+                <p style={hint}>A value set to match desktop follows desktop.</p>
               </fieldset>
             )}
             {!typeOnly && <p style={hint}>Bigger names push planets apart. Lower Label footprint to offset that.</p>}
@@ -822,59 +808,21 @@ export function LayoutLabPanel({
       </div>
 
       <div style={{ borderTop: "1px solid #2a313b", padding: "10px 14px", display: "flex", flexDirection: "column", gap: 8 }}>
-        <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-          <button
-            onClick={() => { navigator.clipboard?.writeText(lab.exportJson()).then(() => note("Copied"), () => note("Copy failed")); }}
-            style={primary}
-          >
-            Copy JSON
-          </button>
-          <button
-            onClick={() => {
-              const a = document.createElement("a");
-              a.href = URL.createObjectURL(new Blob([lab.exportJson()], { type: "application/json" }));
-              a.download = "layout-lab.json";
-              a.click();
-              URL.revokeObjectURL(a.href);
-            }}
-            style={btn}
-          >
-            Download
-          </button>
-          <button onClick={() => setPasteOpen((o) => !o)} style={btn}>Paste…</button>
-          <button onClick={() => { lab.resetToPreset(); note("Reset"); }} style={{ ...btn, marginLeft: "auto" }} title="Back to the published layout">Reset</button>
-          <button onClick={() => { lab.clearAll(); note("Cleared"); }} style={btn} title="Remove every setting">Clear</button>
-        </div>
-        {pasteOpen && (
-          <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-            <textarea
-              value={pasteText}
-              onChange={(e) => setPasteText(e.target.value)}
-              placeholder="Paste a layout JSON here"
-              rows={5}
-              spellCheck={false}
-              style={{ ...field, fontFamily: "ui-monospace, Menlo, monospace", fontSize: 11, resize: "vertical" }}
-            />
-            <div style={{ display: "flex", gap: 6 }}>
-              <button
-                onClick={() => {
-                  try { lab.importJson(pasteText); setPasteOpen(false); setPasteText(""); note("Applied"); }
-                  catch { note("Not valid JSON"); }
-                }}
-                style={primary}
-              >
-                Apply
-              </button>
-              <button onClick={() => setPasteOpen(false)} style={btn}>Cancel</button>
-            </div>
-          </div>
-        )}
-        <div style={{ fontSize: 11, color: lab.unpublished && !flash ? "#fbbf24" : "#8f98a6", minHeight: 14, lineHeight: 1.35 }}>
+        <div role="status" style={{ fontSize: 11, color: lab.unpublished && !flash ? YELLOW : "#8f98a6", minHeight: 14, lineHeight: 1.35 }}>
           {flash ??
-            (lab.unpublished
-              ? "Not published. Copy JSON, then paste it in Studio's Layout lab tab."
+            (lab.superseded
+              ? "A newer layout was published. Discard your changes to load it."
+              : lab.unpublished
+              ? `${onlyElsewhere ? (tab === "download" ? "Changes in Arrange or Advanced settings are not published" : "Changes in Download are not published") : "Not published"}, and lost when you leave. Copy the layout settings, then paste them in Studio's Layout lab tab.`
               : "Matches the published layout · Shift+L hides")}
         </div>
+        {/* Yellow only while there is something to publish. */}
+        <button
+          onClick={() => { navigator.clipboard?.writeText(lab.exportJson()).then(() => note("Copied"), () => note("Copy failed")); }}
+          style={lab.unpublished ? { ...primary, background: YELLOW, borderColor: YELLOW, color: "#2a1a00", padding: "8px 10px" } : { ...btn, padding: "8px 10px" }}
+        >
+          Copy layout settings
+        </button>
       </div>
     </div>
   );

@@ -121,7 +121,7 @@ type RawMapDocs = {
     square_overrides?: RawSettingsOverride[]
     background?: {top?: string | null; middle?: string | null; bottom?: string | null} | null
     panel_background?: string | null
-    /** Layout-lab settings as a JSON string (pasted from the lab's Copy JSON). */
+    /** Layout-lab settings as a JSON string (pasted from the lab's Copy layout settings button). */
     layout_lab?: string | null
   } | null
   /** Evan's newsletter posts, newest first. */
@@ -421,10 +421,6 @@ async function fetchMapDocs(): Promise<RawMapDocs> {
   return {sectors: sectors ?? [], companies: companies ?? [], connections: connections ?? [], entities: entities ?? [], settings, articles: articles ?? []}
 }
 
-/**
- * Fetch the raw Sanity map docs once. Returns null docs (not an error) when
- * Sanity isn't configured, so callers fall back to the sheet.
- */
 /** Who is in Sanity, by permanent id (layoutLab/roster.ts). */
 export function layoutRosterOf(docs: RawMapDocs): LayoutRoster {
   const entries = (list: {_id?: string; name: string; slug?: string}[]) =>
@@ -432,7 +428,18 @@ export function layoutRosterOf(docs: RawMapDocs): LayoutRoster {
   return {planets: entries([...docs.companies, ...docs.entities]), sectors: entries(docs.sectors)}
 }
 
-export function useSanityMapDocs(): {docs: RawMapDocs | null; loading: boolean; error: string | null} {
+/** How often an open editor looks for newly published content (ms). */
+const FOLLOW_MS = 60_000
+
+/**
+ * Fetch the raw Sanity map docs once. Returns null docs (not an error) when
+ * Sanity isn't configured, so callers fall back to the sheet.
+ *
+ * `follow` (the layout lab) reads them again when the window gets focus and once
+ * a minute while it is visible, so the editor keeps matching what is published.
+ * An unchanged answer keeps the same object, so nothing re-renders.
+ */
+export function useSanityMapDocs(follow = false): {docs: RawMapDocs | null; loading: boolean; error: string | null} {
   const [docs, setDocs] = useState<RawMapDocs | null>(null)
   const [loading, setLoading] = useState(isSanityConfigured())
   const [error, setError] = useState<string | null>(null)
@@ -481,6 +488,31 @@ export function useSanityMapDocs(): {docs: RawMapDocs | null; loading: boolean; 
       cancelled = true
     }
   }, [])
+
+  useEffect(() => {
+    if (!follow || !isSanityConfigured()) return
+    let cancelled = false
+    let last = Date.now()
+    const look = (minGap: number) => {
+      if (document.visibilityState !== "visible" || Date.now() - last < minGap) return
+      last = Date.now()
+      fetchMapDocs()
+        .then((live) => {
+          if (!cancelled) setDocs((now) => (JSON.stringify(now) === JSON.stringify(live) ? now : live))
+        })
+        .catch(() => {}) // the next look tries again
+    }
+    const onFocus = () => look(2000)
+    window.addEventListener("focus", onFocus)
+    document.addEventListener("visibilitychange", onFocus)
+    const id = window.setInterval(() => look(FOLLOW_MS / 2), FOLLOW_MS)
+    return () => {
+      cancelled = true
+      window.removeEventListener("focus", onFocus)
+      document.removeEventListener("visibilitychange", onFocus)
+      window.clearInterval(id)
+    }
+  }, [follow])
 
   return {docs, loading, error}
 }
