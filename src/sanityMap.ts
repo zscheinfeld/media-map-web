@@ -27,6 +27,7 @@ import {
   type YearWindow,
 } from "@media-map/map-core"
 import type {Article} from "./articles"
+import type {LayoutRoster} from "./layoutLab/roster"
 import {sanityQuery, isSanityConfigured, loadSanitySnapshot} from "./sanityClient"
 
 // --- Raw GROQ shapes (mirror studio/tools/mapEditor/sanityMapData.ts) -------
@@ -63,6 +64,7 @@ type RawCenterOverride = {x: number; y: number; start_date?: string}
 export type RawVital = {_key: string; name: string; statistic?: string; start_date?: string; end_date?: string}
 
 type RawSector = {
+  _id?: string
   name: string
   desktop_center?: Coord
   mobile_center?: Coord
@@ -72,6 +74,8 @@ type RawSector = {
 }
 export type ValuationType = "market_cap" | "fundraising_valuation" | "yearly_revenue"
 type RawCompany = {
+  /** Permanent, unlike the name: the layout lab follows a rename by it. */
+  _id?: string
   name: string
   slug?: string
   /** Exchange ticker — lets search find a company by symbol (e.g. TGNA). */
@@ -87,7 +91,9 @@ type RawCompany = {
   data_source?: string
 }
 type RawEntity = {
+  _id?: string
   name: string
+  slug?: string
   sector?: RawSector | null
   position_overrides?: RawPositionOverride[]
   mobile_position_overrides?: RawPositionOverride[]
@@ -419,6 +425,13 @@ async function fetchMapDocs(): Promise<RawMapDocs> {
  * Fetch the raw Sanity map docs once. Returns null docs (not an error) when
  * Sanity isn't configured, so callers fall back to the sheet.
  */
+/** Who is in Sanity, by permanent id (layoutLab/roster.ts). */
+export function layoutRosterOf(docs: RawMapDocs): LayoutRoster {
+  const entries = (list: {_id?: string; name: string; slug?: string}[]) =>
+    list.filter((d) => d._id && d.name).map((d) => ({id: (d._id as string).replace(/^drafts\./, ""), name: d.name, slug: d.slug}))
+  return {planets: entries([...docs.companies, ...docs.entities]), sectors: entries(docs.sectors)}
+}
+
 export function useSanityMapDocs(): {docs: RawMapDocs | null; loading: boolean; error: string | null} {
   const [docs, setDocs] = useState<RawMapDocs | null>(null)
   const [loading, setLoading] = useState(isSanityConfigured())

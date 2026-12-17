@@ -30,7 +30,6 @@ export const company = defineType({
       title: 'Name',
       type: 'string',
       group: 'basics',
-      description: 'If you rename a company, place it again in the Layout lab.',
       validation: (Rule) => Rule.required(),
     }),
     defineField({
