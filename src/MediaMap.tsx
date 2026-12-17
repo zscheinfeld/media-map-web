@@ -4097,7 +4097,10 @@ function AggregateView({
   const wrapRef = useRef<HTMLDivElement | null>(null);
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const [dims, setDims] = useState({ w: 0, h: 0 });
-  const [hover, setHover] = useState<{ i: number; k: number | null; sx: number; sy: number; touch?: boolean; scrollLeft?: number } | null>(null);
+  // `k` is an index into `bands`, so a hover only counts for the bands it was
+  // made on: switching a sector on / off replaces them and drops the tooltip.
+  const [hoverState, setHover] = useState<{ bands: AggBand[]; i: number; k: number | null; sx: number; sy: number; touch?: boolean; scrollLeft?: number } | null>(null);
+  const hover = hoverState?.bands === data.bands ? hoverState : null;
   const svgRef = useRef<SVGSVGElement | null>(null);
   // Mobile drops the caption below the view-tab pill (top 16 + ~40 tall) and lets
   // it wrap to two lines, so the chart starts lower to clear it.
@@ -4285,7 +4288,7 @@ function AggregateView({
     for (let b = 0; b < bands.length; b++) {
       if (bands[b].values[i] > 0 && sy >= stacks.upper[b][i] && sy <= stacks.lower[b][i]) { k = b; break; }
     }
-    setHover({ i, k, sx, sy, touch, scrollLeft: scrollRef.current?.scrollLeft ?? 0 });
+    setHover({ bands, i, k, sx, sy, touch, scrollLeft: scrollRef.current?.scrollLeft ?? 0 });
   };
   const hoverAtRef = useRef(hoverAt);
   useEffect(() => {
@@ -4369,7 +4372,7 @@ function AggregateView({
     // A zoomed chart scrolls sideways: keep the chosen bar in view.
     const el = scrollRef.current;
     if (el && (sx < el.scrollLeft + 20 || sx > el.scrollLeft + el.clientWidth - 20)) el.scrollTo({ left: Math.max(0, sx - el.clientWidth / 2), behavior: "smooth" });
-    setHover({ i, k, sx, sy, touch: false, scrollLeft: el?.scrollLeft ?? 0 });
+    setHover({ bands, i, k, sx, sy, touch: false, scrollLeft: el?.scrollLeft ?? 0 });
     setA11yNote(`${usdFlag(bands[k].name).display}, ${formatValuation(bands[k].values[i])}, ${formatDate(dates[i])}`);
   };
   const onChartKeyDown = (e: React.KeyboardEvent) => {
@@ -4447,9 +4450,7 @@ function AggregateView({
         if (e.target === e.currentTarget) setHover(null);
       }}
       // A search pick stays pinned until the user clicks anywhere in the chart.
-      onClick={() => {
-        if (highlightCompany) onClearHighlight();
-      }}
+      onClick={onClearHighlight}
       style={{
         outline: "none",
         position: "absolute",
@@ -5386,8 +5387,8 @@ export default function MediaMap() {
 
   // Hide companies whose appearance windows don't cover the viewed year, or
   // that the sheet explicitly omitted for this year (a "-" cell). The map,
-  // list + linear views all read this; the aggregate keeps every company and
-  // windows per-year instead.
+  // list + linear views all read this; the aggregate keeps every company (of the
+  // enabled sectors) and windows per-year instead.
   const displayedOf = (base: SheetCompany[], sn: ResolvedSanityMap | null, date: MapDate) => {
     const moment = makeMoment(date.year, date.month);
     const yearKey = String(date.year);
@@ -5406,10 +5407,11 @@ export default function MediaMap() {
     [baseCompanies, activeDate, currentDate, valData, hiddenByYear, sanity],
   );
 
-  // Aggregate view: every company's valuation across the whole timeline, ordered
-  // by the CURRENT map's valuation (largest first). Colors mirror the planets.
+  // Aggregate view: every company's valuation across the whole timeline, enabled
+  // sectors only (so the year totals and the peak follow the sidebar filter).
+  // Colors mirror the planets.
   const aggregateData = useMemo<AggregateData>(() => {
-    const bands: AggBand[] = baseCompanies.map((c) => {
+    const bands: AggBand[] = baseCompanies.filter((c) => enabled.has(c.sector)).map((c) => {
       const baseStyle = sanity ? (sanity.styleByName[c.name] ?? null) : planetStyleFor(c.name, c.sector);
       // Style-lab palette (sector colours / Large Cap ombré recipes) applies here too.
       const style = labStyleFor(c.name, c.sector, baseStyle);
@@ -5441,7 +5443,7 @@ export default function MediaMap() {
     }
     return { dates: dateRange, bands, maxTotal };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [baseCompanies, dateRange, valData, hiddenByYear, sanity, labStyleFor]);
+  }, [baseCompanies, enabled, dateRange, valData, hiddenByYear, sanity, labStyleFor]);
 
   // All-time high / low (with the date each occurred) for every company,
   // swept across the full timeline. Independent of the active date, so this
@@ -7488,15 +7490,27 @@ export default function MediaMap() {
       const st = labStyleFor(n.name, n.sector, n.style);
       return st?.fill ?? st?.ombre?.stops?.[0] ?? st?.stripes?.[0] ?? `hsl(${n.hue}, 70%, 55%)`;
     };
-    // Aggregate spans every year, so its bands are the whole searchable set.
+    const switchedOff = (c: SheetCompany): SearchItem => ({
+      name: c.name,
+      label: usdFlag(c.name).display,
+      sector: c.sector,
+      color: sectorColor(c.sector),
+      ticker: tick[c.name],
+      offYearHint: `Hidden — the ${c.sector} sector is switched off`,
+    });
+    // Aggregate spans every year, so its bands (plus the companies of sectors
+    // that are switched off) are the whole searchable set.
     if (viewMode === "aggregate") {
-      return aggregateData.bands.map((b) => ({
-        name: b.name,
-        label: usdFlag(b.name).display,
-        sector: b.sector,
-        color: b.color,
-        ticker: tick[b.name],
-      }));
+      return [
+        ...aggregateData.bands.map((b) => ({
+          name: b.name,
+          label: usdFlag(b.name).display,
+          sector: b.sector,
+          color: b.color,
+          ticker: tick[b.name],
+        })),
+        ...baseCompanies.filter((c) => !enabled.has(c.sector)).map(switchedOff),
+      ];
     }
     let onYear: SearchItem[];
     if (viewMode === "list") {
@@ -7528,14 +7542,7 @@ export default function MediaMap() {
     for (const c of displayedCompanies) {
       if (present.has(c.name) || enabled.has(c.sector)) continue;
       present.add(c.name);
-      extra.push({
-        name: c.name,
-        label: usdFlag(c.name).display,
-        sector: c.sector,
-        color: sectorColor(c.sector),
-        ticker: tick[c.name],
-        offYearHint: `Hidden — the ${c.sector} sector is switched off`,
-      });
+      extra.push(switchedOff(c));
     }
     // On the roster, but not on the viewed year: findable, with when it appears.
     const year = activeDate.year;
@@ -7561,7 +7568,7 @@ export default function MediaMap() {
       });
     }
     return [...onYear, ...extra];
-  }, [viewMode, aggregateData, listRows, nodes, nodeByName, displayedCompanies, enabled, sanity, sanityDocs, valData, activeDate.year, labStyleFor, sectorColorResolved]);
+  }, [viewMode, aggregateData, listRows, nodes, nodeByName, baseCompanies, displayedCompanies, enabled, sanity, sanityDocs, valData, activeDate.year, labStyleFor, sectorColorResolved]);
 
   const onSearchSelect = (item: SearchItem) => {
     setSearchMatches(null);
@@ -8782,7 +8789,8 @@ export default function MediaMap() {
           data={aggregateData}
           zoomTarget={aggZoomTarget}
           highlightSector={spotlitSector}
-          highlightCompany={aggHighlight}
+          // A pinned company whose sector is switched off isn't in the chart.
+          highlightCompany={aggregateData.bands.some((b) => b.name === aggHighlight) ? aggHighlight : null}
           onClearHighlight={() => setAggHighlight(null)}
           isMobile={isMobile}
         />
