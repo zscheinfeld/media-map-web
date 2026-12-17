@@ -398,16 +398,43 @@ export function resolveSanityMapAt(raw: RawMapDocs, at: Moment): ResolvedSanityM
 
 // --- GROQ + fetch hook -----------------------------------------------------
 
-// Separate per-type queries (mirrors the Studio's sanityMapData, which fetches
-// each type independently). One giant combined object query was returning an
-// empty companies array even though they exist — splitting avoids that.
 // Pull only the hex strings out of the color objects (projecting the full
 // @sanity/color-input objects on the anonymous read returns empty results).
-import {SECTORS_Q, COMPANIES_Q, CONNECTIONS_Q, ENTITIES_Q, SETTINGS_Q} from "./sanityQueries.js"
+import {SECTORS_Q, COMPANIES_Q, CONNECTIONS_Q, ENTITIES_Q, SETTINGS_Q, MAP_DOCS_Q} from "./sanityQueries.js"
 
 /**
- * Fetch the raw Sanity map docs once (one query per type). Returns null docs
- * (not an error) when Sanity isn't configured, so callers fall back to the sheet.
+ * The live map docs, in one request (Sanity's monthly allowance counts
+ * requests). An early version of a combined query came back with an empty
+ * companies array although the companies existed; the cause was never pinned
+ * down, so if that happens again the five separate queries are used instead.
+ * A request that fails outright is not retried that way: over quota, five more
+ * would fail too, and the build-time snapshot covers it.
+ */
+async function fetchMapDocs(): Promise<RawMapDocs> {
+  const all = await sanityQuery<Partial<RawMapDocs> | null>(MAP_DOCS_Q)
+  if (all?.companies?.length) {
+    return {
+      sectors: all.sectors ?? [],
+      companies: all.companies,
+      connections: all.connections ?? [],
+      entities: all.entities ?? [],
+      settings: all.settings ?? null,
+    }
+  }
+  console.warn("[media-map] combined Sanity request returned no companies; using separate requests")
+  const [sectors, companies, connections, entities, settings] = await Promise.all([
+    sanityQuery<RawSector[]>(SECTORS_Q),
+    sanityQuery<RawCompany[]>(COMPANIES_Q),
+    sanityQuery<RawConnection[]>(CONNECTIONS_Q),
+    sanityQuery<RawEntity[]>(ENTITIES_Q),
+    sanityQuery<RawMapDocs["settings"]>(SETTINGS_Q),
+  ])
+  return {sectors: sectors ?? [], companies: companies ?? [], connections: connections ?? [], entities: entities ?? [], settings}
+}
+
+/**
+ * Fetch the raw Sanity map docs once. Returns null docs (not an error) when
+ * Sanity isn't configured, so callers fall back to the sheet.
  */
 export function useSanityMapDocs(): {docs: RawMapDocs | null; loading: boolean; error: string | null} {
   const [docs, setDocs] = useState<RawMapDocs | null>(null)
@@ -434,17 +461,11 @@ export function useSanityMapDocs(): {docs: RawMapDocs | null; loading: boolean; 
       setLoading(false)
     })
 
-    Promise.all([
-      sanityQuery<RawSector[]>(SECTORS_Q),
-      sanityQuery<RawCompany[]>(COMPANIES_Q),
-      sanityQuery<RawConnection[]>(CONNECTIONS_Q),
-      sanityQuery<RawEntity[]>(ENTITIES_Q),
-      sanityQuery<{overrides?: RawSettingsOverride[]; square_overrides?: RawSettingsOverride[]} | null>(SETTINGS_Q),
-    ])
-      .then(([sectors, companies, connections, entities, settings]) => {
+    fetchMapDocs()
+      .then((live) => {
         if (cancelled) return
         haveLive = true
-        setDocs({sectors: sectors ?? [], companies: companies ?? [], connections: connections ?? [], entities: entities ?? [], settings})
+        setDocs(live)
       })
       .catch((e) => {
         // With a snapshot painted, a failed live read is a warning, not an error.

@@ -39,5 +39,25 @@ try {
   writeFileSync(OUT, JSON.stringify(snap));
   console.log(`sanity snapshot: ${companies.length} companies, ${sectors.length} sectors, ${connections.length} connections, ${entities.length} entities`);
 } catch (e) {
-  console.warn(`sanity snapshot: ${e instanceof Error ? e.message : e} — ${existsSync(OUT) ? "keeping the previous snapshot" : "no snapshot written"}`);
+  console.warn(`sanity snapshot: ${e instanceof Error ? e.message : e}`);
+  if (existsSync(OUT)) console.warn("sanity snapshot: keeping the previous snapshot");
+  else await reuseDeployedSnapshot();
+}
+
+/** Sanity didn't answer (an outage, or the month's request allowance is used
+ *  up) and a Netlify build starts without the git-ignored file: carry over the
+ *  copy the live site is serving, so the rebuild doesn't drop the map to the
+ *  layout and colours in the code. */
+async function reuseDeployedSnapshot() {
+  const site = process.env.SNAPSHOT_FALLBACK_SITE || "https://map.eshap.tv";
+  try {
+    const res = await fetch(`${site}/sanity-snapshot.json`);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const snap = await res.json(); // a missing file is served as the HTML page, which throws here
+    if (!Array.isArray(snap.companies) || snap.companies.length === 0) throw new Error("no companies in it");
+    writeFileSync(OUT, JSON.stringify(snap));
+    console.warn(`sanity snapshot: reused the live site's copy from ${snap.generatedAt} (${snap.companies.length} companies)`);
+  } catch (e) {
+    console.warn(`sanity snapshot: no copy on the live site either (${e instanceof Error ? e.message : e}); no snapshot written`);
+  }
 }
