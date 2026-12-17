@@ -18,7 +18,8 @@
     "migrate-palette": "tsx migrate-palette.ts",
     "fill-sources": "tsx fill-sources.ts",
     "switch-to-manual": "tsx switch-to-manual.ts",
-    "rollover-year": "tsx rollover-year.ts"
+    "rollover-year": "tsx rollover-year.ts",
+    "test-substack": "tsx test-substack.ts"
   },
   "dependencies": {
     "@sanity/client": "^6.21.3",
