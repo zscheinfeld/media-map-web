@@ -13,7 +13,7 @@ import {
 // Editorial content first (Companies → Entities → Sectors → Connections), then a
 // divider and the more admin-y Map Settings / Data Sources group. (Related
 // content attached by hand to one company lives inline on that company; Evan's
-// Substack posts are Articles, imported daily and tagged by sector and company.)
+// newsletter posts are Articles, imported daily and tagged by sector and company.)
 export const deskStructure = (S: StructureBuilder) =>
   S.list()
     .title('Media Map')

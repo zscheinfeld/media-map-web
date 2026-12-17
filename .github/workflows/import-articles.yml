@@ -5,8 +5,8 @@ name: Import articles
 #
 # • Daily: imports whatever is new. Costs nothing on days without a post.
 # • By hand: a trial unless "apply" is ticked; "since" goes back to a date.
-# • On a push to the eshap-articles branch: a trial since 2025-09-01, with no
-#   Sanity credentials, so it cannot write. Remove this once the branch is merged.
+# • On a push to the eshap-articles branch: saves the five newest articles, to
+#   test saving. Pushing again doesn't add older ones. Remove once merged.
 #
 # Needs the repo secret ANTHROPIC_API_KEY, plus the Sanity ones to write.
 on:
@@ -48,12 +48,15 @@ jobs:
       - name: Install job deps
         working-directory: jobs
         run: npm ci
-      - name: Trial
+      - name: Import five
         if: github.event_name == 'push'
         working-directory: jobs
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-        run: npm run import-articles -- --since=2025-09-01
+          SANITY_PROJECT_ID: ${{ secrets.SANITY_PROJECT_ID }}
+          SANITY_DATASET: production
+          SANITY_AUTH_TOKEN: ${{ secrets.SANITY_AUTH_TOKEN }}
+        run: npm run import-articles -- --since=2025-09-01 --newest=5 --apply
       - name: Import
         if: github.event_name != 'push'
         working-directory: jobs

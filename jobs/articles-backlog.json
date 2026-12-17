@@ -8,7 +8,13 @@
   "access": "free",
   "kind": "article",
   "tags": [],
-  "preview": ""
+  "preview": "",
+  "image": "https://substackcdn.com/image/fetch/w_800,c_limit,f_jpg,q_auto:good/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2Fa07cbbf5-63c4-490b-bada-ca1f2b2216d3_4950x3964.png",
+  "reviewed": {
+   "title": "Judgement Day",
+   "companies": [],
+   "sectors": []
+  }
  },
  {
   "slug": "grading-my-2026-predictions",
@@ -54,7 +60,24 @@
    "obsession",
    "TMT"
   ],
-  "preview": ""
+  "preview": "",
+  "image": "https://substackcdn.com/image/fetch/w_800,c_limit,f_jpg,q_auto:good/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2Fe1a41e84-9a33-4a52-bfdd-5c9e577b81cb_3963x2634.png",
+  "reviewed": {
+   "title": "Grading My 2026 Predictions",
+   "companies": [
+    "wbd",
+    "mount-bros-sept-26",
+    "paramount-skydance",
+    "roku",
+    "itv",
+    "tf1"
+   ],
+   "sectors": [
+    "Studio",
+    "HoldingCo",
+    "Local TV"
+   ]
+  }
  },
  {
   "slug": "the-nfl-gets-younger-and-female",
@@ -73,7 +96,19 @@
    "agencies",
    "NFL"
   ],
-  "preview": ""
+  "preview": "",
+  "image": "https://substackcdn.com/image/fetch/w_800,c_limit,f_jpg,q_auto:good/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F28859d1c-a7a6-43f6-b88b-285a1f19d5eb_3294x2617.png",
+  "reviewed": {
+   "title": "The NFL Gets Younger & Female",
+   "companies": [
+    "nfl",
+    "whalar"
+   ],
+   "sectors": [
+    "Sports Leagues",
+    "Social/Creator"
+   ]
+  }
  },
  {
   "slug": "the-6-biggest-stories-of-2026",
@@ -84,7 +119,23 @@
   "access": "free",
   "kind": "podcast",
   "tags": [],
-  "preview": ""
+  "preview": "",
+  "image": "https://substackcdn.com/image/fetch/w_800,c_limit,f_jpg,q_auto:good/https%3A%2F%2Fsubstack-video.s3.amazonaws.com%2Fvideo_upload%2Fpost%2F228311535%2F4236db18-1aa9-4044-9e88-6fb4fb8a5148%2Ftranscoded-00001.png",
+  "reviewed": {
+   "title": "The 6 Biggest Stories of 2026",
+   "companies": [
+    "nvidia",
+    "fox",
+    "roku",
+    "mount-bros-sept-26",
+    "take-two"
+   ],
+   "sectors": [
+    "Studio",
+    "Gaming",
+    "AI"
+   ]
+  }
  },
  {
   "slug": "what-changed-in-2026",
@@ -115,7 +166,23 @@
    "2027",
    "GTA VI"
   ],
-  "preview": ""
+  "preview": "",
+  "image": "https://substackcdn.com/image/fetch/w_800,c_limit,f_jpg,q_auto:good/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F574128f4-5c3e-42a0-8953-2088b577ff35_3300x2628.png",
+  "reviewed": {
+   "title": "What Changed in 2026",
+   "companies": [
+    "roku",
+    "fox",
+    "mount-bros-sept-26",
+    "bytedance",
+    "nvidia"
+   ],
+   "sectors": [
+    "Studio",
+    "Gaming",
+    "AI"
+   ]
+  }
  },
  {
   "slug": "media-universe-maps-2020-2026",
@@ -148,7 +215,13 @@
    "tiktok",
    "music"
   ],
-  "preview": ""
+  "preview": "",
+  "image": "https://substackcdn.com/image/fetch/w_800,c_limit,f_jpg,q_auto:good/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F4c982010-2f27-4686-803e-7d5f2023d876_2928x2342.png",
+  "reviewed": {
+   "title": "The Media Universe Map",
+   "companies": [],
+   "sectors": []
+  }
  },
  {
   "slug": "grading-rokus-2027-predictions",
@@ -169,7 +242,17 @@
    "Roku",
    "2027"
   ],
-  "preview": ""
+  "preview": "",
+  "image": "https://substackcdn.com/image/fetch/w_800,c_limit,f_jpg,q_auto:good/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F7d17c77b-9237-4c4c-94b2-09bb1fa65e18_3298x2643.png",
+  "reviewed": {
+   "title": "Grading Roku’s 2027 Predictions",
+   "companies": [
+    "roku"
+   ],
+   "sectors": [
+    "Hardware/Physical"
+   ]
+  }
  },
  {
   "slug": "the-biggest-network-you-never-heard",
@@ -187,7 +270,15 @@
    "out of home",
    "CTV"
   ],
-  "preview": ""
+  "preview": "",
+  "image": "https://substackcdn.com/image/fetch/w_800,c_limit,f_jpg,q_auto:good/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F4cff773d-463f-4d5b-ac54-3278cd638c2f_3304x2649.png",
+  "reviewed": {
+   "title": "The Biggest Network You Never Heard Of",
+   "companies": [],
+   "sectors": [
+    "Advertising"
+   ]
+  }
  },
  {
   "slug": "huang-popped-more-than-his-cherry",
@@ -209,7 +300,21 @@
    "NVIDIA",
    "trump"
   ],
-  "preview": ""
+  "preview": "",
+  "image": "https://substackcdn.com/image/fetch/w_800,c_limit,f_jpg,q_auto:good/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2Ffe2e42ae-4415-4613-9f06-f0f0a9fe49e9_3304x2649.png",
+  "reviewed": {
+   "title": "Huang Popped More Than His Cherry",
+   "companies": [
+    "nvidia",
+    "open-ai",
+    "antrhopic",
+    "oracle",
+    "alphabet"
+   ],
+   "sectors": [
+    "AI"
+   ]
+  }
  },
  {
   "slug": "micodramas-are-a-tiny-part-of-the",
@@ -230,7 +335,20 @@
    "reelshort",
    "apps"
   ],
-  "preview": ""
+  "preview": "",
+  "image": "https://substackcdn.com/image/fetch/w_800,c_limit,f_jpg,q_auto:good/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F086c74b7-0137-4c73-a571-2ff1662b7386_3304x2649.png",
+  "reviewed": {
+   "title": "Micodramas Are a Tiny Part of the Story",
+   "companies": [
+    "bytedance",
+    "reelshort",
+    "alphabet",
+    "meta"
+   ],
+   "sectors": [
+    "Social/Creator"
+   ]
+  }
  },
  {
   "slug": "career-map-livestream",
@@ -243,7 +361,13 @@
   "tags": [
    "CAREER ADVICE"
   ],
-  "preview": ""
+  "preview": "",
+  "image": "https://substackcdn.com/image/fetch/w_800,c_limit,f_jpg,q_auto:good/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F1954e1e0-4e27-408c-b3e4-01ce4e3f978e_1920x1080.png",
+  "reviewed": {
+   "title": "Career Map Livestream",
+   "companies": [],
+   "sectors": []
+  }
  },
  {
   "slug": "a-framework-for-the-rest-of-your",
@@ -262,7 +386,13 @@
    "unemployment",
    "job hunt"
   ],
-  "preview": ""
+  "preview": "",
+  "image": "https://substackcdn.com/image/fetch/w_800,c_limit,f_jpg,q_auto:good/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F4ad9c165-ed31-4c27-980f-95a679f41b94_3304x2649.png",
+  "reviewed": {
+   "title": "A Framework for the Rest of Your Career",
+   "companies": [],
+   "sectors": []
+  }
  },
  {
   "slug": "changing-channel-4",
@@ -281,7 +411,17 @@
    "youtube",
    "PSB"
   ],
-  "preview": ""
+  "preview": "",
+  "image": "https://substackcdn.com/image/fetch/w_800,c_limit,f_jpg,q_auto:good/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F5cd1a1ce-dbcd-48f6-9a08-2243feeb81c9_3217x2575.png",
+  "reviewed": {
+   "title": "Changing Channel 4",
+   "companies": [
+    "channel-4"
+   ],
+   "sectors": [
+    "PSM"
+   ]
+  }
  },
  {
   "slug": "the-whole-movie",
@@ -300,7 +440,16 @@
    "movies",
    "hollywood"
   ],
-  "preview": ""
+  "preview": "",
+  "image": "https://substackcdn.com/image/fetch/w_800,c_limit,f_jpg,q_auto:good/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F31dae7ca-c7a0-41f7-b31d-e0bc63b6026a_3294x2635.jpeg",
+  "reviewed": {
+   "title": "The Whole Movie",
+   "companies": [],
+   "sectors": [
+    "Studio",
+    "Exhibition"
+   ]
+  }
  },
  {
   "slug": "surrounded-by-digital",
@@ -319,7 +468,15 @@
    "millennials",
    "debate"
   ],
-  "preview": ""
+  "preview": "",
+  "image": "https://substackcdn.com/image/fetch/w_800,c_limit,f_jpg,q_auto:good/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F8ee1d821-e30e-419e-ba9c-2f7a169ee5df_3212x2560.png",
+  "reviewed": {
+   "title": "Surrounded by Digital",
+   "companies": [],
+   "sectors": [
+    "Social/Creator"
+   ]
+  }
  },
  {
   "slug": "sports-fandom-and-affinity",
@@ -348,7 +505,22 @@
    "netflix",
    "world cup"
   ],
-  "preview": ""
+  "preview": "",
+  "image": "https://substackcdn.com/image/fetch/w_800,c_limit,f_jpg,q_auto:good/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F86b39bdd-1335-4329-aacf-f6087d9519b7_4931x3952.png",
+  "reviewed": {
+   "title": "Sports Fandom & the Affinity Economy",
+   "companies": [
+    "netflix",
+    "amazon",
+    "bbc",
+    "f1"
+   ],
+   "sectors": [
+    "Sports Leagues",
+    "Studio",
+    "Social/Creator"
+   ]
+  }
  },
  {
   "slug": "hallmarks-billion-minute-fandom",
@@ -365,7 +537,18 @@
    "christmas",
    "MIPCOM"
   ],
-  "preview": ""
+  "preview": "",
+  "image": "https://substackcdn.com/image/fetch/w_800,c_limit,f_jpg,q_auto:good/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2Fe310587c-0d08-401b-8c37-6f4bd84b5044_4940x3944.png",
+  "reviewed": {
+   "title": "Hallmark’s Billion-Minute Fandom",
+   "companies": [
+    "hallmark",
+    "alphabet"
+   ],
+   "sectors": [
+    "Studio"
+   ]
+  }
  },
  {
   "slug": "the-television-will-be-enshittified",
@@ -390,7 +573,19 @@
    "netflix",
    "tiktok"
   ],
-  "preview": ""
+  "preview": "",
+  "image": "https://substackcdn.com/image/fetch/w_800,c_limit,f_jpg,q_auto:good/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2Ffd5ca898-1b26-443a-b5eb-fe432dc19e87_3304x2649.png",
+  "reviewed": {
+   "title": "The Television Will Be Enshittified",
+   "companies": [
+    "alphabet",
+    "netflix",
+    "disney"
+   ],
+   "sectors": [
+    "Social/Creator"
+   ]
+  }
  },
  {
   "slug": "redefining-broadcast",
@@ -408,7 +603,15 @@
    "germany",
    "MIPCOM"
   ],
-  "preview": ""
+  "preview": "",
+  "image": "https://substackcdn.com/image/fetch/w_800,c_limit,f_jpg,q_auto:good/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2Fd69f1524-a399-46e4-a75b-f8a64250f446_3304x2649.png",
+  "reviewed": {
+   "title": "RTL & YouTube: Redefining Broadcast",
+   "companies": [
+    "alphabet"
+   ],
+   "sectors": []
+  }
  },
  {
   "slug": "the-netflix-era-is-officially-over",
@@ -429,7 +632,17 @@
    "netflix",
    "tiktok"
   ],
-  "preview": ""
+  "preview": "",
+  "image": "https://substackcdn.com/image/fetch/w_800,c_limit,f_jpg,q_auto:good/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2Fd54693c3-48f3-4ebb-9fdc-ab2d7a3164c6_1590x1206.jpeg",
+  "reviewed": {
+   "title": "The Netflix Era Is Officially Over",
+   "companies": [
+    "netflix"
+   ],
+   "sectors": [
+    "Studio"
+   ]
+  }
  },
  {
   "slug": "where-problems-meet-solutions",
@@ -448,7 +661,13 @@
    "cannes",
    "MIPCOM"
   ],
-  "preview": ""
+  "preview": "",
+  "image": "https://substackcdn.com/image/fetch/w_800,c_limit,f_jpg,q_auto:good/https%3A%2F%2Fsubstackcdn.com%2Fimage%2Fyoutube%2Fw_728%2Cc_limit%2FfEV37qLIImE",
+  "reviewed": {
+   "title": "Where Problems Meet Solutions",
+   "companies": [],
+   "sectors": []
+  }
  },
  {
   "slug": "mipcom-opening-night-red-carpet-with",
@@ -462,7 +681,13 @@
    "cannes",
    "MIPCOM"
   ],
-  "preview": ""
+  "preview": "",
+  "image": "https://substackcdn.com/image/fetch/w_800,c_limit,f_jpg,q_auto:good/https%3A%2F%2Fsubstack-video.s3.amazonaws.com%2Fvideo_upload%2Fpost%2F220038348%2F9dc42070-a364-4fe9-9207-eb0b49765101%2Ftranscoded-00001.png",
+  "reviewed": {
+   "title": "MIPCOM Opening Night Red Carpet with ESHAP",
+   "companies": [],
+   "sectors": []
+  }
  },
  {
   "slug": "the-media-universe-is-in-your-hands",
@@ -479,7 +704,20 @@
    "MEDIA UNIVERSE MAP",
    "apps"
   ],
-  "preview": ""
+  "preview": "",
+  "image": "https://substackcdn.com/image/fetch/w_800,c_limit,f_jpg,q_auto:good/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2Fd21ae24a-c539-4e7d-95c6-2479126cf183_2928x2342.png",
+  "reviewed": {
+   "title": "New Media Map App Charts the “Ellison Risk”",
+   "companies": [
+    "paramount-skydance",
+    "mount-bros-sept-26",
+    "wbd",
+    "oracle"
+   ],
+   "sectors": [
+    "Studio"
+   ]
+  }
  },
  {
   "slug": "a-map-of-the-creator-economy",
@@ -498,7 +736,17 @@
    "instagram",
    "tiktok"
   ],
-  "preview": ""
+  "preview": "",
+  "image": "https://substackcdn.com/image/fetch/w_800,c_limit,f_jpg,q_auto:good/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F067a1fef-0020-4ade-8395-f2b8a214bc87_2928x2342.png",
+  "reviewed": {
+   "title": "A Map of the Creator Economy",
+   "companies": [
+    "whalar"
+   ],
+   "sectors": [
+    "Social/Creator"
+   ]
+  }
  },
  {
   "slug": "disrupting-the-creator-economy",
@@ -520,7 +768,21 @@
    "linkedin",
    "tiktok"
   ],
-  "preview": ""
+  "preview": "",
+  "image": "https://substackcdn.com/image/fetch/w_800,c_limit,f_jpg,q_auto:good/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F736fabd3-9aeb-4292-9b2e-454e727df385_5325x2997.png",
+  "reviewed": {
+   "title": "Disrupting the Creator Economy",
+   "companies": [
+    "alphabet",
+    "meta",
+    "bytedance",
+    "substack",
+    "snap"
+   ],
+   "sectors": [
+    "Social/Creator"
+   ]
+  }
  },
  {
   "slug": "i-was-wrong",
@@ -531,7 +793,18 @@
   "access": "paid",
   "kind": "article",
   "tags": [],
-  "preview": ""
+  "preview": "",
+  "image": "https://substackcdn.com/image/fetch/w_800,c_limit,f_jpg,q_auto:good/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2Fbb396a60-3805-4071-8512-2b3772363c73_4418x3538.png",
+  "reviewed": {
+   "title": "I Was Wrong",
+   "companies": [
+    "paramount-skydance",
+    "mount-bros-sept-26"
+   ],
+   "sectors": [
+    "Studio"
+   ]
+  }
  },
  {
   "slug": "the-kids-matter",
@@ -547,7 +820,19 @@
    "Children's Programming",
    "sesame street"
   ],
-  "preview": ""
+  "preview": "",
+  "image": "https://substackcdn.com/image/fetch/w_800,c_limit,f_jpg,q_auto:good/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F365e853b-551d-48b9-b040-e0931a56a955_4844x3735.png",
+  "reviewed": {
+   "title": "The Kids Matter",
+   "companies": [
+    "alphabet",
+    "pbs"
+   ],
+   "sectors": [
+    "Studio",
+    "Social/Creator"
+   ]
+  }
  },
  {
   "slug": "reach-is-overrated",
@@ -563,7 +848,15 @@
    "creator economy",
    "creators"
   ],
-  "preview": ""
+  "preview": "",
+  "image": "https://substackcdn.com/image/fetch/w_800,c_limit,f_jpg,q_auto:good/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F2ace12d8-df09-47b7-83c1-e8e168ed2ddb_3565x2603.png",
+  "reviewed": {
+   "title": "Reach Is Over(rated)",
+   "companies": [],
+   "sectors": [
+    "Social/Creator"
+   ]
+  }
  },
  {
   "slug": "cartographers-log-para-bros-settlement",
@@ -574,7 +867,19 @@
   "access": "free",
   "kind": "podcast",
   "tags": [],
-  "preview": ""
+  "preview": "",
+  "image": "https://substackcdn.com/image/fetch/w_800,c_limit,f_jpg,q_auto:good/https%3A%2F%2Fsubstack-video.s3.amazonaws.com%2Fvideo_upload%2Fpost%2F216736456%2F78e38cde-04bc-4c6d-a8c0-c0c0acfd5902%2Ftranscoded-00001.png",
+  "reviewed": {
+   "title": "Cartographer’s Log: Para-Bros Settlement",
+   "companies": [
+    "paramount-skydance",
+    "mount-bros-sept-26",
+    "wbd"
+   ],
+   "sectors": [
+    "Studio"
+   ]
+  }
  },
  {
   "slug": "ais-messianic-moat",
@@ -596,7 +901,18 @@
    "altman",
    "extinction event"
   ],
-  "preview": ""
+  "preview": "",
+  "image": "https://substackcdn.com/image/fetch/w_800,c_limit,f_jpg,q_auto:good/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2Fe9680d30-31a2-4d8b-b292-74032d4d5319_3217x2575.png",
+  "reviewed": {
+   "title": "AI’s Messianic Moat",
+   "companies": [
+    "open-ai",
+    "antrhopic"
+   ],
+   "sectors": [
+    "AI"
+   ]
+  }
  },
  {
   "slug": "size-matters",
@@ -607,7 +923,13 @@
   "access": "paid",
   "kind": "article",
   "tags": [],
-  "preview": ""
+  "preview": "",
+  "image": "https://substackcdn.com/image/fetch/w_800,c_limit,f_jpg,q_auto:good/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F35204642-b9a7-4b01-8236-6035194e5da2_2658x2126.png",
+  "reviewed": {
+   "title": "Size Matters",
+   "companies": [],
+   "sectors": []
+  }
  },
  {
   "slug": "the-affinity-100",
@@ -627,7 +949,20 @@
    "influencers",
    "tiktok"
   ],
-  "preview": ""
+  "preview": "",
+  "image": "https://substackcdn.com/image/fetch/w_800,c_limit,f_jpg,q_auto:good/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F38b464da-552c-4d32-8706-8d003d556a02_3914x3148.png",
+  "reviewed": {
+   "title": "The Affinity 100: The World’s Most Impactful Creators",
+   "companies": [
+    "alphabet",
+    "meta",
+    "bytedance",
+    "snap"
+   ],
+   "sectors": [
+    "Social/Creator"
+   ]
+  }
  },
  {
   "slug": "medias-habsburg-jaw",
@@ -644,7 +979,13 @@
    "oxbridge",
    "ivy league"
   ],
-  "preview": ""
+  "preview": "",
+  "image": "https://substackcdn.com/image/fetch/w_800,c_limit,f_jpg,q_auto:good/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2Fc1387136-0533-4e52-95ab-461368153583_3538x2832.png",
+  "reviewed": {
+   "title": "Media’s Habsburg Jaw",
+   "companies": [],
+   "sectors": []
+  }
  },
  {
   "slug": "cartographers-log-live-stupid-succession",
@@ -659,7 +1000,21 @@
    "WBD",
    "paramount"
   ],
-  "preview": ""
+  "preview": "",
+  "image": "https://substackcdn.com/image/fetch/w_800,c_limit,f_jpg,q_auto:good/https%3A%2F%2Fsubstack-video.s3.amazonaws.com%2Fvideo_upload%2Fpost%2F213558664%2Fb3bf375d-77ea-48a4-ad51-0c33ea738ba1%2Ftranscoded-00001.png",
+  "reviewed": {
+   "title": "Cartographer’s Log Live: Stupid Succession",
+   "companies": [
+    "paramount-skydance",
+    "mount-bros-sept-26",
+    "wbd",
+    "disney",
+    "fox"
+   ],
+   "sectors": [
+    "Studio"
+   ]
+  }
  },
  {
   "slug": "youtube-is-tv-heres-whats-next",
@@ -677,7 +1032,19 @@
    "TV",
    "netflix"
   ],
-  "preview": ""
+  "preview": "",
+  "image": "https://substackcdn.com/image/fetch/w_800,c_limit,f_jpg,q_auto:good/https%3A%2F%2Fsubstack-video.s3.amazonaws.com%2Fvideo_upload%2Fpost%2F213268887%2Fb6f890e3-be9d-4b54-9f2e-aeb169ff34b8%2Ftranscoded-00000.png",
+  "reviewed": {
+   "title": "YouTube Is TV: Here’s What’s Next",
+   "companies": [
+    "alphabet",
+    "netflix",
+    "bbc"
+   ],
+   "sectors": [
+    "Content Platform"
+   ]
+  }
  },
  {
   "slug": "the-battle-for-letterboxd",
@@ -695,7 +1062,20 @@
    "netflix",
    "LETTERBOXD"
   ],
-  "preview": ""
+  "preview": "",
+  "image": "https://substackcdn.com/image/fetch/w_800,c_limit,f_jpg,q_auto:good/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F9d14483d-c6fd-4232-9707-0541dad69d12_4400x2479.png",
+  "reviewed": {
+   "title": "The Battle for Letterboxd",
+   "companies": [
+    "netflix",
+    "sony",
+    "a24",
+    "versant"
+   ],
+   "sectors": [
+    "Social/Creator"
+   ]
+  }
  },
  {
   "slug": "breaking-paramount-vs-ags-settlement",
@@ -711,7 +1091,22 @@
    "paramount",
    "bonta"
   ],
-  "preview": ""
+  "preview": "",
+  "image": "https://substackcdn.com/image/fetch/w_800,c_limit,f_jpg,q_auto:good/https%3A%2F%2Fsubstack-video.s3.amazonaws.com%2Fvideo_upload%2Fpost%2F212289853%2Fd795539e-dbfe-4ef3-b21f-205b0ff12305%2Ftranscoded-00132.png",
+  "reviewed": {
+   "title": "🚨 Breaking: Paramount vs AGs Settlement Is (not at all) Imminent! 🚨",
+   "companies": [
+    "paramount-skydance",
+    "mount-bros-sept-26",
+    "wbd",
+    "comcast",
+    "netflix"
+   ],
+   "sectors": [
+    "Studio",
+    "MVPD/BB"
+   ]
+  }
  },
  {
   "slug": "the-world-is-not-flat",
@@ -729,7 +1124,13 @@
    "GAMING",
    "music"
   ],
-  "preview": ""
+  "preview": "",
+  "image": "https://substackcdn.com/image/fetch/w_800,c_limit,f_jpg,q_auto:good/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F86a3cf38-7c55-4b88-b320-5b23a07eec49_3132x2235.png",
+  "reviewed": {
+   "title": "The World Is Not Flat",
+   "companies": [],
+   "sectors": []
+  }
  },
  {
   "slug": "openai-is-aol",
@@ -751,7 +1152,19 @@
    "google",
    "LLM"
   ],
-  "preview": ""
+  "preview": "",
+  "image": "https://substackcdn.com/image/fetch/w_800,c_limit,f_jpg,q_auto:good/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2Ff7f46a0c-e846-4981-afeb-792901acebcf_3162x2255.png",
+  "reviewed": {
+   "title": "OpenAI is AOL",
+   "companies": [
+    "open-ai",
+    "oracle",
+    "nvidia"
+   ],
+   "sectors": [
+    "AI"
+   ]
+  }
  },
  {
   "slug": "disney-streaming-tiktok-my-take",
@@ -767,7 +1180,18 @@
    "disney",
    "tiktok"
   ],
-  "preview": ""
+  "preview": "",
+  "image": "https://substackcdn.com/image/fetch/w_800,c_limit,f_jpg,q_auto:good/https%3A%2F%2Fsubstack-video.s3.amazonaws.com%2Fvideo_upload%2Fpost%2F210070061%2F1bc892e3-7a62-4985-acd3-1f1b62d17124%2Ftranscoded-02431.png",
+  "reviewed": {
+   "title": "Disney + Streaming + TikTok: My Take",
+   "companies": [
+    "disney"
+   ],
+   "sectors": [
+    "Studio",
+    "Social/Creator"
+   ]
+  }
  },
  {
   "slug": "hollywoods-caste-system",
@@ -778,7 +1202,13 @@
   "access": "paid",
   "kind": "article",
   "tags": [],
-  "preview": ""
+  "preview": "",
+  "image": "https://substackcdn.com/image/fetch/w_800,c_limit,f_jpg,q_auto:good/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F128ca5fa-0a8b-4406-8ff9-9a9686726ec1_3141x2237.png",
+  "reviewed": {
+   "title": "Hollywood’s Caste System",
+   "companies": [],
+   "sectors": []
+  }
  },
  {
   "slug": "the-murder-of-french-television",
@@ -789,7 +1219,13 @@
   "access": "paid",
   "kind": "article",
   "tags": [],
-  "preview": ""
+  "preview": "",
+  "image": "https://substackcdn.com/image/fetch/w_800,c_limit,f_jpg,q_auto:good/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F69d94eed-aeff-4c16-a328-0e1bf1317d81_3052x2181.png",
+  "reviewed": {
+   "title": "The Murder of French Television",
+   "companies": [],
+   "sectors": []
+  }
  },
  {
   "slug": "never-surrender",
@@ -816,7 +1252,18 @@
    "america",
    "fox news"
   ],
-  "preview": ""
+  "preview": "",
+  "image": "https://substackcdn.com/image/fetch/w_800,c_limit,f_jpg,q_auto:good/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F410237c7-1fd4-4631-9a7e-c14ac57857d4_3052x2181.png",
+  "reviewed": {
+   "title": "Never Surrender",
+   "companies": [
+    "disney",
+    "nyt"
+   ],
+   "sectors": [
+    "Publishing"
+   ]
+  }
  },
  {
   "slug": "bubbles-balls-and-big-media",
@@ -835,7 +1282,21 @@
    "disney",
    "paramount"
   ],
-  "preview": ""
+  "preview": "",
+  "image": "https://substackcdn.com/image/fetch/w_800,c_limit,f_jpg,q_auto:good/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F4c4aa945-fd49-40bb-b95f-2022cd569ff8_3052x2181.png",
+  "reviewed": {
+   "title": "Bubbles, Balls & Big Media",
+   "companies": [
+    "disney",
+    "wbd",
+    "mount-bros-sept-26",
+    "paramount-skydance"
+   ],
+   "sectors": [
+    "AI",
+    "Studio"
+   ]
+  }
  },
  {
   "slug": "pivoting-your-career-webinar",
@@ -849,7 +1310,13 @@
    "CAREER ADVICE",
    "career"
   ],
-  "preview": ""
+  "preview": "",
+  "image": "https://substackcdn.com/image/fetch/w_800,c_limit,f_jpg,q_auto:good/https%3A%2F%2Fsubstack-video.s3.amazonaws.com%2Fvideo_upload%2Fpost%2F207916024%2F26966040-0d86-4941-88b8-4de3668c1cf7%2Ftranscoded-00001.png",
+  "reviewed": {
+   "title": "Pivoting Your Career Webinar",
+   "companies": [],
+   "sectors": []
+  }
  },
  {
   "slug": "you-are-not-your-job",
@@ -869,7 +1336,13 @@
    "layoffs",
    "job hunt"
   ],
-  "preview": ""
+  "preview": "",
+  "image": "https://substackcdn.com/image/fetch/w_800,c_limit,f_jpg,q_auto:good/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F48583a1c-eae8-4435-958c-064e77bce556_3052x2181.png",
+  "reviewed": {
+   "title": "The Daily Reinvention Framework",
+   "companies": [],
+   "sectors": []
+  }
  },
  {
   "slug": "its-a-shark-eats-shark-world",
@@ -889,7 +1362,21 @@
    "ellison",
    "netflix"
   ],
-  "preview": ""
+  "preview": "",
+  "image": "https://substackcdn.com/image/fetch/w_800,c_limit,f_jpg,q_auto:good/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F403d88d6-659a-48c6-aabf-3fede09ed558_3052x2181.png",
+  "reviewed": {
+   "title": "It's a Shark Eats Shark World",
+   "companies": [
+    "wbd",
+    "mount-bros-sept-26",
+    "paramount-skydance",
+    "comcast",
+    "netflix"
+   ],
+   "sectors": [
+    "Studio"
+   ]
+  }
  },
  {
   "slug": "55-is-the-new-35",
@@ -915,7 +1402,19 @@
    "kantar",
    "COMSCORE"
   ],
-  "preview": ""
+  "preview": "",
+  "image": "https://substackcdn.com/image/fetch/w_800,c_limit,f_jpg,q_auto:good/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F6aba7446-a0b0-4980-8f4e-f0e908641d8c_3037x2163.png",
+  "reviewed": {
+   "title": "55 Is the New 35",
+   "companies": [
+    "nielsen",
+    "comscore",
+    "kantar-media"
+   ],
+   "sectors": [
+    "Advertising"
+   ]
+  }
  },
  {
   "slug": "vertical-premium-tv",
@@ -929,7 +1428,15 @@
    "iphone",
    "microdrama"
   ],
-  "preview": ""
+  "preview": "",
+  "image": "https://substackcdn.com/image/fetch/w_800,c_limit,f_jpg,q_auto:good/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F3ce03b13-7cc0-4839-9286-4339f6d2f4ba_3052x2181.png",
+  "reviewed": {
+   "title": "Vertical Premium TV",
+   "companies": [],
+   "sectors": [
+    "Social/Creator"
+   ]
+  }
  },
  {
   "slug": "eshap-index-report",
@@ -959,7 +1466,22 @@
    "netflix",
    "tiktok"
   ],
-  "preview": ""
+  "preview": "",
+  "image": "https://substackcdn.com/image/fetch/w_800,c_limit,f_jpg,q_auto:good/https%3A%2F%2Fsubstackcdn.com%2Fimage%2Ffetch%2F%24s_!QLwy!%2Cf_auto%2Cq_auto%3Agood%2Cfl_progressive%3Asteep%2Fhttps%253A%252F%252Fsubstack-post-media.s3.amazonaws.com%252Fpublic%252Fimages%252F2d906891-ceaf-42b0-a906-f8f7d7d258f5_4840x2731.png",
+  "reviewed": {
+   "title": "Trad Media: An Autopsy",
+   "companies": [
+    "netflix",
+    "meta",
+    "bbc",
+    "disney"
+   ],
+   "sectors": [
+    "Social/Creator",
+    "Studio",
+    "Publishing"
+   ]
+  }
  },
  {
   "slug": "on-creators-cheating-and-employee",
@@ -977,7 +1499,15 @@
    "marketing",
    "tubi"
   ],
-  "preview": ""
+  "preview": "",
+  "image": "https://substackcdn.com/image/fetch/w_800,c_limit,f_jpg,q_auto:good/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F9d602fdd-ca88-44ed-89cb-fd231d994a25_3052x2181.png",
+  "reviewed": {
+   "title": "On Creators, Cheating, & Employee Generated Content",
+   "companies": [],
+   "sectors": [
+    "Advertising"
+   ]
+  }
  },
  {
   "slug": "exclusive-breaking-news-from-bbc",
@@ -995,7 +1525,18 @@
    "kids",
    "BBC NEws"
   ],
-  "preview": ""
+  "preview": "",
+  "image": "https://substackcdn.com/image/fetch/w_800,c_limit,f_jpg,q_auto:good/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F0343eed0-1dc7-46be-a2d7-8c37c67a58ac_3052x2181.png",
+  "reviewed": {
+   "title": "Exclusive: Breaking News from BBC Studios about BBC Content, Bluey & Affinity",
+   "companies": [
+    "bbc"
+   ],
+   "sectors": [
+    "PSM",
+    "Studio"
+   ]
+  }
  },
  {
   "slug": "cannes-lions-lie-on",
@@ -1011,7 +1552,15 @@
    "measurement",
    "CANNES LIONS"
   ],
-  "preview": ""
+  "preview": "",
+  "image": "https://substackcdn.com/image/fetch/w_800,c_limit,f_jpg,q_auto:good/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2Fae423a4a-3897-420b-b160-5fafc27be9a5_3052x2181.png",
+  "reviewed": {
+   "title": "Cannes Lions: Lie On",
+   "companies": [],
+   "sectors": [
+    "Advertising"
+   ]
+  }
  },
  {
   "slug": "lets-have-the-talk-whats-the-matter",
@@ -1027,7 +1576,18 @@
    "PBS",
    "kids"
   ],
-  "preview": ""
+  "preview": "",
+  "image": "https://substackcdn.com/image/fetch/w_800,c_limit,f_jpg,q_auto:good/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2Fc2d6dd65-c50a-48e9-9636-93bf9c726cb0_907x715.jpeg",
+  "reviewed": {
+   "title": "Let’s Have “The Talk.” What’s The Matter With Kids Content?",
+   "companies": [
+    "pbs",
+    "alphabet"
+   ],
+   "sectors": [
+    "PSM"
+   ]
+  }
  },
  {
   "slug": "a-blueprint-for-the-future",
@@ -1038,7 +1598,13 @@
   "access": "paid",
   "kind": "article",
   "tags": [],
-  "preview": ""
+  "preview": "",
+  "image": "https://substackcdn.com/image/fetch/w_800,c_limit,f_jpg,q_auto:good/https%3A%2F%2Fsubstackcdn.com%2Fimage%2Ffetch%2F%24s_!rpwo!%2Cf_auto%2Cq_auto%3Agood%2Cfl_progressive%3Asteep%2Fhttps%253A%252F%252Fsubstack-post-media.s3.amazonaws.com%252Fpublic%252Fimages%252F91c11e59-ca89-4c39-862f-aeca107ef6f5_3820x2484.png",
+  "reviewed": {
+   "title": "A Blueprint for the Future",
+   "companies": [],
+   "sectors": []
+  }
  },
  {
   "slug": "why-fox-bought-roku",
@@ -1052,7 +1618,19 @@
    "fox",
    "Roku"
   ],
-  "preview": ""
+  "preview": "",
+  "image": "https://substackcdn.com/image/fetch/w_800,c_limit,f_jpg,q_auto:good/https%3A%2F%2Fsubstack-video.s3.amazonaws.com%2Fvideo_upload%2Fpost%2F202864124%2F6e237af0-bb31-4083-b811-20dea8a80518%2Ftranscoded-00001.png",
+  "reviewed": {
+   "title": "Why Fox Bought Roku",
+   "companies": [
+    "fox",
+    "roku"
+   ],
+   "sectors": [
+    "Studio",
+    "Hardware/Physical"
+   ]
+  }
  },
  {
   "slug": "valerie-bertinelli-creator",
@@ -1063,7 +1641,15 @@
   "access": "paid",
   "kind": "article",
   "tags": [],
-  "preview": ""
+  "preview": "",
+  "image": "https://substackcdn.com/image/fetch/w_800,c_limit,f_jpg,q_auto:good/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2Fa0fcc6ee-a630-4bd5-86a7-da1848725935_3052x2181.png",
+  "reviewed": {
+   "title": "Valerie Bertinelli: Creator",
+   "companies": [],
+   "sectors": [
+    "Social/Creator"
+   ]
+  }
  },
  {
   "slug": "eshap-cross-screen-attention-index",
@@ -1088,7 +1674,22 @@
    "netflix",
    "tiktok"
   ],
-  "preview": ""
+  "preview": "",
+  "image": "https://substackcdn.com/image/fetch/w_800,c_limit,f_jpg,q_auto:good/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F16733509-56aa-4294-8542-d66050415c9a_3052x2181.png",
+  "reviewed": {
+   "title": "Cross-Screen Attention Index: The First Measurement of the Whole Viewer",
+   "companies": [
+    "comscore",
+    "nielsen",
+    "meta",
+    "netflix",
+    "disney"
+   ],
+   "sectors": [
+    "Advertising",
+    "Social/Creator"
+   ]
+  }
  },
  {
   "slug": "the-world-cup-and-the-overlap",
@@ -1110,7 +1711,18 @@
    "argentina",
    "world cup"
   ],
-  "preview": ""
+  "preview": "",
+  "image": "https://substackcdn.com/image/fetch/w_800,c_limit,f_jpg,q_auto:good/https%3A%2F%2Fsubstack-video.s3.amazonaws.com%2Fvideo_upload%2Fpost%2F201458693%2Fd30c590f-6788-4694-a6a9-c35cccdfb9d4%2Ftranscoded-228182.png",
+  "reviewed": {
+   "title": "The World Cup & The Overlap",
+   "companies": [
+    "FIFA"
+   ],
+   "sectors": [
+    "Sports Leagues",
+    "Social/Creator"
+   ]
+  }
  },
  {
   "slug": "from-the-couch-to-the-toilet-with",
@@ -1132,7 +1744,15 @@
    "SCOTT GALLOWAY",
    "staples"
   ],
-  "preview": ""
+  "preview": "",
+  "image": "https://substackcdn.com/image/fetch/w_800,c_limit,f_jpg,q_auto:good/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2Fee5f0678-e6a9-4411-9cfe-9a2c640eb124_3052x2181.png",
+  "reviewed": {
+   "title": "From the Couch to the Toilet (with Scott Galloway)",
+   "companies": [],
+   "sectors": [
+    "Advertising"
+   ]
+  }
  },
  {
   "slug": "m-and-a-mania-force-for-good-or-path",
@@ -1151,7 +1771,19 @@
    "M&A",
    "ellison"
   ],
-  "preview": ""
+  "preview": "",
+  "image": "https://substackcdn.com/image/fetch/w_800,c_limit,f_jpg,q_auto:good/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F814f2a85-faf7-4d9f-98d0-0915c0e899e8_3052x2181.png",
+  "reviewed": {
+   "title": "M&A Mania: Force for Good or Path to Destruction?",
+   "companies": [
+    "paramount-skydance",
+    "mount-bros-sept-26",
+    "wbd"
+   ],
+   "sectors": [
+    "Studio"
+   ]
+  }
  },
  {
   "slug": "the-uk-invasion",
@@ -1170,7 +1802,18 @@
    "world cup",
    "ITV"
   ],
-  "preview": ""
+  "preview": "",
+  "image": "https://substackcdn.com/image/fetch/w_800,c_limit,f_jpg,q_auto:good/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2Fcb86c3ce-3ccf-43e8-ae27-6076dd442e43_3052x2181.png",
+  "reviewed": {
+   "title": "The UK Invasion",
+   "companies": [
+    "itv",
+    "alphabet"
+   ],
+   "sectors": [
+    "Content Platform"
+   ]
+  }
  },
  {
   "slug": "youtube-filmmakers-yindie-film",
@@ -1190,7 +1833,19 @@
    "obsession",
    "indie film"
   ],
-  "preview": ""
+  "preview": "",
+  "image": "https://substackcdn.com/image/fetch/w_800,c_limit,f_jpg,q_auto:good/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F2c0760a3-b409-4841-9f05-5cbfc0b68f38_3032x2165.png",
+  "reviewed": {
+   "title": "YouTube + Filmmakers = Yindie Film",
+   "companies": [
+    "alphabet"
+   ],
+   "sectors": [
+    "Studio",
+    "Exhibition",
+    "Social/Creator"
+   ]
+  }
  },
  {
   "slug": "ai-artists-future-of-kids-entertainment",
@@ -1207,7 +1862,16 @@
    "youtube",
    "kids"
   ],
-  "preview": ""
+  "preview": "",
+  "image": "https://substackcdn.com/image/fetch/w_800,c_limit,f_jpg,q_auto:good/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2Ff5f0837f-4efd-451d-b312-5e0ad8a892d7_3052x2181.png",
+  "reviewed": {
+   "title": "AI + Artists = Future of Kids Entertainment",
+   "companies": [],
+   "sectors": [
+    "AI",
+    "Studio"
+   ]
+  }
  },
  {
   "slug": "colbert-was-profitable",
@@ -1226,7 +1890,18 @@
    "paramounnt",
    "bari weiss"
   ],
-  "preview": ""
+  "preview": "",
+  "image": "https://substackcdn.com/image/fetch/w_800,c_limit,f_jpg,q_auto:good/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2Fb01ef0fe-2b93-4b40-aec7-e4dbe0e15252_3052x2181.png",
+  "reviewed": {
+   "title": "Colbert Was Profitable",
+   "companies": [
+    "paramount-skydance",
+    "mount-bros-sept-26"
+   ],
+   "sectors": [
+    "Studio"
+   ]
+  }
  },
  {
   "slug": "upfront-recap-with-mike-shields",
@@ -1237,7 +1912,15 @@
   "access": "paid",
   "kind": "article",
   "tags": [],
-  "preview": ""
+  "preview": "",
+  "image": "https://substackcdn.com/image/fetch/w_800,c_limit,f_jpg,q_auto:good/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F9f35d7b8-b668-4335-8e20-1dd1c17d214b_3304x2314.png",
+  "reviewed": {
+   "title": "Upfront Recap with Mike Shields",
+   "companies": [],
+   "sectors": [
+    "Advertising"
+   ]
+  }
  },
  {
   "slug": "the-upfront-goes-to-the-toilet",
@@ -1248,7 +1931,15 @@
   "access": "paid",
   "kind": "article",
   "tags": [],
-  "preview": ""
+  "preview": "",
+  "image": "https://substackcdn.com/image/fetch/w_800,c_limit,f_jpg,q_auto:good/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F08683654-337d-40ae-bf40-461c129a2dfb_3304x2314.png",
+  "reviewed": {
+   "title": "The 2026 Upfront Goes to the Toilet 🧻",
+   "companies": [],
+   "sectors": [
+    "Advertising"
+   ]
+  }
  },
  {
   "slug": "the-original-talent-competition",
@@ -1265,7 +1956,17 @@
    "eurovision song contest",
    "american idol"
   ],
-  "preview": ""
+  "preview": "",
+  "image": "https://substackcdn.com/image/fetch/w_800,c_limit,f_jpg,q_auto:good/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F06fdb12c-2186-44b5-b473-06c9d90a7d70_3304x2314.png",
+  "reviewed": {
+   "title": "The Original Talent Competition",
+   "companies": [
+    "alphabet"
+   ],
+   "sectors": [
+    "PSM"
+   ]
+  }
  },
  {
   "slug": "fan-investors",
@@ -1281,7 +1982,13 @@
    "independent film",
    "film financing"
   ],
-  "preview": ""
+  "preview": "",
+  "image": "https://substackcdn.com/image/fetch/w_800,c_limit,f_jpg,q_auto:good/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2Fcc3df7f7-77f4-4c67-9cca-880bbf043687_3291x2297.png",
+  "reviewed": {
+   "title": "Fuck the Yachts Follow the Fans",
+   "companies": [],
+   "sectors": []
+  }
  },
  {
   "slug": "creator-is-a-job-motherfcker",
@@ -1298,7 +2005,15 @@
    "netflix",
    "MEDIA UNIVERSE MAP"
   ],
-  "preview": ""
+  "preview": "",
+  "image": "https://substackcdn.com/image/fetch/w_800,c_limit,f_jpg,q_auto:good/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F1916c732-3dc8-4578-9c03-bd5066f2aa5e_3304x2314.png",
+  "reviewed": {
+   "title": "\"Creator\" Is a Job, Motherf*cker",
+   "companies": [],
+   "sectors": [
+    "Social/Creator"
+   ]
+  }
  },
  {
   "slug": "good-sports-vs-bad-sports",
@@ -1320,7 +2035,15 @@
    "google",
    "netflix"
   ],
-  "preview": ""
+  "preview": "",
+  "image": "https://substackcdn.com/image/fetch/w_800,c_limit,f_jpg,q_auto:good/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F10bcdacc-6ba7-4c7a-80df-826ae9eeb8f2_3304x2314.png",
+  "reviewed": {
+   "title": "Good Sports vs Bad Sports",
+   "companies": [],
+   "sectors": [
+    "Sports Leagues"
+   ]
+  }
  },
  {
   "slug": "ai-the-kids",
@@ -1340,7 +2063,18 @@
    "google",
    "claud"
   ],
-  "preview": ""
+  "preview": "",
+  "image": "https://substackcdn.com/image/fetch/w_800,c_limit,f_jpg,q_auto:good/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2Fef57af16-d990-4360-bd56-d686f80bbc1b_3304x2314.png",
+  "reviewed": {
+   "title": "AI + The Kids",
+   "companies": [
+    "open-ai",
+    "antrhopic"
+   ],
+   "sectors": [
+    "AI"
+   ]
+  }
  },
  {
   "slug": "love-island-and-news",
@@ -1360,7 +2094,19 @@
    "TF1",
    "ITV"
   ],
-  "preview": ""
+  "preview": "",
+  "image": "https://substackcdn.com/image/fetch/w_800,c_limit,f_jpg,q_auto:good/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2Fbda4418c-6c61-4351-8a49-106a7dd7176f_3288x2295.png",
+  "reviewed": {
+   "title": "Love Island & the News",
+   "companies": [
+    "tf1",
+    "itv"
+   ],
+   "sectors": [
+    "Studio",
+    "Content Platform"
+   ]
+  }
  },
  {
   "slug": "the-microdrama-invasion",
@@ -1376,7 +2122,15 @@
    "microdramas",
    "microdrama"
   ],
-  "preview": ""
+  "preview": "",
+  "image": "https://substackcdn.com/image/fetch/w_800,c_limit,f_jpg,q_auto:good/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F6f9cb80a-4c66-4061-9ee6-87eeeb24c62f_3304x2314.png",
+  "reviewed": {
+   "title": "The Microdrama Invasion",
+   "companies": [],
+   "sectors": [
+    "Social/Creator"
+   ]
+  }
  },
  {
   "slug": "next-gen-audiences",
@@ -1400,7 +2154,15 @@
    "netflix",
    "tiktok"
   ],
-  "preview": ""
+  "preview": "",
+  "image": "https://substackcdn.com/image/fetch/w_800,c_limit,f_jpg,q_auto:good/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F9ee4f1d0-d4a7-4e61-8d7b-908214f5d788_3304x2314.png",
+  "reviewed": {
+   "title": "Next Generation Audiences: Brand New Research!",
+   "companies": [],
+   "sectors": [
+    "Social/Creator"
+   ]
+  }
  },
  {
   "slug": "why-cant-tv-fcking-measure-itself",
@@ -1418,7 +2180,15 @@
    "CTV",
    "europe"
   ],
-  "preview": ""
+  "preview": "",
+  "image": "https://substackcdn.com/image/fetch/w_800,c_limit,f_jpg,q_auto:good/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F5120fb92-4ec5-42a8-a0d4-6862375afde9_3304x2314.png",
+  "reviewed": {
+   "title": "Why Can't TV F*cking Measure Itself?",
+   "companies": [],
+   "sectors": [
+    "Advertising"
+   ]
+  }
  },
  {
   "slug": "kids-content-landscape",
@@ -1438,7 +2208,15 @@
    "parents",
    "kids"
   ],
-  "preview": ""
+  "preview": "",
+  "image": "https://substackcdn.com/image/fetch/w_800,c_limit,f_jpg,q_auto:good/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F5350bbd0-46be-4997-8e93-f4045318ddb2_1206x907.jpeg",
+  "reviewed": {
+   "title": "It's 10PM, Do You Know What Your Kids Are Watching?",
+   "companies": [
+    "alphabet"
+   ],
+   "sectors": []
+  }
  },
  {
   "slug": "forks-foxes-fans-and-the-future",
@@ -1462,7 +2240,23 @@
    "netflix",
    "ITV"
   ],
-  "preview": ""
+  "preview": "",
+  "image": "https://substackcdn.com/image/fetch/w_800,c_limit,f_jpg,q_auto:good/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2Ff180c0c4-b24b-4762-81cf-16786e092d24_3304x2314.png",
+  "reviewed": {
+   "title": "Forks, Foxes, Fans, and the Future",
+   "companies": [
+    "fox",
+    "paramount-skydance",
+    "mount-bros-sept-26",
+    "disney",
+    "netflix",
+    "bbc"
+   ],
+   "sectors": [
+    "Studio",
+    "PSM"
+   ]
+  }
  },
  {
   "slug": "bundle-or-get-bundled",
@@ -1477,7 +2271,13 @@
    "SUBSCRIPTIONS",
    "subscription"
   ],
-  "preview": ""
+  "preview": "",
+  "image": "https://substackcdn.com/image/fetch/w_800,c_limit,f_jpg,q_auto:good/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F96451d84-8a24-4806-a758-ae5696f2f8f7_3304x2314.png",
+  "reviewed": {
+   "title": "Bundle or Get Bundled",
+   "companies": [],
+   "sectors": []
+  }
  },
  {
   "slug": "the-map-forks",
@@ -1495,7 +2295,21 @@
    "paramount",
    "netflix"
   ],
-  "preview": ""
+  "preview": "",
+  "image": "https://substackcdn.com/image/fetch/w_800,c_limit,f_jpg,q_auto:good/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2Fceffaf96-b802-40d1-aba8-f49ba00047b6_3286x2254.jpeg",
+  "reviewed": {
+   "title": "The Map Forks",
+   "companies": [
+    "wbd",
+    "mount-bros-sept-26",
+    "paramount-skydance",
+    "fox",
+    "netflix"
+   ],
+   "sectors": [
+    "Studio"
+   ]
+  }
  },
  {
   "slug": "making-a-hit-podcast",
@@ -1515,7 +2329,17 @@
    "apple",
    "podcasting"
   ],
-  "preview": ""
+  "preview": "",
+  "image": "https://substackcdn.com/image/fetch/w_800,c_limit,f_jpg,q_auto:good/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2Fc56c5be5-4984-4513-921f-e395a6e0c75f_3304x2314.png",
+  "reviewed": {
+   "title": "Making a Hit Podcast",
+   "companies": [
+    "spotify"
+   ],
+   "sectors": [
+    "Audio"
+   ]
+  }
  },
  {
   "slug": "audience-community",
@@ -1535,7 +2359,15 @@
    "youtube",
    "marketing"
   ],
-  "preview": ""
+  "preview": "",
+  "image": "https://substackcdn.com/image/fetch/w_800,c_limit,f_jpg,q_auto:good/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F62156fed-35f4-4cc5-aa59-edad63187550_3309x2314.png",
+  "reviewed": {
+   "title": "Community > Audience",
+   "companies": [],
+   "sectors": [
+    "Social/Creator"
+   ]
+  }
  },
  {
   "slug": "ai-is-my-editor-now",
@@ -1551,7 +2383,15 @@
    "AI",
    "editing"
   ],
-  "preview": ""
+  "preview": "",
+  "image": "https://substackcdn.com/image/fetch/w_800,c_limit,f_jpg,q_auto:good/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2Fda0433b5-4646-4f29-9402-f39b97589914_3602x2401.png",
+  "reviewed": {
+   "title": "AI is My Editor Now?",
+   "companies": [],
+   "sectors": [
+    "AI"
+   ]
+  }
  },
  {
   "slug": "how-advertisers-are-stupid",
@@ -1573,7 +2413,15 @@
    "TV",
    "marketing"
   ],
-  "preview": ""
+  "preview": "",
+  "image": "https://substackcdn.com/image/fetch/w_800,c_limit,f_jpg,q_auto:good/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F479ae437-726f-462c-9b33-36a6e52952d1_3304x2314.png",
+  "reviewed": {
+   "title": "How Advertisers Are Stupid",
+   "companies": [],
+   "sectors": [
+    "Advertising"
+   ]
+  }
  },
  {
   "slug": "the-power-of-sidemen",
@@ -1590,7 +2438,18 @@
    "youtube",
    "netflix"
   ],
-  "preview": ""
+  "preview": "",
+  "image": "https://substackcdn.com/image/fetch/w_800,c_limit,f_jpg,q_auto:good/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2Fa89b5aec-9ffe-4c82-8938-84c5f98e1583_2970x1984.png",
+  "reviewed": {
+   "title": "The Power of Sidemen",
+   "companies": [
+    "alphabet",
+    "netflix"
+   ],
+   "sectors": [
+    "Social/Creator"
+   ]
+  }
  },
  {
   "slug": "the-great-measurement-gaslight",
@@ -1610,7 +2469,17 @@
    "media rating counsil",
    "MRC"
   ],
-  "preview": ""
+  "preview": "",
+  "image": "https://substackcdn.com/image/fetch/w_800,c_limit,f_jpg,q_auto:good/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F5f27d78b-39ff-435e-b9d8-4beedb99297c_2607x1989.png",
+  "reviewed": {
+   "title": "The Great Measurement Gaslight",
+   "companies": [
+    "nielsen"
+   ],
+   "sectors": [
+    "Advertising"
+   ]
+  }
  },
  {
   "slug": "inside-ellisons-mind",
@@ -1630,7 +2499,19 @@
    "China",
    "Saudis"
   ],
-  "preview": ""
+  "preview": "",
+  "image": "https://substackcdn.com/image/fetch/w_800,c_limit,f_jpg,q_auto:good/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2Fa2b9b54c-3963-4e34-8129-87b7b15ded96_2970x1984.png",
+  "reviewed": {
+   "title": "Inside Ellison's Mind",
+   "companies": [
+    "wbd",
+    "mount-bros-sept-26",
+    "paramount-skydance"
+   ],
+   "sectors": [
+    "Studio"
+   ]
+  }
  },
  {
   "slug": "the-correction-is-coming",
@@ -1651,7 +2532,13 @@
    "trump",
    "layoffs"
   ],
-  "preview": ""
+  "preview": "",
+  "image": "https://substackcdn.com/image/fetch/w_800,c_limit,f_jpg,q_auto:good/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F34f94a8c-e83a-478c-92a6-560898c0d2d1_2970x1984.png",
+  "reviewed": {
+   "title": "The Great Career Correction",
+   "companies": [],
+   "sectors": []
+  }
  },
  {
   "slug": "earnings-results-for-versant-canal",
@@ -1671,7 +2558,22 @@
    "versant",
    "ITV"
   ],
-  "preview": ""
+  "preview": "",
+  "image": "https://substackcdn.com/image/fetch/w_800,c_limit,f_jpg,q_auto:good/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2Ffc0bebbb-85c5-4e8e-b9dc-80d590071bb1_2970x1984.png",
+  "reviewed": {
+   "title": "Earnings results for Versant, Canal+, ITV, and Banijay - plus a French lesson!",
+   "companies": [
+    "versant",
+    "canal-convert-to-usd",
+    "itv",
+    "banijay-convert-to-usd",
+    "comcast"
+   ],
+   "sectors": [
+    "Content Platform",
+    "Studio"
+   ]
+  }
  },
  {
   "slug": "adult-education",
@@ -1690,7 +2592,13 @@
    "marketing",
    "deterministic"
   ],
-  "preview": ""
+  "preview": "",
+  "image": "https://substackcdn.com/image/fetch/w_800,c_limit,f_jpg,q_auto:good/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F2a6e4f0c-7d23-4455-bad8-cbba4d51e070_2970x1984.png",
+  "reviewed": {
+   "title": "Adult Education",
+   "companies": [],
+   "sectors": []
+  }
  },
  {
   "slug": "please-look-up",
@@ -1710,7 +2618,13 @@
    "netflix",
    "MIPCOM"
   ],
-  "preview": ""
+  "preview": "",
+  "image": "https://substackcdn.com/image/fetch/w_800,c_limit,f_jpg,q_auto:good/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2Fbb1ec690-1e64-4ff0-ad27-c215bff3c6a7_3304x2314.png",
+  "reviewed": {
+   "title": "Please, Look Up!",
+   "companies": [],
+   "sectors": []
+  }
  },
  {
   "slug": "itvs-zoo-keeper",
@@ -1721,7 +2635,17 @@
   "access": "paid",
   "kind": "article",
   "tags": [],
-  "preview": ""
+  "preview": "",
+  "image": "https://substackcdn.com/image/fetch/w_800,c_limit,f_jpg,q_auto:good/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F53df7ed1-e28b-4ce0-99e2-f137f79d5d1d_2970x1984.png",
+  "reviewed": {
+   "title": "ITV's Zoo Keeper",
+   "companies": [
+    "itv"
+   ],
+   "sectors": [
+    "Content Platform"
+   ]
+  }
  },
  {
   "slug": "evan-shapiro-on-best-of-substack",
@@ -1732,7 +2656,17 @@
   "access": "free",
   "kind": "podcast",
   "tags": [],
-  "preview": ""
+  "preview": "",
+  "image": "https://substackcdn.com/image/fetch/w_800,c_limit,f_jpg,q_auto:good/https%3A%2F%2Fsubstack-video.s3.amazonaws.com%2Fvideo_upload%2Fpost%2F189922407%2Ff9dfb570-c259-4f00-a44c-ddaeb2febd93%2Ftranscoded-00001.png",
+  "reviewed": {
+   "title": "Evan Shapiro on Best of Substack",
+   "companies": [
+    "substack"
+   ],
+   "sectors": [
+    "Publishing"
+   ]
+  }
  },
  {
   "slug": "change-or-die",
@@ -1757,7 +2691,19 @@
    "boomers",
    "BBC NEws"
   ],
-  "preview": ""
+  "preview": "",
+  "image": "https://substackcdn.com/image/fetch/w_800,c_limit,f_jpg,q_auto:good/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F64d930fe-b8b3-4d12-b4e0-fccf4e019a71_2970x1984.png",
+  "reviewed": {
+   "title": "Change or Die",
+   "companies": [
+    "bbc",
+    "alphabet",
+    "bytedance"
+   ],
+   "sectors": [
+    "Social/Creator"
+   ]
+  }
  },
  {
   "slug": "substack-live-paramount-disco-bros",
@@ -1768,7 +2714,18 @@
   "access": "free",
   "kind": "podcast",
   "tags": [],
-  "preview": ""
+  "preview": "",
+  "image": "https://substackcdn.com/image/fetch/w_800,c_limit,f_jpg,q_auto:good/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2Fcc0b44cf-cad2-44b4-97aa-d08933bf99ca_2970x1984.png",
+  "reviewed": {
+   "title": "Substack Live: Paramount + Disco Bros!",
+   "companies": [
+    "paramount-skydance",
+    "mount-bros-sept-26"
+   ],
+   "sectors": [
+    "Studio"
+   ]
+  }
  },
  {
   "slug": "uk-tv-a-diagnosis",
@@ -1787,7 +2744,20 @@
    "youtube",
    "BARB"
   ],
-  "preview": ""
+  "preview": "",
+  "image": "https://substackcdn.com/image/fetch/w_800,c_limit,f_jpg,q_auto:good/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2Fd614ccd9-0811-4396-ae36-f495d7ca9861_2970x1984.png",
+  "reviewed": {
+   "title": "UK TV: A Diagnosis",
+   "companies": [
+    "bbc",
+    "itv",
+    "channel-4"
+   ],
+   "sectors": [
+    "PSM",
+    "Content Platform"
+   ]
+  }
  },
  {
   "slug": "netflix-is-out-of-ideas",
@@ -1805,7 +2775,21 @@
    "paramounnt",
    "netflix"
   ],
-  "preview": ""
+  "preview": "",
+  "image": "https://substackcdn.com/image/fetch/w_800,c_limit,f_jpg,q_auto:good/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2Fef68bd7c-d1c4-46a7-9605-11463194bf00_2970x1984.png",
+  "reviewed": {
+   "title": "Netflix is out of ideas",
+   "companies": [
+    "netflix",
+    "wbd",
+    "mount-bros-sept-26",
+    "paramount-skydance",
+    "pinterest"
+   ],
+   "sectors": [
+    "Studio"
+   ]
+  }
  },
  {
   "slug": "one-hour-of-tv",
@@ -1822,7 +2806,15 @@
    "youtube",
    "kids"
   ],
-  "preview": ""
+  "preview": "",
+  "image": "https://substackcdn.com/image/fetch/w_800,c_limit,f_jpg,q_auto:good/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2Fcc052da7-de43-4575-a478-49da5c129b0f_2970x1984.png",
+  "reviewed": {
+   "title": "One Hour of TV",
+   "companies": [
+    "alphabet"
+   ],
+   "sectors": []
+  }
  },
  {
   "slug": "earnings-live-on-demand",
@@ -1841,7 +2833,21 @@
    "spotify",
    "roblox"
   ],
-  "preview": ""
+  "preview": "",
+  "image": "https://substackcdn.com/image/fetch/w_800,c_limit,f_jpg,q_auto:good/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F4d3ef35d-83a3-4c86-8c28-437bf28c277e_2970x1984.png",
+  "reviewed": {
+   "title": "Earnings Live! (On Demand)",
+   "companies": [
+    "amazon",
+    "sony",
+    "nintendo",
+    "roblox",
+    "spotify"
+   ],
+   "sectors": [
+    "Gaming"
+   ]
+  }
  },
  {
   "slug": "microdrama-o-rama",
@@ -1864,7 +2870,22 @@
    "tiktok",
    "reelshort"
   ],
-  "preview": ""
+  "preview": "",
+  "image": "https://substackcdn.com/image/fetch/w_800,c_limit,f_jpg,q_auto:good/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2Fcc99c777-582b-401c-8dca-e7d9eb23929d_3304x2314.png",
+  "reviewed": {
+   "title": "Microdrama-O-Rama",
+   "companies": [
+    "reelshort",
+    "netflix",
+    "meta",
+    "bytedance",
+    "alphabet"
+   ],
+   "sectors": [
+    "Social/Creator",
+    "Content Platform"
+   ]
+  }
  },
  {
   "slug": "4q-earnings-livestream-recorded",
@@ -1883,7 +2904,13 @@
    "netflix",
    "tiktok"
   ],
-  "preview": ""
+  "preview": "",
+  "image": "https://substackcdn.com/image/fetch/w_800,c_limit,f_jpg,q_auto:good/https%3A%2F%2Fsubstackcdn.com%2Fimage%2Ffetch%2F%24s_!CjVz!%2Cf_auto%2Cq_auto%3Agood%2Cfl_progressive%3Asteep%2Fhttps%253A%252F%252Fsubstack-post-media.s3.amazonaws.com%252Fpublic%252Fimages%252Fcade0f3e-4999-467c-8969-74afa39d1c74_4471x2390.png",
+  "reviewed": {
+   "title": "4Q Earnings Livestream - Recorded!",
+   "companies": [],
+   "sectors": []
+  }
  },
  {
   "slug": "worlds-collide",
@@ -1906,7 +2933,22 @@
    "google",
    "tiktok"
   ],
-  "preview": ""
+  "preview": "",
+  "image": "https://substackcdn.com/image/fetch/w_800,c_limit,f_jpg,q_auto:good/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F64c3b544-aa1f-44b4-9550-46cf4e6251c5_3304x2314.png",
+  "reviewed": {
+   "title": "A Whole New World",
+   "companies": [
+    "wbd",
+    "mount-bros-sept-26",
+    "disney",
+    "paramount-skydance",
+    "meta"
+   ],
+   "sectors": [
+    "Studio",
+    "Social/Creator"
+   ]
+  }
  },
  {
   "slug": "the-new-new-news",
@@ -1928,7 +2970,13 @@
    "don lemon",
    "Minneapolis"
   ],
-  "preview": ""
+  "preview": "",
+  "image": "https://substackcdn.com/image/fetch/w_800,c_limit,f_jpg,q_auto:good/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2Feca08003-7811-40e4-b86a-2e64ce2d208f_2970x1984.png",
+  "reviewed": {
+   "title": "The New, New News",
+   "companies": [],
+   "sectors": []
+  }
  },
  {
   "slug": "creators-take-stock",
@@ -1947,7 +2995,20 @@
    "apple",
    "netflix"
   ],
-  "preview": ""
+  "preview": "",
+  "image": "https://substackcdn.com/image/fetch/w_800,c_limit,f_jpg,q_auto:good/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F0100e682-a219-4d9d-94ec-49ea2195a15d_2970x1984.png",
+  "reviewed": {
+   "title": "Creators Take Stock",
+   "companies": [
+    "meta",
+    "microsoft",
+    "apple",
+    "netflix"
+   ],
+   "sectors": [
+    "Social/Creator"
+   ]
+  }
  },
  {
   "slug": "disneys-missing-1-billion",
@@ -1965,7 +3026,17 @@
    "youtube",
    "PBS"
   ],
-  "preview": ""
+  "preview": "",
+  "image": "https://substackcdn.com/image/fetch/w_800,c_limit,f_jpg,q_auto:good/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F091ce110-18c4-447a-a74a-52f06f517f95_3304x2314.png",
+  "reviewed": {
+   "title": "Disney's Missing $1 Billion",
+   "companies": [
+    "disney"
+   ],
+   "sectors": [
+    "Studio"
+   ]
+  }
  },
  {
   "slug": "netflix-v-paramount",
@@ -1985,7 +3056,21 @@
    "netflix",
    "germany"
   ],
-  "preview": ""
+  "preview": "",
+  "image": "https://substackcdn.com/image/fetch/w_800,c_limit,f_jpg,q_auto:good/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F596e7d2f-59bd-4808-adc9-f16938e4ec5e_2970x1984.png",
+  "reviewed": {
+   "title": "Netflix v Paramount",
+   "companies": [
+    "netflix",
+    "paramount-skydance",
+    "mount-bros-sept-26",
+    "alphabet",
+    "apple"
+   ],
+   "sectors": [
+    "Studio"
+   ]
+  }
  },
  {
   "slug": "an-earnings-season-score-card",
@@ -2015,7 +3100,19 @@
    "ellison",
    "netflix"
   ],
-  "preview": ""
+  "preview": "",
+  "image": "https://substackcdn.com/image/fetch/w_800,c_limit,f_jpg,q_auto:good/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F32d12b0a-5e20-4116-900e-2aa051e06b79_2970x1984.png",
+  "reviewed": {
+   "title": "An Earnings Season Score Card",
+   "companies": [
+    "alphabet",
+    "meta",
+    "netflix",
+    "amazon",
+    "microsoft"
+   ],
+   "sectors": []
+  }
  },
  {
   "slug": "medias-dark-ages",
@@ -2033,7 +3130,13 @@
    "CES",
    "TV"
   ],
-  "preview": ""
+  "preview": "",
+  "image": "https://substackcdn.com/image/fetch/w_800,c_limit,f_jpg,q_auto:good/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2Fa43ce0cb-3e94-4b1c-bcb4-8beb36666e9a_2970x1984.png",
+  "reviewed": {
+   "title": "Media's Dark Ages",
+   "companies": [],
+   "sectors": []
+  }
  },
  {
   "slug": "how-google-beat-apple",
@@ -2052,7 +3155,20 @@
    "apple",
    "google"
   ],
-  "preview": ""
+  "preview": "",
+  "image": "https://substackcdn.com/image/fetch/w_800,c_limit,f_jpg,q_auto:good/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F36a0e6e7-50f1-410d-a3e4-a243065f3cbc_2974x1984.png",
+  "reviewed": {
+   "title": "How Google Beat Apple",
+   "companies": [
+    "alphabet",
+    "apple",
+    "open-ai",
+    "nvidia"
+   ],
+   "sectors": [
+    "AI"
+   ]
+  }
  },
  {
   "slug": "who-wins-2026",
@@ -2067,7 +3183,13 @@
    "CES",
    "M&A"
   ],
-  "preview": ""
+  "preview": "",
+  "image": "https://substackcdn.com/image/fetch/w_800,c_limit,f_jpg,q_auto:good/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F8682a58e-562b-4832-b401-949ded541fa5_2974x1984.png",
+  "reviewed": {
+   "title": "Who Wins 2026?",
+   "companies": [],
+   "sectors": []
+  }
  },
  {
   "slug": "the-2026-agenda",
@@ -2094,7 +3216,13 @@
    "meta",
    "the economy"
   ],
-  "preview": ""
+  "preview": "",
+  "image": "https://substackcdn.com/image/fetch/w_800,c_limit,f_jpg,q_auto:good/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F6630622b-9cb5-4936-a807-28b4911d6bee_2970x1984.png",
+  "reviewed": {
+   "title": "The 2026 Agenda",
+   "companies": [],
+   "sectors": []
+  }
  },
  {
   "slug": "2026-the-future-of-tv-is-here",
@@ -2120,7 +3248,17 @@
    "tubi",
    "CABLE TV"
   ],
-  "preview": ""
+  "preview": "",
+  "image": "https://substackcdn.com/image/fetch/w_800,c_limit,f_jpg,q_auto:good/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2Fe6a78023-fcd9-4e7b-988a-df540585a1b4_6000x4000.png",
+  "reviewed": {
+   "title": "2026: The Future of TV Is Here",
+   "companies": [
+    "alphabet",
+    "roku",
+    "netflix"
+   ],
+   "sectors": []
+  }
  },
  {
   "slug": "tiktok-mfer",
@@ -2137,7 +3275,16 @@
    "tiktok",
    "tiktok us"
   ],
-  "preview": ""
+  "preview": "",
+  "image": "https://substackcdn.com/image/fetch/w_800,c_limit,f_jpg,q_auto:good/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2Fb0db4cba-d6f5-449a-87b5-5c22952170b6_6000x4000.png",
+  "reviewed": {
+   "title": "TikTok MF'er",
+   "companies": [
+    "bytedance",
+    "oracle"
+   ],
+   "sectors": []
+  }
  },
  {
   "slug": "tv-on-the-frontline",
@@ -2156,7 +3303,18 @@
    "PBS",
    "documentaries"
   ],
-  "preview": ""
+  "preview": "",
+  "image": "https://substackcdn.com/image/fetch/w_800,c_limit,f_jpg,q_auto:good/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F4a1b33c5-be2d-4269-942e-0ebd4eb92597_3304x2314.png",
+  "reviewed": {
+   "title": "TV on the Frontline",
+   "companies": [
+    "pbs",
+    "alphabet"
+   ],
+   "sectors": [
+    "PSM"
+   ]
+  }
  },
  {
   "slug": "next-up-the-affinity-economy",
@@ -2178,7 +3336,22 @@
    "movies",
    "netflix"
   ],
-  "preview": ""
+  "preview": "",
+  "image": "https://substackcdn.com/image/fetch/w_800,c_limit,f_jpg,q_auto:good/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2Fcc299ed8-e00c-4c75-a038-a7fe8d66a7df_2028x1280.png",
+  "reviewed": {
+   "title": "Next Up: The Affinity Economy",
+   "companies": [
+    "netflix",
+    "comcast",
+    "wbd",
+    "mount-bros-sept-26",
+    "paramount-skydance"
+   ],
+   "sectors": [
+    "Studio",
+    "MVPD/BB"
+   ]
+  }
  },
  {
   "slug": "the-end-of-the-media-universe",
@@ -2208,7 +3381,18 @@
    "NFL",
    "netflix"
   ],
-  "preview": ""
+  "preview": "",
+  "image": "https://substackcdn.com/image/fetch/w_800,c_limit,f_jpg,q_auto:good/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2Ff9ec8015-deda-454e-9bb3-9ae1833a35fb_3304x2314.png",
+  "reviewed": {
+   "title": "The End of the Media Universe?",
+   "companies": [
+    "omnicom",
+    "ipg"
+   ],
+   "sectors": [
+    "Advertising"
+   ]
+  }
  },
  {
   "slug": "disney-openai-explained",
@@ -2228,7 +3412,19 @@
    "Marvel",
    "Sora"
   ],
-  "preview": ""
+  "preview": "",
+  "image": "https://substackcdn.com/image/fetch/w_800,c_limit,f_jpg,q_auto:good/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F77caca27-3bbd-43eb-890e-306e28aa084c_3304x2314.png",
+  "reviewed": {
+   "title": "Disney + OpenAI: Explained",
+   "companies": [
+    "disney",
+    "open-ai"
+   ],
+   "sectors": [
+    "AI",
+    "Studio"
+   ]
+  }
  },
  {
   "slug": "grading-2025",
@@ -2243,7 +3439,13 @@
    "predictions",
    "career"
   ],
-  "preview": ""
+  "preview": "",
+  "image": "https://substackcdn.com/image/fetch/w_800,c_limit,f_jpg,q_auto:good/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F5a7cf723-c910-4c69-b85b-664146beca68_3304x2314.png",
+  "reviewed": {
+   "title": "Grading 2025",
+   "companies": [],
+   "sectors": []
+  }
  },
  {
   "slug": "breaking-news",
@@ -2258,7 +3460,20 @@
    "paramount",
    "netflix"
   ],
-  "preview": ""
+  "preview": "",
+  "image": "https://substackcdn.com/image/fetch/w_800,c_limit,f_jpg,q_auto:good/https%3A%2F%2Fsubstackcdn.com%2Fimage%2Ffetch%2F%24s_!fPDx!%2Cf_auto%2Cq_auto%3Agood%2Cfl_progressive%3Asteep%2Fhttps%253A%252F%252Fsubstack-post-media.s3.amazonaws.com%252Fpublic%252Fimages%252F0f120e6c-c0dc-4ee7-9b80-dd6f54c33888_1340x1134.png",
+  "reviewed": {
+   "title": "Breaking News",
+   "companies": [
+    "wbd",
+    "mount-bros-sept-26",
+    "paramount-skydance",
+    "netflix"
+   ],
+   "sectors": [
+    "Studio"
+   ]
+  }
  },
  {
   "slug": "netflix-wbd-disney-fox",
@@ -2285,7 +3500,21 @@
    "netflix",
    "mergers and acquisitions"
   ],
-  "preview": ""
+  "preview": "",
+  "image": "https://substackcdn.com/image/fetch/w_800,c_limit,f_jpg,q_auto:good/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2Fb84765b6-0f9c-417d-a040-dc48146e23a7_3304x2314.png",
+  "reviewed": {
+   "title": "Netflix + WBD = Disney + Fox",
+   "companies": [
+    "netflix",
+    "wbd",
+    "mount-bros-sept-26",
+    "disney",
+    "fox"
+   ],
+   "sectors": [
+    "Studio"
+   ]
+  }
  },
  {
   "slug": "breaking-egos",
@@ -2301,7 +3530,20 @@
    "netflix",
    "mergers and acquisitions"
   ],
-  "preview": ""
+  "preview": "",
+  "image": "https://substackcdn.com/image/fetch/w_800,c_limit,f_jpg,q_auto:good/https%3A%2F%2Fsubstackcdn.com%2Fimage%2Ffetch%2F%24s_!5HAT!%2Cf_auto%2Cq_auto%3Agood%2Cfl_progressive%3Asteep%2Fhttps%253A%252F%252Fsubstack-post-media.s3.amazonaws.com%252Fpublic%252Fimages%252F6679a577-ff34-41bc-bf7e-28b8efd61b60_2188x2075.png",
+  "reviewed": {
+   "title": "Breaking: Egos",
+   "companies": [
+    "netflix",
+    "wbd",
+    "mount-bros-sept-26",
+    "paramount-skydance"
+   ],
+   "sectors": [
+    "Studio"
+   ]
+  }
  },
  {
   "slug": "fandom-audience",
@@ -2317,7 +3559,18 @@
    "youtube",
    "facebook"
   ],
-  "preview": ""
+  "preview": "",
+  "image": "https://substackcdn.com/image/fetch/w_800,c_limit,f_jpg,q_auto:good/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2Fa366394b-c98c-4abe-a925-b18ceb095ee8_3304x2314.png",
+  "reviewed": {
+   "title": "Fandom > Audience",
+   "companies": [
+    "alphabet",
+    "meta"
+   ],
+   "sectors": [
+    "Social/Creator"
+   ]
+  }
  },
  {
   "slug": "youtube-is-tv",
@@ -2346,7 +3599,20 @@
    "youtube",
    "2025"
   ],
-  "preview": ""
+  "preview": "",
+  "image": "https://substackcdn.com/image/fetch/w_800,c_limit,f_jpg,q_auto:good/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2Fa8289b1a-30a2-47de-9728-3e3fc80685c0_3304x2314.png",
+  "reviewed": {
+   "title": "YouTube Is TV...",
+   "companies": [
+    "alphabet",
+    "netflix",
+    "disney"
+   ],
+   "sectors": [
+    "Social/Creator",
+    "Advertising"
+   ]
+  }
  },
  {
   "slug": "bbc-youtube-fandom",
@@ -2364,7 +3630,18 @@
    "fandom",
    "MIPCOM"
   ],
-  "preview": ""
+  "preview": "",
+  "image": "https://substackcdn.com/image/fetch/w_800,c_limit,f_jpg,q_auto:good/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F16876383-27c4-4fb6-8fe4-4c5aad969090_3304x2314.png",
+  "reviewed": {
+   "title": "BBC + YouTube = Fandom",
+   "companies": [
+    "bbc",
+    "alphabet"
+   ],
+   "sectors": [
+    "PSM"
+   ]
+  }
  },
  {
   "slug": "death-by-ego",
@@ -2385,7 +3662,18 @@
    "netflix",
    "CABLE TV"
   ],
-  "preview": ""
+  "preview": "",
+  "image": "https://substackcdn.com/image/fetch/w_800,c_limit,f_jpg,q_auto:good/https%3A%2F%2Fsubstackcdn.com%2Fimage%2Ffetch%2F%24s_!hoqW!%2Cf_auto%2Cq_auto%3Agood%2Cfl_progressive%3Asteep%2Fhttps%253A%252F%252Fsubstack-post-media.s3.amazonaws.com%252Fpublic%252Fimages%252Fda5784a9-67fd-4949-8b6a-e31ae74e2a98_4344x3710.png",
+  "reviewed": {
+   "title": "Death by Ego",
+   "companies": [
+    "comcast",
+    "netflix"
+   ],
+   "sectors": [
+    "MVPD/BB"
+   ]
+  }
  },
  {
   "slug": "flying-the-phandom-phlag",
@@ -2403,7 +3691,17 @@
    "fandom",
    "NFL"
   ],
-  "preview": ""
+  "preview": "",
+  "image": "https://substackcdn.com/image/fetch/w_800,c_limit,f_jpg,q_auto:good/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F9497ed3e-0049-4cc6-b971-c65340ac9092_3304x2314.png",
+  "reviewed": {
+   "title": "Flying the Phandom Phlag",
+   "companies": [
+    "nfl"
+   ],
+   "sectors": [
+    "Sports Leagues"
+   ]
+  }
  },
  {
   "slug": "the-future-of-content",
@@ -2423,7 +3721,13 @@
    "Content",
    "MIPCOM"
   ],
-  "preview": ""
+  "preview": "",
+  "image": "https://substackcdn.com/image/fetch/w_800,c_limit,f_jpg,q_auto:good/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2Fdb6066b6-38e8-4b78-8058-3816c939ef22_3304x2314.png",
+  "reviewed": {
+   "title": "The Future of Content",
+   "companies": [],
+   "sectors": []
+  }
  },
  {
   "slug": "tubi-creators-zag",
@@ -2440,7 +3744,18 @@
    "FAST",
    "movies"
   ],
-  "preview": ""
+  "preview": "",
+  "image": "https://substackcdn.com/image/fetch/w_800,c_limit,f_jpg,q_auto:good/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F34d3e987-fedc-42c1-acdf-173d41582420_3300x2314.png",
+  "reviewed": {
+   "title": "Tubi + Creators = Zag",
+   "companies": [
+    "fox"
+   ],
+   "sectors": [
+    "Studio",
+    "Social/Creator"
+   ]
+  }
  },
  {
   "slug": "the-movies-will-be-revolutionized",
@@ -2460,7 +3775,16 @@
    "independent film",
    "hollywood"
   ],
-  "preview": ""
+  "preview": "",
+  "image": "https://substackcdn.com/image/fetch/w_800,c_limit,f_jpg,q_auto:good/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F70ef21e1-e895-47ea-918e-7d9454d9bbfa_3284x2294.png",
+  "reviewed": {
+   "title": "The Movies Will Be Revolutionized",
+   "companies": [],
+   "sectors": [
+    "Studio",
+    "Exhibition"
+   ]
+  }
  },
  {
   "slug": "the-affinity-economy",
@@ -2476,7 +3800,15 @@
    "creator economy",
    "youtube"
   ],
-  "preview": ""
+  "preview": "",
+  "image": "https://substackcdn.com/image/fetch/w_800,c_limit,f_jpg,q_auto:good/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F84343cfc-d02e-4814-a8d9-38b16c57ddfb_3300x2314.png",
+  "reviewed": {
+   "title": "The Affinity Economy",
+   "companies": [],
+   "sectors": [
+    "Social/Creator"
+   ]
+  }
  },
  {
   "slug": "so-youve-been-laid-off",
@@ -2497,7 +3829,13 @@
    "layoffs",
    "job hunt"
   ],
-  "preview": ""
+  "preview": "",
+  "image": "https://substackcdn.com/image/fetch/w_800,c_limit,f_jpg,q_auto:good/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F8036fed7-68a7-45cb-80d8-cd7e6ae3606c_3304x2314.png",
+  "reviewed": {
+   "title": "So, You've Been Laid Off...",
+   "companies": [],
+   "sectors": []
+  }
  },
  {
   "slug": "mergers-and-acrimony",
@@ -2514,7 +3852,19 @@
    "netflix",
    "mergers and acquisitions"
   ],
-  "preview": ""
+  "preview": "",
+  "image": "https://substackcdn.com/image/fetch/w_800,c_limit,f_jpg,q_auto:good/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2Fe25e4c26-ee44-4028-8960-ec3ebf522adc_3300x2314.png",
+  "reviewed": {
+   "title": "Mergers & Acrimony",
+   "companies": [
+    "wbd",
+    "mount-bros-sept-26",
+    "netflix"
+   ],
+   "sectors": [
+    "Studio"
+   ]
+  }
  },
  {
   "slug": "the-wbd-hustle",
@@ -2533,7 +3883,22 @@
    "netflix",
    "mergers and acquisitions"
   ],
-  "preview": ""
+  "preview": "",
+  "image": "https://substackcdn.com/image/fetch/w_800,c_limit,f_jpg,q_auto:good/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2Fb6665e8e-7298-429a-81d9-4c5bd2feedd3_3300x2314.png",
+  "reviewed": {
+   "title": "The WBD Hustle",
+   "companies": [
+    "wbd",
+    "mount-bros-sept-26",
+    "paramount-skydance",
+    "netflix",
+    "comcast"
+   ],
+   "sectors": [
+    "Studio",
+    "MVPD/BB"
+   ]
+  }
  },
  {
   "slug": "film-independents",
@@ -2548,7 +3913,15 @@
    "movies",
    "independent film"
   ],
-  "preview": ""
+  "preview": "",
+  "image": "https://substackcdn.com/image/fetch/w_800,c_limit,f_jpg,q_auto:good/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2Fd5001a7e-4124-42dd-8031-7f5447696aef_3300x2314.png",
+  "reviewed": {
+   "title": "Film Independents",
+   "companies": [],
+   "sectors": [
+    "Studio"
+   ]
+  }
  },
  {
   "slug": "the-week-that-tv-caught-up",
@@ -2566,7 +3939,15 @@
    "TV",
    "MIPCOM"
   ],
-  "preview": ""
+  "preview": "",
+  "image": "https://substackcdn.com/image/fetch/w_800,c_limit,f_jpg,q_auto:good/https%3A%2F%2Fsubstackcdn.com%2Fimage%2Ffetch%2F%24s_!k5kq!%2Cf_auto%2Cq_auto%3Agood%2Cfl_progressive%3Asteep%2Fhttps%253A%252F%252Fsubstack-post-media.s3.amazonaws.com%252Fpublic%252Fimages%252F5e7a8af4-24ad-4914-95af-80f8c4a11e7d_800x533.jpeg",
+  "reviewed": {
+   "title": "The Week That TV Caught Up",
+   "companies": [
+    "alphabet"
+   ],
+   "sectors": []
+  }
  },
  {
   "slug": "mapcast",
@@ -2587,7 +3968,19 @@
    "reddit",
    "tiktok"
   ],
-  "preview": ""
+  "preview": "",
+  "image": "https://substackcdn.com/image/fetch/w_800,c_limit,f_jpg,q_auto:good/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F36e101ac-3866-43c5-8f5b-c11cd1a7deae_3300x2314.png",
+  "reviewed": {
+   "title": "Mapcast",
+   "companies": [
+    "meta",
+    "substack",
+    "reddit"
+   ],
+   "sectors": [
+    "Social/Creator"
+   ]
+  }
  },
  {
   "slug": "world-of-wonder",
@@ -2598,7 +3991,13 @@
   "access": "paid",
   "kind": "article",
   "tags": [],
-  "preview": ""
+  "preview": "",
+  "image": "https://substackcdn.com/image/fetch/w_800,c_limit,f_jpg,q_auto:good/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F84e59f20-8173-4236-825a-bb9412446b22_3304x2314.png",
+  "reviewed": {
+   "title": "World of Wonder",
+   "companies": [],
+   "sectors": []
+  }
  },
  {
   "slug": "the-ecosphere-is-here",
@@ -2619,7 +4018,15 @@
    "twitch",
    "tiktok"
   ],
-  "preview": ""
+  "preview": "",
+  "image": "https://substackcdn.com/image/fetch/w_800,c_limit,f_jpg,q_auto:good/https%3A%2F%2Fsubstackcdn.com%2Fimage%2Ffetch%2F%24s_!v3cA!%2Cf_auto%2Cq_auto%3Agood%2Cfl_progressive%3Asteep%2Fhttps%253A%252F%252Fsubstack-post-media.s3.amazonaws.com%252Fpublic%252Fimages%252F60e2e15b-3560-4403-b2dd-fb25b324cd35_10000x6494.png",
+  "reviewed": {
+   "title": "The Ecosphere is Here",
+   "companies": [],
+   "sectors": [
+    "Social/Creator"
+   ]
+  }
  },
  {
   "slug": "new-map-who-dis",
@@ -2639,7 +4046,15 @@
    "instagram",
    "tiktok"
   ],
-  "preview": ""
+  "preview": "",
+  "image": "https://substackcdn.com/image/fetch/w_800,c_limit,f_jpg,q_auto:good/https%3A%2F%2Fsubstackcdn.com%2Fimage%2Ffetch%2F%24s_!gakr!%2Cf_auto%2Cq_auto%3Agood%2Cfl_progressive%3Asteep%2Fhttps%253A%252F%252Fsubstack-post-media.s3.amazonaws.com%252Fpublic%252Fimages%252Fcb0cdc07-6a9f-4771-a171-578c9de98417_5894x7891.png",
+  "reviewed": {
+   "title": "New Map, Who Dis?",
+   "companies": [],
+   "sectors": [
+    "Social/Creator"
+   ]
+  }
  },
  {
   "slug": "how-kimmel-killed-broadcast",
@@ -2655,7 +4070,19 @@
    "Jimmy Kimmel",
    "Kimmel"
   ],
-  "preview": ""
+  "preview": "",
+  "image": "https://substackcdn.com/image/fetch/w_800,c_limit,f_jpg,q_auto:good/https%3A%2F%2Fsubstackcdn.com%2Fimage%2Ffetch%2F%24s_!N6se!%2Cf_auto%2Cq_auto%3Agood%2Cfl_progressive%3Asteep%2Fhttps%253A%252F%252Fsubstack-post-media.s3.amazonaws.com%252Fpublic%252Fimages%252Feb0f0100-1727-442c-9be3-b45480e562b8_1280x720.jpeg",
+  "reviewed": {
+   "title": "How Kimmel Killed Broadcast",
+   "companies": [
+    "disney",
+    "nexstar",
+    "sinclair"
+   ],
+   "sectors": [
+    "Local TV"
+   ]
+  }
  },
  {
   "slug": "declare-independents-see",
@@ -2672,7 +4099,15 @@
    "independent film",
    "tubi"
   ],
-  "preview": ""
+  "preview": "",
+  "image": "https://substackcdn.com/image/fetch/w_800,c_limit,f_jpg,q_auto:good/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F36bbda3f-5785-4a9c-a063-506096f060c0_3300x2314.png",
+  "reviewed": {
+   "title": "Declare Independents - See?",
+   "companies": [],
+   "sectors": [
+    "Studio"
+   ]
+  }
  },
  {
   "slug": "chief-translation-officer",
@@ -2686,7 +4121,13 @@
    "Television",
    "CTO"
   ],
-  "preview": ""
+  "preview": "",
+  "image": "https://substackcdn.com/image/fetch/w_800,c_limit,f_jpg,q_auto:good/https%3A%2F%2Fsubstackcdn.com%2Fimage%2Ffetch%2F%24s_!BhDI!%2Cf_auto%2Cq_auto%3Agood%2Cfl_progressive%3Asteep%2Fhttps%253A%252F%252Fsubstack-post-media.s3.amazonaws.com%252Fpublic%252Fimages%252F7edaf219-872c-46f3-ac14-da0c0abb71b7_1280x720.png",
+  "reviewed": {
+   "title": "Chief Translation Officer",
+   "companies": [],
+   "sectors": []
+  }
  },
  {
   "slug": "kimmel-vs-rogan",
@@ -2704,7 +4145,19 @@
    "trump",
    "Kimmel"
   ],
-  "preview": ""
+  "preview": "",
+  "image": "https://substackcdn.com/image/fetch/w_800,c_limit,f_jpg,q_auto:good/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2Fb4cee4e3-74c7-4a8d-953b-393231c4c995_3300x2314.png",
+  "reviewed": {
+   "title": "Kimmel vs Rogan",
+   "companies": [
+    "disney",
+    "nexstar"
+   ],
+   "sectors": [
+    "Studio",
+    "Local TV"
+   ]
+  }
  },
  {
   "slug": "with-friends-like-these",
@@ -2719,7 +4172,13 @@
    "TV",
    "CTV"
   ],
-  "preview": ""
+  "preview": "",
+  "image": "https://substackcdn.com/image/fetch/w_800,c_limit,f_jpg,q_auto:good/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F311fff56-c2b5-485b-8026-d882ea6a2bf0_3304x2314.png",
+  "reviewed": {
+   "title": "With Friends Like These",
+   "companies": [],
+   "sectors": []
+  }
  },
  {
   "slug": "reclaiming-broadcast",
@@ -2738,7 +4197,13 @@
    "netflix",
    "tiktok"
   ],
-  "preview": ""
+  "preview": "",
+  "image": "https://substackcdn.com/image/fetch/w_800,c_limit,f_jpg,q_auto:good/https%3A%2F%2Fsubstackcdn.com%2Fimage%2Ffetch%2F%24s_!qKGN!%2Cf_auto%2Cq_auto%3Agood%2Cfl_progressive%3Asteep%2Fhttps%253A%252F%252Fsubstack-post-media.s3.amazonaws.com%252Fpublic%252Fimages%252F12617a41-16e4-433c-9dba-72e920feb215_1277x1466.jpeg",
+  "reviewed": {
+   "title": "Reclaiming \"Broadcast\"",
+   "companies": [],
+   "sectors": []
+  }
  },
  {
   "slug": "the-next-unicorn",
@@ -2764,7 +4229,17 @@
    "entertainment",
    "IPO"
   ],
-  "preview": ""
+  "preview": "",
+  "image": "https://substackcdn.com/image/fetch/w_800,c_limit,f_jpg,q_auto:good/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2Fd1a1694a-545e-451b-a482-9f3f3eecda51_3300x2314.png",
+  "reviewed": {
+   "title": "The Next Unicorn",
+   "companies": [
+    "angel"
+   ],
+   "sectors": [
+    "Studio"
+   ]
+  }
  },
  {
   "slug": "lets-move-the-goalposts",
@@ -2783,7 +4258,17 @@
    "independent film",
    "Index"
   ],
-  "preview": ""
+  "preview": "",
+  "image": "https://substackcdn.com/image/fetch/w_800,c_limit,f_jpg,q_auto:good/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2Fbff40f43-3110-449a-9532-83a0e450e0b9_3300x2314.png",
+  "reviewed": {
+   "title": "Move the Goalposts",
+   "companies": [
+    "angel"
+   ],
+   "sectors": [
+    "Studio"
+   ]
+  }
  },
  {
   "slug": "succession-and-kill-lists",
@@ -2808,7 +4293,23 @@
    "netflix",
    "nbcu"
   ],
-  "preview": ""
+  "preview": "",
+  "image": "https://substackcdn.com/image/fetch/w_800,c_limit,f_jpg,q_auto:good/https%3A%2F%2Fsubstackcdn.com%2Fimage%2Ffetch%2F%24s_!n0sb!%2Cf_auto%2Cq_auto%3Agood%2Cfl_progressive%3Asteep%2Fhttps%253A%252F%252Fsubstack-post-media.s3.amazonaws.com%252Fpublic%252Fimages%252Fc135bb35-9a27-4000-a5e6-26864da6babf_3000x3000.jpeg",
+  "reviewed": {
+   "title": "Succession & Kill Lists",
+   "companies": [
+    "channel-4",
+    "paramount-skydance",
+    "mount-bros-sept-26",
+    "alphabet",
+    "comcast",
+    "prosieben"
+   ],
+   "sectors": [
+    "PSM",
+    "Studio"
+   ]
+  }
  },
  {
   "slug": "a-creator-case-study",
@@ -2826,6 +4327,14 @@
    "movies",
    "independent film"
   ],
-  "preview": ""
+  "preview": "",
+  "image": "https://substackcdn.com/image/fetch/w_800,c_limit,f_jpg,q_auto:good/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F8abe341d-ea38-4b16-9f24-dafa0747ddae_3300x2302.png",
+  "reviewed": {
+   "title": "A Creator Case Study",
+   "companies": [],
+   "sectors": [
+    "Studio"
+   ]
+  }
  }
 ]

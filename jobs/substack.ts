@@ -1,4 +1,8 @@
-// Reads Evan's public Substack. There is no official API for this, so every
+// Reads Evan's public Substack: the only file that knows where the newsletter
+// lives. To move to another host, write the same two functions (latestPosts,
+// fetchPost) for it and change the import in import-articles.ts. Keep a post's
+// `slug` the same across hosts, or an old post comes in a second time.
+// There is no official API for this, so every
 // answer is checked and a changed format throws instead of importing nonsense.
 // Only public addresses: for a subscribers-only post that means its title,
 // subtitle, tags and the free preview.
@@ -18,6 +22,8 @@ export type Post = {
   kind: 'article' | 'podcast'
   tags: string[]
   preview: string
+  /** Address of the cover image. */
+  image?: string
 }
 
 type RawPost = {
@@ -29,6 +35,7 @@ type RawPost = {
   audience?: string
   type?: string
   body_html?: string | null
+  cover_image?: string | null
   postTags?: {name?: string; hidden?: boolean}[] | null
 }
 
@@ -61,6 +68,10 @@ function htmlToText(html: string): string {
   return text.split(/\s+/).filter(Boolean).slice(0, PREVIEW_WORDS).join(' ')
 }
 
+/** A cover image at a sensible size: the originals run to several megabytes. */
+const sized = (url: string) =>
+  `https://substackcdn.com/image/fetch/w_800,c_limit,f_jpg,q_auto:good/${encodeURIComponent(url)}`
+
 function toPost(raw: RawPost): Post {
   const {slug, title, canonical_url: url, post_date: date, audience} = raw
   if (!slug || !title || !url?.startsWith('https://') || !date || !audience) {
@@ -76,6 +87,7 @@ function toPost(raw: RawPost): Post {
     kind: raw.type === 'podcast' ? 'podcast' : 'article',
     tags: (raw.postTags ?? []).filter((t) => !t.hidden && t.name).map((t) => t.name!),
     preview: raw.body_html ? htmlToText(raw.body_html) : '',
+    ...(raw.cover_image?.startsWith('https://') ? {image: sized(raw.cover_image)} : {}),
   }
 }
 
@@ -98,6 +110,8 @@ export async function latestPosts(): Promise<Post[]> {
     const title = decode(field(item, 'title')).trim()
     const body = field(item, 'content:encoded')
     const date = new Date(field(item, 'pubDate'))
+    // A podcast's enclosure is its audio; its image is only on the page.
+    const image = /<enclosure[^>]*url="(https:[^"]+)"[^>]*type="image\//.exec(item)?.[1]
     if (!slug || !title || !body || Number.isNaN(date.getTime())) {
       throw new Error(`Feed item "${title || url}" is missing a field; has the format changed?`)
     }
@@ -112,6 +126,7 @@ export async function latestPosts(): Promise<Post[]> {
       kind: /<enclosure[^>]*type="(?:audio|video)\//.test(item) ? 'podcast' : 'article',
       tags: [],
       preview: htmlToText(body).replace(/\s*Read more$/, ''),
+      ...(image ? {image: sized(decode(image))} : {}),
     }
   })
 }
