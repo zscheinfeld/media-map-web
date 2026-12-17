@@ -5,8 +5,6 @@ name: Import articles
 #
 # • Daily: imports whatever is new. Costs nothing on days without a post.
 # • By hand: a trial unless "apply" is ticked; "since" goes back to a date.
-# • On a push to the eshap-articles branch: saves every article since
-#   2025-09-01 that isn't in Sanity yet. Remove once that has run.
 #
 # Needs the repo secret ANTHROPIC_API_KEY, plus the Sanity ones to write.
 on:
@@ -22,14 +20,6 @@ on:
         description: "Write to Sanity (otherwise a trial)"
         type: boolean
         default: false
-  push:
-    branches: [eshap-articles]
-    paths:
-      - jobs/import-articles.ts
-      - jobs/sort-article.ts
-      - jobs/substack.ts
-      - jobs/articles-backlog.json
-      - .github/workflows/import-articles.yml
 
 permissions:
   contents: read
@@ -48,17 +38,7 @@ jobs:
       - name: Install job deps
         working-directory: jobs
         run: npm ci
-      - name: Import all since September 2025
-        if: github.event_name == 'push'
-        working-directory: jobs
-        env:
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-          SANITY_PROJECT_ID: ${{ secrets.SANITY_PROJECT_ID }}
-          SANITY_DATASET: production
-          SANITY_AUTH_TOKEN: ${{ secrets.SANITY_AUTH_TOKEN }}
-        run: npm run import-articles -- --since=2025-09-01 --apply
       - name: Import
-        if: github.event_name != 'push'
         working-directory: jobs
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
