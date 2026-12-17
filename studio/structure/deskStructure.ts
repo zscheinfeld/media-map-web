@@ -3,6 +3,7 @@ import {
   BlockElementIcon,
   ControlsIcon,
   DatabaseIcon,
+  DocumentTextIcon,
   EarthGlobeIcon,
   InfoOutlineIcon,
   LinkIcon,
@@ -11,7 +12,8 @@ import {
 
 // Editorial content first (Companies → Entities → Sectors → Connections), then a
 // divider and the more admin-y Map Settings / Data Sources group. (Related
-// content — Evan's posts + external articles — now lives inline on each company.)
+// content attached by hand to one company lives inline on that company; Evan's
+// Substack posts are Articles, imported daily and tagged by sector and company.)
 export const deskStructure = (S: StructureBuilder) =>
   S.list()
     .title('Media Map')
@@ -36,6 +38,15 @@ export const deskStructure = (S: StructureBuilder) =>
         .icon(LinkIcon)
         .schemaType('connection')
         .child(S.documentTypeList('connection').title('Connections')),
+      S.listItem()
+        .title('Articles')
+        .icon(DocumentTextIcon)
+        .schemaType('article')
+        .child(
+          S.documentTypeList('article')
+            .title('Articles')
+            .defaultOrdering([{field: 'published_at', direction: 'desc'}]),
+        ),
       S.divider(),
       // Singleton: one global Map Settings doc (also editable live via the Map
       // Editor's layout knobs). Opens the fixed-id document directly.

@@ -1,0 +1,77 @@
+name: Import articles
+
+# Adds Evan's new Substack posts to Sanity, tagged by sector and company
+# (jobs/import-articles.ts). Never changes a post that is already there.
+#
+# • Daily: imports whatever is new. Costs nothing on days without a post.
+# • By hand: a trial unless "apply" is ticked; "since" goes back to a date.
+# • On a push to the eshap-articles branch: a trial since 2025-09-01, with no
+#   Sanity credentials, so it cannot write. Remove this once the branch is merged.
+#
+# Needs the repo secret ANTHROPIC_API_KEY, plus the Sanity ones to write.
+on:
+  schedule:
+    - cron: "0 12 * * *"
+  workflow_dispatch:
+    inputs:
+      since:
+        description: "Go back to this date (YYYY-MM-DD); empty = the newest 12 posts"
+        type: string
+        default: ""
+      apply:
+        description: "Write to Sanity (otherwise a trial)"
+        type: boolean
+        default: false
+  push:
+    branches: [eshap-articles]
+    paths:
+      - jobs/import-articles.ts
+      - jobs/sort-article.ts
+      - jobs/substack.ts
+      - .github/workflows/import-articles.yml
+
+permissions:
+  contents: read
+
+concurrency: import-articles
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install job deps
+        working-directory: jobs
+        run: npm ci
+      - name: Trial
+        if: github.event_name == 'push'
+        working-directory: jobs
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: npm run import-articles -- --since=2025-09-01
+      - name: Import
+        if: github.event_name != 'push'
+        working-directory: jobs
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          SANITY_PROJECT_ID: ${{ secrets.SANITY_PROJECT_ID }}
+          SANITY_DATASET: production
+          SANITY_AUTH_TOKEN: ${{ secrets.SANITY_AUTH_TOKEN }}
+          SINCE: ${{ inputs.since }}
+          APPLY: ${{ github.event_name == 'schedule' || inputs.apply }}
+        run: |
+          args=()
+          if [ -n "$SINCE" ]; then args+=("--since=$SINCE"); fi
+          if [ "$APPLY" = "true" ]; then args+=("--apply"); fi
+          npm run import-articles -- "${args[@]}"
+      - name: Keep the trial report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: articles-report
+          path: jobs/articles-report.csv
+          if-no-files-found: ignore
