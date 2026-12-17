@@ -11,6 +11,7 @@
 // newest-first year ordering and the extra vetting columns don't matter here.
 import {useEffect, useState} from "react"
 import {parseSourceCell, type CompanySources} from "./dataSources"
+import {isGuarded, isImplausible} from "./valuationGuard"
 
 const CSV_URL = import.meta.env.VITE_VALUATIONS_CSV_URL as string | undefined
 
@@ -76,6 +77,8 @@ export type ValuationLoad = {
   /** slug → the date ("YYYY-MM-DD") the ingest last refreshed that company. */
   lastUpdated: Map<string, string>
   sources: SourcesData
+  /** Slugs whose live number is checked against the snapshot (valuationGuard.ts). */
+  guarded: Set<string>
 }
 
 // Where the values came from — surfaced in the console + on
@@ -117,6 +120,7 @@ function parseValuationCsv(text: string): ValuationLoad | null {
   const hidden: HiddenData = new Map()
   const lastUpdated = new Map<string, string>()
   const sources: SourcesData = new Map()
+  const guarded = new Set<string>()
   const rows = parseCsv(text)
   if (rows.length < 2) return null
 
@@ -157,6 +161,7 @@ function parseValuationCsv(text: string): ValuationLoad | null {
       if (Number.isFinite(n) && n > 0) years.set(h, n)
     }
     values.set(slug, years)
+    if (isGuarded(row[sectorIdx] ?? "", row[dataSourceIdx] ?? "")) guarded.add(slug)
     const lu = updatedIdx >= 0 ? (row[updatedIdx] ?? "").trim() : ""
     if (lu) lastUpdated.set(slug, lu)
     if (linkIdx >= 0) {
@@ -174,7 +179,7 @@ function parseValuationCsv(text: string): ValuationLoad | null {
       if (src) sources.set(slug, src)
     }
   }
-  return {values, hidden, lastUpdated, sources}
+  return {values, hidden, lastUpdated, sources, guarded}
 }
 
 /** How many companies carry a value for `year`. */
@@ -198,6 +203,26 @@ function isDegraded(load: ValuationLoad): boolean {
   const cur = fillOf(load.values, year)
   const prev = fillOf(load.values, String(Number(year) - 1))
   return prev >= 20 && cur < prev * 0.85
+}
+
+/** Drop current-year numbers that can't be right, so they are filled from the
+ *  snapshot like a blank. Returns the companies it happened to. */
+function dropImplausible(live: ValuationLoad, snapshot: ValuationLoad): string[] {
+  const newest = latestYear(live.values)
+  const snapNewest = latestYear(snapshot.values)
+  if (!newest || !snapNewest) return []
+  const dropped: string[] = []
+  for (const slug of live.guarded) {
+    const years = live.values.get(slug)
+    const value = years?.get(newest)
+    const saved = snapshot.values.get(slug)?.get(snapNewest)
+    if (!years || value === undefined || saved === undefined) continue
+    if (isImplausible(value, saved, years.get(String(Number(newest) - 1)))) {
+      years.delete(newest)
+      dropped.push(`${slug} ${value}`)
+    }
+  }
+  return dropped
 }
 
 /**
@@ -284,9 +309,10 @@ export async function fetchLiveValuations(snapshotP: Promise<ValuationLoad | nul
     }
     return {load: live, source: "live", detail: isDegraded(live) ? "degraded copy, no snapshot to heal from" : undefined}
   }
+  const dropped = snapshot ? dropImplausible(live, snapshot) : []
   const healed = snapshot ? healFromSnapshot(live, snapshot) : 0
   return healed > 0
-    ? {load: live, source: "live+snapshot", detail: `${healed} blank cell(s) filled from the daily snapshot`}
+    ? {load: live, source: "live+snapshot", detail: `${healed} blank cell(s) filled from the daily snapshot${dropped.length ? `; ignored ${dropped.join(", ")}` : ""}`}
     : {load: live, source: "live"}
 }
 
@@ -297,7 +323,7 @@ export async function fetchLiveValuations(snapshotP: Promise<ValuationLoad | nul
  * instant, correct first paint, then the live upgrade in place.
  */
 export async function loadValuations(): Promise<ValuationLoad & {source: ValuationSource; detail?: string}> {
-  if (!CSV_URL) return {values: new Map(), hidden: new Map(), lastUpdated: new Map(), sources: new Map(), source: "legacy"}
+  if (!CSV_URL) return {values: new Map(), hidden: new Map(), lastUpdated: new Map(), sources: new Map(), guarded: new Set(), source: "legacy"}
   const snapshotP = fetchSnapshotValuations()
   const live = await fetchLiveValuations(snapshotP)
   if ("load" in live) return {...live.load, source: live.source, detail: live.detail}

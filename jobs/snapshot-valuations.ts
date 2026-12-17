@@ -10,15 +10,19 @@
 // of the market caps missing. Measured 2026-09-19: two of three fetches, eight
 // seconds apart, were degraded (64 vs 177 current-year values).
 //
+// (3) Wrong: Google Finance answers with an absurd number (Apple at $28B).
+//
 // So this job (a) re-fetches until it gets a healthy copy, keeping the fullest,
-// and (b) refuses to overwrite the existing snapshot with anything worse than
-// it. Exits non-zero on failure, so a red run in GitHub Actions is itself a
-// record of Google failing at that moment.
+// (b) refuses to overwrite the existing snapshot with anything worse than it,
+// and (c) keeps the saved number of a Large Cap company whose new one is blank
+// or can't be right (src/valuationGuard.ts). Exits non-zero on failure, so a red
+// run in GitHub Actions is itself a record of Google failing at that moment.
 //   Env: VALUATIONS_CSV_URL (falls back to VITE_VALUATIONS_CSV_URL). No creds needed.
 // Run: npm run snapshot-valuations
 import {existsSync, readFileSync, writeFileSync} from 'node:fs'
 import {fileURLToPath} from 'node:url'
-import {parseCsv} from './lib.ts' // also loads jobs/.env
+import {parseCsv, toCsv} from './lib.ts' // also loads jobs/.env
+import {isGuarded, isImplausible} from '../src/valuationGuard.ts'
 
 const CSV_URL = process.env.VALUATIONS_CSV_URL || process.env.VITE_VALUATIONS_CSV_URL
 const OUT = fileURLToPath(new URL('../public/valuations-snapshot.csv', import.meta.url))
@@ -34,6 +38,44 @@ async function fetchOnce(url: string): Promise<string> {
   return text
 }
 
+const norm = (h: string) => h.replace(/[^\p{L}\p{N}_ ]+/gu, ' ').replace(/\s+/g, ' ').trim().toLowerCase()
+const num = (cell: string | undefined) => Number((cell ?? '').replace(/[$,\s]/g, '')) || undefined
+
+/** The sheet's rows with its columns found by name; null without a `slug` column. */
+function tableOf(csv: string) {
+  const rows = parseCsv(csv)
+  const hdr = rows.findIndex((r) => r.map(norm).includes('slug'))
+  if (hdr < 0) return null
+  const header = rows[hdr].map(norm)
+  const year = Math.max(0, ...header.filter((h) => /^\d{4}$/.test(h)).map(Number))
+  return {rows, body: rows.slice(hdr + 1), year, col: (name: string) => header.indexOf(name)}
+}
+
+/** The fetched CSV with the saved number back wherever a Large Cap company's
+ *  current one is blank or can't be right. */
+function keepSaved(csv: string, savedCsv: string): string {
+  const now = tableOf(csv)
+  const old = tableOf(savedCsv)
+  if (!now || !old) return csv
+  const saved = new Map(old.body.map((r) => [r[old.col('slug')]?.trim(), r[old.col(String(old.year))]]))
+  const yearCol = now.col(String(now.year))
+  let changed = false
+  for (const r of now.body) {
+    if (!isGuarded(r[now.col('sector')] ?? '', r[now.col('data source')] ?? '')) continue
+    const slug = r[now.col('slug')].trim()
+    const cell = (r[yearCol] ?? '').trim()
+    const was = num(saved.get(slug))
+    if (!was || (cell && !num(cell))) continue // nothing saved, or "-" / "NA" typed by hand
+    const value = num(cell)
+    if (value && !isImplausible(value, was, num(r[now.col(String(now.year - 1))]))) continue
+    const text = `${slug}: ${cell ? `${cell} can't be right` : 'blank'}, keeping ${was}`
+    console.log(process.env.GITHUB_ACTIONS ? `::warning::${text}` : `⚠ ${text}`)
+    r[yearCol] = String(was)
+    changed = true
+  }
+  return changed ? now.rows.map((r) => toCsv([r])).join(csv.includes('\r\n') ? '\r\n' : '\n') : csv
+}
+
 type Shape = {rows: number; year: string; filled: number; prevFilled: number}
 
 /** Roster size + current-year fill (the health signal) of a sheet CSV; null if
@@ -41,7 +83,6 @@ type Shape = {rows: number; year: string; filled: number; prevFilled: number}
  *  commas inside quotes, so a naive split misaligns columns. */
 function shapeOf(csv: string): Shape | null {
   const rows = parseCsv(csv)
-  const norm = (h: string) => h.replace(/[^\p{L}\p{N}_ ]+/gu, ' ').replace(/\s+/g, ' ').trim().toLowerCase()
   const hdr = rows.findIndex((r) => r.map(norm).includes('slug'))
   if (hdr < 0) return null
   const header = rows[hdr].map(norm)
@@ -102,7 +143,7 @@ async function main() {
   if (isDegraded(shape)) {
     throw new Error(`every attempt was degraded (best: ${shape.filled}/${shape.prevFilled} ${shape.year} values) — not writing`)
   }
-  writeFileSync(OUT, csv)
+  writeFileSync(OUT, existsSync(OUT) ? keepSaved(csv, readFileSync(OUT, 'utf8')) : csv)
   console.log(`✓ snapshot written: ${shape.rows} companies, ${shape.filled} ${shape.year} values, ${csv.length} bytes → ${OUT}`)
 }
 

@@ -118,6 +118,8 @@ Authored in design mode (`?edit=1`): a "Connect planets" sub-mode (click planet 
 
 [src/historical.ts](src/historical.ts) does NOT fetch historical data — it generates **deterministic mock** valuations per (company, date) via `hashRand(seed)`. The "current date" is hardcoded as `{ year: 2026, month: 5 }`. The carousel/timeline interacts with this mock data; only the active map mode hits the sheet.
 
+**Absurd numbers.** Google Finance sometimes returns a wildly wrong market cap (Apple at $28B, Nov and Dec 2026). [src/valuationGuard.ts](src/valuationGuard.ts), used by both the site and the daily snapshot job, ignores a Large Cap company's Google Finance number that is more than 2× away from the last saved one, unless it is nearer to last year's number than the saved one is. The saved number is used instead; the job logs a warning. A genuine move that big needs its number entered by hand (a "Manual entry" source isn't checked). Other sectors aren't covered.
+
 **Year rollover** is a workflow that runs by itself every January 1 ([jobs/rollover-year.ts](jobs/rollover-year.ts), steps in [docs/GOOGLE_FINANCE.md](docs/GOOGLE_FINANCE.md)). The site's current year is the newest year column with any value, so never add a year column another way. `healFromSnapshot` covers the gap until the daily snapshot has the new year, and `parseSourceCell` keeps a manual company's old source while its number is carried over unchanged.
 
 ### Build-time snapshots and prerendered pages (crawlers, first paint)
