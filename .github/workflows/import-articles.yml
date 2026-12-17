@@ -15,7 +15,7 @@ on:
   workflow_dispatch:
     inputs:
       since:
-        description: "Go back to this date (YYYY-MM-DD); empty = the newest 12 posts"
+        description: "Go back to this date (YYYY-MM-DD); empty = the newest 20 posts"
         type: string
         default: ""
       apply:

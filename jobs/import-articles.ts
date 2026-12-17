@@ -7,7 +7,7 @@
 //
 // DRY RUN BY DEFAULT: prints a report and writes nothing. Without Sanity
 // credentials a dry run takes the roster from the live site's public snapshot.
-//   npm run import-articles                       newest 12 posts, report only
+//   npm run import-articles                       the feed's newest 20 posts, report only
 //   npm run import-articles -- --since=2025-09-01 also older posts, from articles-backlog.json
 //   npm run import-articles -- --since=2025-09-01 --save-backlog
 //        rebuilds that list (no Claude, no Sanity). Run it on your own computer:
@@ -55,7 +55,7 @@ const client = process.env.SANITY_PROJECT_ID ? sanityClient() : null
 if (APPLY && !client) throw new Error('--apply needs the Sanity credentials.')
 
 /** No dot in the id: Sanity keeps dotted ids private. */
-const docId = (post: Post) => `article-${post.id}`
+const docId = (post: Post) => `article-${post.slug}`
 
 type Ids = {companies: Map<string, string>; sectors: Map<string, string>}
 
@@ -95,33 +95,41 @@ async function knownIds(): Promise<Set<string>> {
 /** New posts to import, with previews. */
 async function newPosts(): Promise<Post[]> {
   const known = await knownIds()
-  const byId = new Map<number, Post>()
+  const bySlug = new Map<string, Post>()
+  const inFeed = new Set<string>() // comes with whatever preview there is
   if (SINCE) {
-    for (const p of JSON.parse(readFileSync(BACKLOG, 'utf8')) as Post[]) if (p.publishedAt.slice(0, 10) >= SINCE) byId.set(p.id, p)
+    for (const p of JSON.parse(readFileSync(BACKLOG, 'utf8')) as Post[]) if (p.publishedAt.slice(0, 10) >= SINCE) bySlug.set(p.slug, p)
   }
-  for (const p of await latestPosts()) byId.set(p.id, p)
-  const listed = [...byId.values()]
+  try {
+    // The feed has the preview, the saved list has the tags.
+    for (const p of await latestPosts()) {
+      bySlug.set(p.slug, {...p, tags: bySlug.get(p.slug)?.tags ?? []})
+      inFeed.add(p.slug)
+    }
+    note('notice', 'Read the Substack feed.')
+  } catch (e) {
+    if (!SINCE) throw e
+    note('error', `${message(e)} Going on with the saved list.`)
+  }
+  const listed = [...bySlug.values()]
     .filter((p) => !known.has(docId(p)))
     .sort((a, b) => b.publishedAt.localeCompare(a.publishedAt))
   const posts: Post[] = []
-  let previews = 0
-  let misses = 0 // in a row; Substack is refusing post pages, so stop asking
+  let refused = false // Substack is refusing post pages, so stop asking
   for (const p of listed) {
-    if (misses < 3) {
+    if (!inFeed.has(p.slug) && !refused) {
       try {
         posts.push({...p, preview: (await fetchPost(p.slug)).preview})
-        previews++
-        misses = 0
         await sleep(700)
         continue
       } catch (e) {
-        misses++
+        refused = true
         console.warn(`⚠ no preview for "${p.title}" (${message(e)}); sorting by title, subtitle and tags`)
       }
     }
     posts.push(p)
   }
-  if (posts.length) note('notice', `Read the previews of ${previews} of ${posts.length} articles.`)
+  if (posts.length) note('notice', `Have the previews of ${posts.filter((p) => p.preview).length} of ${posts.length} articles.`)
   return posts
 }
 
