@@ -55,13 +55,12 @@ export function LayoutLabTool() {
   // Write the published document (the site reads the published perspective).
   // If a draft of Map Settings is lying around, keep it in step so publishing
   // that draft later can't bring an older layout back.
-  const write = async (value: string | null) => {
+  const write = async (value: string) => {
     setBusy(true)
     try {
       const draftId = `drafts.${MAP_SETTINGS_ID}`
       const hasDraft = await client.fetch<boolean>(`defined(*[_id == $id][0]._id)`, {id: draftId})
-      const apply = (id: string) =>
-        value === null ? client.patch(id).unset(['layout_lab']) : client.patch(id).set({layout_lab: value})
+      const apply = (id: string) => client.patch(id).set({layout_lab: value})
       let tx = client
         .transaction()
         .createIfNotExists({_id: MAP_SETTINGS_ID, _type: 'mapSettings'})
@@ -72,7 +71,7 @@ export function LayoutLabTool() {
       setText('')
       toast.push({
         status: 'success',
-        title: value === null ? 'Back to the built-in layout' : 'Layout published',
+        title: 'Layout published',
         description: 'The site uses it on the next page load.',
       })
     } catch (e) {
@@ -157,28 +156,6 @@ export function LayoutLabTool() {
               </Flex>
             </Stack>
           </Card>
-
-          {hasPublished && (
-            <Card padding={4} radius={3} tone="transparent" border>
-              <Stack space={3}>
-                <Text size={1} weight="semibold">Go back to the built-in layout</Text>
-                <Text size={1} muted>
-                  Past layouts stay in the Map Settings document history.
-                </Text>
-                <Box>
-                  <Button
-                    text="Remove published layout"
-                    mode="ghost"
-                    tone="critical"
-                    disabled={busy}
-                    onClick={() => {
-                      if (window.confirm('Remove the published layout? The site will use its built-in layout.')) write(null)
-                    }}
-                  />
-                </Box>
-              </Stack>
-            </Card>
-          )}
         </Stack>
       </Box>
     </Flex>
