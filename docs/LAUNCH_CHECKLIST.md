@@ -63,7 +63,7 @@ Each is grounded in existing code, not a from-scratch build. Rough effort in bra
   - [ ] **QA search, especially on mobile** — the dropdown sits below the bar so the on-screen keyboard doesn't cover it, and the input is 16px so iOS Safari doesn't zoom the page on focus; both need real-device checks. Also worth confirming: the tab-collapse/field-expand animation at narrow widths, that the dropdown matches the bar's width (it stretches to the view-tab pill's edges), and that travel works in all four views on touch.
 - [ ] **Dynamic news feed** *(~1 day + tuning + one decision)*. The `external_articles` field and its side-panel section were removed 2026-12-17 (never filled; "More from ESHAP" has that spot), so this would start by bringing them back from the git history. "Dynamic" = a nightly GitHub Action (same pattern as `gf-sync-roster`) that pulls **free RSS → writes Sanity `external_articles`**:
   - Public cos → **Yahoo Finance RSS** (`feeds.finance.yahoo.com/rss/2.0/headline?s=<TICKER>`, ticker-keyed); private / no-ticker → **Google News RSS** (`news.google.com/rss/search?q=<name>`) fallback. Both free, no key. Cap ~5 recent, dedup by URL.
-  - **Evan's own newsletter posts** — ✅ built separately (2026-12-17): "More from ESHAP" in the company panel, imported daily and sorted by company and sector. Other Eshap content (LinkedIn) stays manual.
+  - **Evan's own newsletter posts** — ✅ built separately (2026-12-17): "More from ESHAP" in the company panel, imported by hand (see "Adding new newsletter posts" below) and sorted by company and sector. Other Eshap content (LinkedIn) stays manual.
   - ⚠️ **Open decisions before building:** (a) approval gate? — write auto-pulled articles in an *unapproved* state (mirroring `vetting_status`) and show only approved, vs. show-all-and-delete-junk; (b) accept unofficial-RSS fragility, or pay for a sturdier API (Finnhub/NewsAPI) later.
 - [x] **Download: consistent framing + branding** — ✅ done (2026-09-18; [src/exportMap.tsx](../src/exportMap.tsx) + [src/exportScene.tsx](../src/exportScene.tsx)).
   - **3840×2160 (16:9) PNG of the present-year map only**, always the full canonical desktop canvas (zoom- and window-size-independent), right-aligned.
@@ -139,11 +139,11 @@ Follow-ups from the 2026-12-17 release (articles in the company panel, sector fi
 
 - [ ] **Plausible goals for the articles** — add four custom events, spelled exactly: `More from ESHAP seen`, `More from ESHAP clicked: company`, `More from ESHAP clicked: sector`, `More from ESHAP clicked: latest`. Nothing shows in the dashboard until they exist.
 - [x] **Spending limit** on the Claude API account the article import uses — set 2026-12-17.
-- [ ] **Watch the daily article import** (Actions → Import articles, 12:00 UTC). Substack refused its feed to GitHub's servers on two of three tries on 2026-12-17. A failed day does no harm: the feed lists the 20 newest posts, so the next good run catches up. Kept at once a day by decision. If it fails for days, use the backup:
+- [ ] **Adding new newsletter posts** — by hand. The daily import was switched off on 2026-12-25: Substack refuses its feed to GitHub's servers, so every scheduled run failed. Until the beehiiv move:
   1. On a computer, in `jobs/`: `npm run import-articles -- --since=2025-09-01 --save-backlog` (no keys needed).
   2. Push `jobs/articles-backlog.json` to main.
   3. Actions → Import articles → Run workflow, with `since` = 2025-09-01 and `apply` ticked. It only adds what is missing.
-- [ ] **Check that failed runs send an email** (GitHub → Settings → Notifications → Actions).
+- [x] **Check that failed runs send an email** — they do (seen 2026-12-25).
 - [ ] **Explain the articles to Evan** — where they come from, how they are sorted, and how to re-tag, feature or hide one in Studio.
 - [ ] **Check the 2026 numbers before January 1**, when the year rollover locks them from a daily snapshot.
 - [ ] **Widen the number check beyond Large Cap** — see "Plausibility check" under Roadmap — data quality.

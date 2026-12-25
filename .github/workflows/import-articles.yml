@@ -3,13 +3,13 @@ name: Import articles
 # Adds Evan's new Substack posts to Sanity, tagged by sector and company
 # (jobs/import-articles.ts). Never changes a post that is already there.
 #
-# • Daily: imports whatever is new. Costs nothing on days without a post.
-# • By hand: a trial unless "apply" is ticked; "since" goes back to a date.
+# Run by hand only: a trial unless "apply" is ticked; "since" goes back to a date.
+# The daily run was removed on 2026-12-25: Substack refuses its feed to GitHub's
+# servers (HTTP 403), so it failed every day. To add new posts, save them on a
+# computer first (docs/LAUNCH_CHECKLIST.md, "Adding new newsletter posts").
 #
 # Needs the repo secret ANTHROPIC_API_KEY, plus the Sanity ones to write.
 on:
-  schedule:
-    - cron: "0 12 * * *"
   workflow_dispatch:
     inputs:
       since:
@@ -46,7 +46,7 @@ jobs:
           SANITY_DATASET: production
           SANITY_AUTH_TOKEN: ${{ secrets.SANITY_AUTH_TOKEN }}
           SINCE: ${{ inputs.since }}
-          APPLY: ${{ github.event_name == 'schedule' || inputs.apply }}
+          APPLY: ${{ inputs.apply }}
         run: |
           args=()
           if [ -n "$SINCE" ]; then args+=("--since=$SINCE"); fi
