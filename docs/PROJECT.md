@@ -38,7 +38,7 @@ Four authored item types — **Companies (Planets)**, **Entities**, **Sectors**,
 | **Fill / Stripes / Stripe orientation / Stroke / Glow** | Authored | Optional | Styling. Stripes (2+ colors) replace fill; orientation = vertical (default) / horizontal / diagonal. Defaults to the **sector's** style; only set when a company should differ. |
 | **Ombré stripes** | Authored | Optional | A stripe *recipe* (Large Cap brand palettes): colour stops, stripe count, angle, blend (OKLab/sRGB), reverse, optional hairlines. Replaces Stripes and Fill when set. Same renderer on the site and in the Studio preview. (Plain stripes are hidden in Studio: every company that still holds them has an ombré that wins.) |
 | **Company Vitals** (`vitals`) | Authored | Optional | Time-bound fact tags (name + optional statistic, e.g. "Minecraft" / "230M MAU"), each with its own date window. Shown in the side panel. **✅ Entered (2026-10-01).** |
-| **Articles ("More from ESHAP")** | Imported daily, editable in Studio | Optional | Evan's newsletter posts as their own `article` documents, each tagged with the companies and sectors it is about (`jobs/import-articles.ts`: RSS feed → Claude picks from the roster → Sanity; only ever adds). The panel shows up to three: the company's own, then its sector's, else the latest (`src/articles.ts`). Studio can feature, hide or re-tag one. |
+| **Articles ("More from ESHAP")** | Imported by hand, editable in Studio | Optional | Evan's newsletter posts as their own `article` documents, each tagged with the companies and sectors it is about (`jobs/import-articles.ts`: RSS feed → Claude picks from the roster → Sanity; only ever adds). The panel shows up to three: the company's own, then its sector's, else the latest (`src/articles.ts`). Studio can feature, hide or re-tag one. |
 | **Size, Label** | Derived | — | Size from valuation; label = name (+ valuation for the largest). |
 
 ### 2. Entity
@@ -105,7 +105,7 @@ Positions, connections, and appearances are anchored to dates so the map changes
 | Private / PSM valuations | **Manual** — typed into the Google Sheet (no API supplies these) |
 | Positions, sector centers, connections, styles, entities, appearance windows, layout knobs | **Manual** — Sanity; positions, sector centers and layout knobs via the Layout lab |
 | Vitals, description | **Manual** — Sanity |
-| Articles (Evan's newsletter posts) | **Dynamic** — imported daily into Sanity, then editable there (the import only adds) |
+| Articles (Evan's newsletter posts) | **Dynamic** — imported into Sanity by a hand-run workflow, then editable there (the import only adds) |
 | Other Eshap content, external articles | **Manual now → dynamic later** (schema is already feed-shaped) |
 
 **Valuation precedence** at a (company, year): sheet market cap → Sanity manual value → legacy name-matched sheet (so uncovered/"NA" companies still render). The map's "current" year = the newest year column in the sheet; the present month label comes from the newest ingest `last_updated`.
