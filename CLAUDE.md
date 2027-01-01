@@ -8,6 +8,7 @@ All in [docs/](docs/):
 
 - **[docs/PROJECT.md](docs/PROJECT.md)** — the main reference: content model (companies, entities, sectors, connections), the yearly time-scoping spec, the manual-vs-dynamic data-ownership matrix, **and the build status/roadmap**. (Merges the former ARCHITECTURE.md + PHASES.md.) Update it as the model or status changes.
 - **[docs/LAUNCH_PLAN.md](docs/LAUNCH_PLAN.md)** — the dated launch schedule + parallel client data-entry track + check-in cadence.
+- **[docs/BEEHIIV_MIGRATION.md](docs/BEEHIIV_MIGRATION.md)** — checklist for the newsletter's move from Substack to beehiiv: what is done, what is left.
 - **[docs/SHEET_EDITING_GUIDE.md](docs/SHEET_EDITING_GUIDE.md)** — client-facing "who can edit what" for the market-cap sheet: which cells the nightly ingest manages vs. which are hand-editable (past-year values, `vetting_status`, `Notes`), and the manual-vs-FMP rule.
 
 The agent memory store only *points* at these; it does not duplicate them. Keep the docs current rather than re-explaining status in memory.
