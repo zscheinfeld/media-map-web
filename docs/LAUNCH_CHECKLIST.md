@@ -147,7 +147,12 @@ Follow-ups from the 2026-12-17 release (articles in the company panel, sector fi
 - [ ] **Explain the articles to Evan** — where they come from, how they are sorted, and how to re-tag, feature or hide one in Studio.
 - [ ] **Check the 2026 numbers before January 1**, when the year rollover locks them from a daily snapshot.
 - [ ] **Widen the number check beyond Large Cap** — see "Plausibility check" under Roadmap — data quality.
-- [ ] **Newsletter moves to beehiiv in 2027.** Ask Evan: do the old Substack posts stay online, what is the new address, and is there an API or a feed that marks subscriber posts? Then rewrite `jobs/substack.ts` (the only file that knows the host; keep the slugs) and update the site's own Substack links: the "Full Map Analysis" button in `src/MediaMap.tsx`, the JSON-LD in `index.html`, the About links in Sanity and the download's QR code.
+- [ ] **Newsletter moved to beehiiv (www.eshap.tv), 2027-01-01.** Done in code: the "Full Map Analysis" button, the JSON-LD in `index.html`, and `jobs/move-links.ts`, which rewrites every Substack link in Sanity (articles, About) to its beehiiv page. Left:
+  1. Run Actions → "Move newsletter links to beehiiv": once as a trial, read the list, then with `apply` ticked.
+  2. In Studio, take the word "Substack" out of the About copy and button labels.
+  3. A new QR code for the download image (it still points at Substack).
+  4. A beehiiv reader for the import (`jobs/substack.ts` still reads Substack). beehiiv refuses requests without a browser name, so it needs the publication's RSS feed or an API key from Evan.
+  5. Optional: rename the Plausible goals ("Outbound Substack from…").
 - [ ] **Open question: sectors on a phone.** Tapping a switched-off sector's name turns it on but doesn't zoom, because the drawer covers the map. Zooming would mean closing the drawer on each tap.
 
 ## Post-launch / not blocking

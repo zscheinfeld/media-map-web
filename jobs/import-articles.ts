@@ -96,11 +96,17 @@ async function loadRoster(): Promise<{roster: RosterEntry[]; ids: Ids}> {
 }
 
 /** Posts already in Sanity. One that only exists as a draft was unpublished in
- *  Studio, so it counts too. */
+ *  Studio, so it counts too. So does one whose link ends in the post's name: a
+ *  post that came in from Substack can have another name on beehiiv. */
 async function knownIds(): Promise<Set<string>> {
   if (!client) return new Set()
-  const ids = await client.fetch<string[]>(`*[_type == "article"]._id`)
-  return new Set(ids.map((id) => id.replace(/^drafts\./, '')))
+  const docs = await client.fetch<{_id: string; url?: string}[]>(`*[_type == "article"]{_id, url}`)
+  const known = new Set(docs.map((d) => d._id.replace(/^drafts\./, '')))
+  for (const d of docs) {
+    const slug = /\/p\/([\w-]+)\/?$/.exec(d.url ?? '')?.[1]
+    if (slug) known.add(`article-${slug}`)
+  }
+  return known
 }
 
 /** New posts to import, with previews. */
