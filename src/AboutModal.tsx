@@ -81,9 +81,9 @@ const DEFAULT_SECTIONS: SectionData[] = [
       { kind: "header", text: "Downloads" },
       {
         kind: "body",
-        text: "Looking to dive deeper? Check out the full archive of media maps (including the latest) complete with all the data and Evan's full annotations on Evan's Substack.",
+        text: "Looking to dive deeper? Check out the full archive of media maps (including the latest) complete with all the data and Evan's full annotations in Evan's newsletter.",
       },
-      { kind: "primary", label: "Full Map + Analysis on Substack", action: "link", url: "#" },
+      { kind: "primary", label: "Full Map + Analysis", action: "link", url: "#" },
       {
         kind: "body",
         text: "If you're looking for a quick high resolution image of the current map, featuring company names and updated sizes, this link is for you.",
@@ -99,7 +99,7 @@ const DEFAULT_SECTIONS: SectionData[] = [
         kind: "body",
         text: "Media Universe is a project by Evan Shapiro, media cartographer. Explore more of his work, writing, and analysis:",
       },
-      { kind: "link", label: "Newsletter (Substack)", url: "#" },
+      { kind: "link", label: "Newsletter", url: "#" },
       { kind: "link", label: "LinkedIn", url: "#" },
       { kind: "link", label: "Podcast", url: "#" },
       { kind: "link", label: "eshap.com", url: "#" },
@@ -340,8 +340,9 @@ export function AboutModal({
     };
   }, [open, sections.length]);
 
-  // Analytics: a click on any link to Substack — a button, a link row or a link
-  // typed into the copy — counts: the Downloads and Feedback tabs' as their own
+  // Analytics: a click on any link to the newsletter (www.eshap.tv since 2027,
+  // Substack before; the goals keep their names) — a button, a link row or a
+  // link typed into the copy — counts: the Downloads and Feedback tabs' as their own
   // goals, any other section's with the tab it was clicked in.
   const sectionsRef = useRef(sections);
   useEffect(() => {
@@ -353,7 +354,7 @@ export function AboutModal({
     if (!root) return;
     const onClick = (e: MouseEvent) => {
       const a = (e.target as Element | null)?.closest?.("a[href]");
-      if (!a || !/substack\.com/i.test(a.getAttribute("href") ?? "")) return;
+      if (!a || !/^https?:\/\/((www\.)?eshap\.tv|[\w-]+\.substack\.com)(\/|$)/i.test(a.getAttribute("href") ?? "")) return;
       const idx = Number((a.closest("section") as HTMLElement | null)?.dataset.index);
       const tab = (Number.isNaN(idx) ? undefined : sectionsRef.current[idx]?.tabLabel) || "about";
       if (/download/i.test(tab)) track("Outbound Substack from download module");

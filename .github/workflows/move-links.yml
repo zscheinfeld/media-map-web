@@ -1,0 +1,39 @@
+# One-off, run by hand: the newsletter moved from Substack to beehiiv. Rewrites
+# every eshap.substack.com link in Sanity to the same page on www.eshap.tv
+# (jobs/move-links.ts). A trial unless "apply" is ticked; the run's summary lists
+# every link it changes.
+name: Move newsletter links to beehiiv
+on:
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: "Write to Sanity (otherwise a trial)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  move:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install job deps
+        working-directory: jobs
+        run: npm ci
+      - name: Move links
+        working-directory: jobs
+        env:
+          SANITY_PROJECT_ID: ${{ secrets.SANITY_PROJECT_ID }}
+          SANITY_DATASET: production
+          SANITY_AUTH_TOKEN: ${{ secrets.SANITY_AUTH_TOKEN }}
+          APPLY: ${{ inputs.apply }}
+        run: |
+          args=()
+          if [ "$APPLY" = "true" ]; then args+=("--apply"); fi
+          npm run move-links -- "${args[@]}"

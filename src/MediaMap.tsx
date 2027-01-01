@@ -964,15 +964,15 @@ function Sidebar({ open, onCollapse, ...props }: SectorPanelProps & { open: bool
         <SectorPanelContent {...props} />
       </div>
 
-      {/* Substack CTA — pinned at the bottom of the panel, full width (same
+      {/* Newsletter CTA — pinned at the bottom of the panel, full width (same
           width as the All / None pills above). The Eshap logo now lives at the
           bottom-left of the map instead. */}
       <div style={{ flex: "0 0 auto", paddingTop: 14, marginTop: 4 }}>
         <a
-          href="https://eshap.substack.com/p/media-universe-maps-2020-2026"
+          href="https://www.eshap.tv/p/media-universe-maps-2020-2026"
           target="_blank"
           rel="noreferrer"
-          aria-label="Full map analysis on Substack"
+          aria-label="Full map analysis in the newsletter"
           onClick={() => track("Outbound Substack from side panel")}
           // Royal blue → white with blue text on hover (colours in App.css).
           className="mm-blue-btn"

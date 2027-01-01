@@ -3,7 +3,7 @@ import {DocumentTextIcon} from '@sanity/icons'
 
 // One of Evan's newsletter posts, tagged with the sectors and companies it is
 // about. Nothing here depends on where the newsletter is published (Substack in
-// 2026, beehiiv from 2027): only the import's reader does. Created by the daily
+// 2026, beehiiv from 2027): only the import's reader does. Created by the
 // import (jobs/import-articles.ts), which only ever adds new posts: anything
 // changed here stays as it is.
 export const article = defineType({

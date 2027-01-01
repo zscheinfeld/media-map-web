@@ -19,7 +19,8 @@
     "fill-sources": "tsx fill-sources.ts",
     "switch-to-manual": "tsx switch-to-manual.ts",
     "rollover-year": "tsx rollover-year.ts",
-    "import-articles": "tsx import-articles.ts"
+    "import-articles": "tsx import-articles.ts",
+    "move-links": "tsx move-links.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.22.0",
